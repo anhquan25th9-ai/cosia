@@ -176,6 +176,8 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 }
 .video-stage video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
 .video-stage iframe { width: 100%; height: 100%; display: block; border: 0; background: #000; pointer-events: none; }
+.video-stage iframe#drivePlayer { pointer-events: auto; }
+.drive-popout-shield { position: absolute; top: 0; right: 0; width: 68px; height: 68px; z-index: 7; background: transparent; cursor: default; }
 .yt-wrap { width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
 .video-shield.full { inset: 0; cursor: pointer; }
 .custom-seek-bar { display: flex; align-items: center; gap: 10px; padding: 10px 18px 4px; background: var(--surface-2); border-top: 1px solid var(--border); }
@@ -404,6 +406,8 @@ button { cursor: pointer; border: none; background: transparent; transition: all
         <div class="video-stage" id="videoStage" oncontextmenu="return false;">
           <video id="videoPlayer" controls controlsList="nodownload noplaybackrate" playsinline></video>
           <div id="ytPlayerWrap" class="yt-wrap hidden"><div id="ytPlayer"></div></div>
+          <iframe id="drivePlayer" class="hidden" allow="autoplay; fullscreen" allowfullscreen></iframe>
+          <div id="drivePopoutShield" class="drive-popout-shield hidden" oncontextmenu="return false;" title="EduPro Protected Player"></div>
           <div class="video-shield" id="videoShield" oncontextmenu="return false;" onclick="togglePlay()"></div>
           <div class="watermark" id="watermark">EduPro</div>
           <div class="video-overlay" id="videoOverlay">
@@ -853,9 +857,12 @@ function renderLesson() {
     filesList.innerHTML = html || '<div style="font-size:13px;color:var(--muted);text-align:center;padding:24px;">Video này chưa có tệp tài liệu đính kèm.</div>';
   }
 
-  // Video player (YouTube IFrame API with controls=0 + full shield, OR direct .mp4/.m3u8)
+  // Video player (Google Drive embed, YouTube IFrame API with controls=0 + full shield, OR direct .mp4/.m3u8)
   const videoEl = document.getElementById('videoPlayer');
   const ytWrap = document.getElementById('ytPlayerWrap');
+  const driveEl = document.getElementById('drivePlayer');
+  const driveShield = document.getElementById('drivePopoutShield');
+  const seekBar = document.getElementById('customSeekBar');
   const shieldEl = document.getElementById('videoShield');
   const overlay = document.getElementById('videoOverlay');
   if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
@@ -863,6 +870,10 @@ function renderLesson() {
   if (ytPlayer && typeof ytPlayer.stopVideo === 'function') { try { ytPlayer.stopVideo(); } catch {} }
   isYoutubeMode = false;
   ytWrap.classList.add('hidden');
+  driveEl.src = '';
+  driveEl.classList.add('hidden');
+  if (driveShield) driveShield.classList.add('hidden');
+  if (seekBar) seekBar.classList.remove('hidden');
   videoEl.classList.remove('hidden');
   if (shieldEl) { shieldEl.classList.remove('hidden', 'full'); }
   document.getElementById('btnPlayPause').textContent = '▶ Phát';
@@ -878,8 +889,18 @@ function renderLesson() {
     document.getElementById('overlayActions').innerHTML = `<button class="btn btn-pro" onclick="openUpgradeModal()">⭐ Nâng cấp hạng PRO ngay</button>`;
   } else {
     const url = (videos[curPartIdx]?.url || '').trim();
+    const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([a-zA-Z0-9_-]{20,})/);
     const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    if (ytMatch) {
+    if (driveMatch) {
+      videoEl.removeAttribute('src');
+      videoEl.classList.add('hidden');
+      if (shieldEl) shieldEl.classList.add('hidden');
+      if (seekBar) seekBar.classList.add('hidden');
+      driveEl.src = `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      driveEl.classList.remove('hidden');
+      if (driveShield) driveShield.classList.remove('hidden');
+      overlay.classList.add('hidden');
+    } else if (ytMatch) {
       isYoutubeMode = true;
       videoEl.removeAttribute('src');
       videoEl.classList.add('hidden');
