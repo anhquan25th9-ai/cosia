@@ -134,7 +134,7 @@ a { text-decoration: none; color: inherit; }
     </div>
     <button class="btn btn-primary" style="width:100%;padding:11px;" onclick="loginAdmin()">Đăng nhập Admin</button>
     <div style="text-align:center;margin-top:14px;">
-      <a href="/?admin=1" style="font-size:12.5px;color:var(--primary);font-weight:600;">← Mở trang Học viên (Chế độ Admin miễn F12)</a>
+      <a href="/" style="font-size:12.5px;color:var(--primary);font-weight:600;">← Quay lại trang Học viên</a>
     </div>
   </div>
 </section>
@@ -149,10 +149,10 @@ a { text-decoration: none; color: inherit; }
       <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">💳 Đơn nâng cấp VietQR</button>
       <button class="nav-item" data-tab="keys" onclick="switchTab('keys')">🔑 Mã kích hoạt PRO</button>
       <button class="nav-item" data-tab="promo" onclick="switchTab('promo')">🎟️ Voucher & Thông báo</button>
-      <button class="nav-item" data-tab="config" onclick="switchTab('config')">⚙️ Cấu hình & Ưu đãi</button>
+      <button class="nav-item" data-tab="config" onclick="switchTab('config')">⚙️ Cấu hình & Lễ hội</button>
     </div>
     <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:12px;display:flex;flex-direction:column;gap:6px;">
-      <a href="/?admin=1" target="_blank" class="nav-item" style="background:rgba(59,130,246,.2);color:#93c5fd;">↗ Mở trang Học viên</a>
+      <a href="/" target="_blank" class="nav-item" style="background:rgba(59,130,246,.2);color:#93c5fd;">↗ Mở trang Học viên</a>
       <button class="nav-item" style="color:#fca5a5;" onclick="logoutAdmin()">🚪 Đăng xuất</button>
     </div>
   </aside>
@@ -186,7 +186,7 @@ a { text-decoration: none; color: inherit; }
           <button class="btn btn-primary" onclick="addTopic()">+ Thêm Chủ đề</button>
         </div>
         <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">
-          💡 Nhập <strong>Giá bán lẻ (VNĐ)</strong> cho từng Chủ đề để cho phép học viên mua lẻ chuyên đề đó qua VietQR. Nếu học viên nâng cấp lên <strong>Full PRO</strong> sau đó, hệ thống tự động trừ số tiền chuyên đề lẻ đã mua.
+          💡 Nhập <strong>Giá bán lẻ (VNĐ)</strong> cho từng Chủ đề để cho phép học viên mua lẻ chuyên đề đó qua VietQR. Nếu học viên nâng cấp lên <strong>Full PRO</strong> sau đó, hệ thống tự động trừ số tiền chuyên đề lẻ đã mua (trần tối đa 50% giá Full PRO).
         </div>
       </div>
       <div id="cmsList"></div>
@@ -266,8 +266,40 @@ a { text-decoration: none; color: inherit; }
       </div>
     </section>
 
-    <!-- TAB 6: SYSTEM CONFIG & STRIKE PRICE / COUNTDOWN -->
+    <!-- TAB 6: SYSTEM CONFIG & HOLIDAY MODE -->
     <section id="pane-config" class="hidden">
+      <div class="card" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.07),rgba(14,165,233,.04));">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <strong style="font-size:15px;">🎄 Giao diện Lễ hội Giáng sinh (Holiday Edition)</strong>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Bật hiệu ứng kính mờ ánh kim + tuyết 3D né chuột + nhạc hộp Noel mặc định cho toàn bộ học viên (tắt sau Tết chỉ với 1 click).</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;cursor:pointer;padding:8px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
+            <input type="checkbox" id="cfgHolidayMode" style="width:16px;height:16px;accent-color:#ea580c;">
+            <span>Kích hoạt chế độ Giáng sinh</span>
+          </label>
+        </div>
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Bảng màu lễ hội mặc định</label>
+            <select class="form-control" id="cfgHolidayPalette">
+              <option value="midnight">🌌 Midnight Gold (Đêm Xanh Ánh Kim)</option>
+              <option value="emerald">🌲 Royal Emerald (Xanh Thông Bắc Âu)</option>
+              <option value="crimson">🍷 Crimson Velvet (Đỏ Nhung Thượng Lưu)</option>
+              <option value="ivory">📜 Ivory Editorial (Nền Giấy Kem Tối Giản)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Mật độ tuyết rơi mặc định</label>
+            <select class="form-control" id="cfgHolidaySnow">
+              <option value="1">❄️ Vừa phải (Khuyên dùng — mượt trên mọi máy)</option>
+              <option value="2">🌨️ Rơi dày (Không khí lễ hội tối đa)</option>
+              <option value="0">🚫 Tắt tuyết (Chỉ giữ giao diện kính mờ ánh kim)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="grid-3">
           <div class="form-group"><label>Tên hệ thống</label><input class="form-control" id="cfgSiteName"></div>
@@ -352,8 +384,6 @@ let appData = { config: {}, vouchers: [], topics: [] };
 let usersList = [], ordersList = [], keysList = [];
 let bulkTargetTopicIdx = 0;
 
-localStorage.setItem('cosia_is_admin_dev', '1');
-
 function toast(msg) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
   document.getElementById('toastWrap').appendChild(el); setTimeout(() => el.remove(), 3400);
@@ -415,7 +445,7 @@ async function reloadAll() {
   const sb = document.getElementById('syncBanner');
   if (cloudMode) {
     sb.className = 'sync-banner live';
-    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Hỗ trợ bán lẻ từng Chủ đề, bù trừ tiền lên Full PRO & giám sát IP học viên.</span>`;
+    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Hỗ trợ bán lẻ từng Chủ đề, bù trừ 50% lên Full PRO, giám sát IP & giao diện Lễ hội.</span>`;
   } else {
     sb.className = 'sync-banner local';
     sb.innerHTML = `<span>🟡 <strong>Đang ở chế độ Local (chưa đồng bộ sang máy khác)</strong> — Điền 3 biến Firebase trên Vercel rồi Redeploy để bật Cloud Sync thật.</span>`;
@@ -436,7 +466,7 @@ const TITLES = {
   orders: 'Đơn hàng nâng cấp PRO & Chuyên đề lẻ',
   keys: 'Mã kích hoạt hạng PRO',
   promo: 'Voucher & Thông báo đăng nhập',
-  config: 'Cấu hình hệ thống & Ưu đãi'
+  config: 'Cấu hình hệ thống & Giao diện Lễ hội'
 };
 function switchTab(tab) {
   ['courses', 'users', 'orders', 'keys', 'promo', 'config'].forEach(t => document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab));
@@ -827,6 +857,10 @@ function addVoucher() {
 }
 function loadConfigForm() {
   const c = appData.config || {};
+  document.getElementById('cfgHolidayMode').checked = Boolean(c.holidayMode);
+  document.getElementById('cfgHolidayPalette').value = c.holidayPalette || 'midnight';
+  document.getElementById('cfgHolidaySnow').value = String(c.holidaySnow ?? 1);
+
   document.getElementById('cfgSiteName').value = c.siteName || 'COSIA PRO';
   document.getElementById('cfgProPrice').value = c.proPrice || 75000;
   document.getElementById('cfgOriginalProPrice').value = c.originalProPrice || 0;
@@ -841,6 +875,9 @@ function loadConfigForm() {
 function saveConfig() {
   appData.config = {
     ...appData.config,
+    holidayMode: document.getElementById('cfgHolidayMode').checked,
+    holidayPalette: document.getElementById('cfgHolidayPalette').value,
+    holidaySnow: Number(document.getElementById('cfgHolidaySnow').value),
     siteName: document.getElementById('cfgSiteName').value.trim() || 'COSIA PRO',
     proPrice: Number(document.getElementById('cfgProPrice').value || 75000),
     originalProPrice: Number(document.getElementById('cfgOriginalProPrice').value || 0),
