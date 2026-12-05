@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>EduPro Studio — Hệ Thống Học Trực Tuyến</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
+<script src="https://www.youtube.com/iframe_api" defer></script>
 <style>
 :root {
   --bg: #f4f7fb;
@@ -174,6 +175,12 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   background: #060d1f; overflow: hidden; user-select: none;
 }
 .video-stage video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+.video-stage iframe { width: 100%; height: 100%; display: block; border: 0; background: #000; pointer-events: none; }
+.yt-wrap { width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.video-shield.full { inset: 0; cursor: pointer; }
+.custom-seek-bar { display: flex; align-items: center; gap: 10px; padding: 10px 18px 4px; background: var(--surface-2); border-top: 1px solid var(--border); }
+.custom-seek-bar input[type='range'] { flex: 1; accent-color: var(--primary); cursor: pointer; height: 6px; }
+.time-label { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); min-width: 88px; text-align: center; }
 .video-stage.blurred video { filter: blur(18px); }
 .video-shield { position: absolute; inset: 0 0 46px 0; z-index: 4; }
 .watermark {
@@ -396,7 +403,8 @@ button { cursor: pointer; border: none; background: transparent; transition: all
       <div class="card">
         <div class="video-stage" id="videoStage" oncontextmenu="return false;">
           <video id="videoPlayer" controls controlsList="nodownload noplaybackrate" playsinline></video>
-          <div class="video-shield" oncontextmenu="return false;" onclick="togglePlay()"></div>
+          <div id="ytPlayerWrap" class="yt-wrap hidden"><div id="ytPlayer"></div></div>
+          <div class="video-shield" id="videoShield" oncontextmenu="return false;" onclick="togglePlay()"></div>
           <div class="watermark" id="watermark">EduPro</div>
           <div class="video-overlay" id="videoOverlay">
             <span class="badge badge-pro" id="overlayTag">HẠNG PRO</span>
@@ -414,6 +422,13 @@ button { cursor: pointer; border: none; background: transparent; transition: all
           <span class="badge badge-free" id="crumbTier">MIỄN PHÍ</span>
         </div>
 
+        <div class="custom-seek-bar" id="customSeekBar">
+          <button class="btn btn-sm btn-primary" id="btnPlayPause" onclick="togglePlay()">▶ Phát</button>
+          <input type="range" id="seekSlider" min="0" max="100" value="0" step="0.1" oninput="seekToPercent(this.value)">
+          <span class="time-label" id="timeDisplay">00:00 / 00:00</span>
+          <button class="btn btn-sm" id="btnMute" onclick="toggleMute()" title="Tắt/Bật tiếng">🔊</button>
+          <button class="btn btn-sm" onclick="toggleFullscreen()" title="Toàn màn hình">⛶</button>
+        </div>
         <div class="player-bar">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-sm" onclick="seekBy(-10)">⏪ -10s</button>
@@ -561,7 +576,7 @@ let authToken = localStorage.getItem('edupro_user_token') || '';
 let currentUser = null;
 let appData = { config: {}, vouchers: [], topics: [] };
 let curTopicId = '', curLessonId = '', curPartIdx = 0;
-let hlsInstance = null, currentOrderCode = '', orderPollTimer = null;
+let hlsInstance = null, ytPlayer = null, ytApiReady = false, pendingYtId = null, isYoutubeMode = false, progressTimer = null, currentOrderCode = '', orderPollTimer = null;
 
 function toast(msg) {
   const el = document.createElement('div');
@@ -838,11 +853,21 @@ function renderLesson() {
     filesList.innerHTML = html || '<div style="font-size:13px;color:var(--muted);text-align:center;padding:24px;">Video này chưa có tệp tài liệu đính kèm.</div>';
   }
 
-  // Video player
+  // Video player (YouTube IFrame API with controls=0 + full shield, OR direct .mp4/.m3u8)
   const videoEl = document.getElementById('videoPlayer');
+  const ytWrap = document.getElementById('ytPlayerWrap');
+  const shieldEl = document.getElementById('videoShield');
   const overlay = document.getElementById('videoOverlay');
   if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
   videoEl.pause();
+  if (ytPlayer && typeof ytPlayer.stopVideo === 'function') { try { ytPlayer.stopVideo(); } catch {} }
+  isYoutubeMode = false;
+  ytWrap.classList.add('hidden');
+  videoEl.classList.remove('hidden');
+  if (shieldEl) { shieldEl.classList.remove('hidden', 'full'); }
+  document.getElementById('btnPlayPause').textContent = '▶ Phát';
+  document.getElementById('seekSlider').value = 0;
+  document.getElementById('timeDisplay').textContent = '00:00 / 00:00';
 
   if (!allowed) {
     videoEl.removeAttribute('src');
@@ -852,12 +877,23 @@ function renderLesson() {
     document.getElementById('overlayDesc').textContent = 'Tài khoản của bạn đang ở hạng Thường. Hãy nâng cấp lên hạng PRO để mở khóa toàn bộ video bài giảng và tài liệu.';
     document.getElementById('overlayActions').innerHTML = `<button class="btn btn-pro" onclick="openUpgradeModal()">⭐ Nâng cấp hạng PRO ngay</button>`;
   } else {
-    const url = videos[curPartIdx]?.url || '';
-    if (url) {
+    const url = (videos[curPartIdx]?.url || '').trim();
+    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) {
+      isYoutubeMode = true;
+      videoEl.removeAttribute('src');
+      videoEl.classList.add('hidden');
+      ytWrap.classList.remove('hidden');
+      if (shieldEl) { shieldEl.classList.remove('hidden'); shieldEl.classList.add('full'); }
+      overlay.classList.add('hidden');
+      loadYoutubeVideo(ytMatch[1]);
+    } else if (url) {
       overlay.classList.add('hidden');
       if (url.endsWith('.m3u8') && window.Hls && Hls.isSupported()) {
         hlsInstance = new Hls(); hlsInstance.loadSource(url); hlsInstance.attachMedia(videoEl);
       } else videoEl.src = url;
+      videoEl.onplay = () => { document.getElementById('btnPlayPause').textContent = '⏸ Tạm dừng'; };
+      videoEl.onpause = () => { document.getElementById('btnPlayPause').textContent = '▶ Phát'; };
       videoEl.onended = () => {
         if (document.getElementById('autoNextPart').checked && curPartIdx + 1 < videos.length) {
           curPartIdx++; renderLesson();
@@ -895,12 +931,122 @@ function renderTopics() {
   }).join('') || '<div style="text-align:center;color:var(--muted);padding:20px;">Chưa có chủ đề nào.</div>';
 }
 
+window.onYouTubeIframeAPIReady = function() {
+  ytApiReady = true;
+  if (pendingYtId) { const id = pendingYtId; pendingYtId = null; loadYoutubeVideo(id); }
+};
+
+function loadYoutubeVideo(videoId) {
+  if (!ytApiReady || !window.YT || !window.YT.Player) { pendingYtId = videoId; return; }
+  if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+    ytPlayer.cueVideoById(videoId);
+    return;
+  }
+  ytPlayer = new YT.Player('ytPlayer', {
+    videoId,
+    host: 'https://www.youtube-nocookie.com',
+    playerVars: {
+      controls: 0,
+      disablekb: 1,
+      modestbranding: 1,
+      rel: 0,
+      fs: 0,
+      iv_load_policy: 3,
+      playsinline: 1
+    },
+    events: {
+      onStateChange: (e) => {
+        const btn = document.getElementById('btnPlayPause');
+        if (e.data === YT.PlayerState.PLAYING) btn.textContent = '⏸ Tạm dừng';
+        else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.CUED) btn.textContent = '▶ Phát';
+        else if (e.data === YT.PlayerState.ENDED) {
+          btn.textContent = '▶ Phát';
+          const { lesson } = getCurrentObjects();
+          if (document.getElementById('autoNextPart').checked && lesson && curPartIdx + 1 < (lesson.videos || []).length) {
+            curPartIdx++; renderLesson();
+          }
+        }
+      }
+    }
+  });
+}
+
+function fmtMMSS(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+
+function getPlayerTime() {
+  if (isYoutubeMode && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+    return { cur: ytPlayer.getCurrentTime() || 0, dur: ytPlayer.getDuration() || 0 };
+  }
+  const v = document.getElementById('videoPlayer');
+  return { cur: v.currentTime || 0, dur: v.duration || 0 };
+}
+
+clearInterval(progressTimer);
+progressTimer = setInterval(() => {
+  const { cur, dur } = getPlayerTime();
+  if (dur > 0) {
+    document.getElementById('seekSlider').value = ((cur / dur) * 100).toFixed(1);
+    document.getElementById('timeDisplay').textContent = `${fmtMMSS(cur)} / ${fmtMMSS(dur)}`;
+  }
+}, 500);
+
 function selectLesson(tId, lId) { curTopicId = tId; curLessonId = lId; curPartIdx = 0; renderLesson(); }
 function selectPart(i) { curPartIdx = i; renderLesson(); }
-function togglePlay() { const v = document.getElementById('videoPlayer'); if (!v.src && !hlsInstance) return; v.paused ? v.play() : v.pause(); }
-function seekBy(s) { const v = document.getElementById('videoPlayer'); v.currentTime = Math.max(0, (v.currentTime || 0) + s); }
-function jumpToTime(sec) { const v = document.getElementById('videoPlayer'); v.currentTime = sec; v.play().catch(() => {}); }
-function setSpeed(rate, btn) { document.getElementById('videoPlayer').playbackRate = rate; document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function togglePlay() {
+  if (isYoutubeMode) {
+    if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
+    const st = ytPlayer.getPlayerState();
+    if (st === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+    else ytPlayer.playVideo();
+    return;
+  }
+  const v = document.getElementById('videoPlayer');
+  if (!v.src && !hlsInstance) return;
+  v.paused ? v.play() : v.pause();
+}
+function seekBy(s) {
+  const { cur, dur } = getPlayerTime();
+  const target = Math.max(0, Math.min(dur || cur + s, cur + s));
+  if (isYoutubeMode && ytPlayer && typeof ytPlayer.seekTo === 'function') { ytPlayer.seekTo(target, true); return; }
+  document.getElementById('videoPlayer').currentTime = target;
+}
+function seekToPercent(pct) {
+  const { dur } = getPlayerTime();
+  if (!dur) return;
+  const target = (Number(pct) / 100) * dur;
+  if (isYoutubeMode && ytPlayer && typeof ytPlayer.seekTo === 'function') { ytPlayer.seekTo(target, true); return; }
+  document.getElementById('videoPlayer').currentTime = target;
+}
+function jumpToTime(sec) {
+  if (isYoutubeMode && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+    ytPlayer.seekTo(sec, true); ytPlayer.playVideo(); return;
+  }
+  const v = document.getElementById('videoPlayer'); v.currentTime = sec; v.play().catch(() => {});
+}
+function setSpeed(rate, btn) {
+  if (isYoutubeMode && ytPlayer && typeof ytPlayer.setPlaybackRate === 'function') ytPlayer.setPlaybackRate(rate);
+  else document.getElementById('videoPlayer').playbackRate = rate;
+  document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleMute() {
+  const btn = document.getElementById('btnMute');
+  if (isYoutubeMode && ytPlayer && typeof ytPlayer.isMuted === 'function') {
+    if (ytPlayer.isMuted()) { ytPlayer.unMute(); btn.textContent = '🔊'; }
+    else { ytPlayer.mute(); btn.textContent = '🔇'; }
+    return;
+  }
+  const v = document.getElementById('videoPlayer');
+  v.muted = !v.muted; btn.textContent = v.muted ? '🔇' : '🔊';
+}
+function toggleFullscreen() {
+  const stage = document.getElementById('videoStage');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+}
 function flatLessons() { const a = []; (appData.topics || []).forEach(t => (t.lessons || []).forEach(l => a.push({ tId: t.id, lId: l.id }))); return a; }
 function prevLesson() { const a = flatLessons(), i = a.findIndex(x => x.lId === curLessonId); if (i > 0) selectLesson(a[i-1].tId, a[i-1].lId); }
 function nextLesson() { const a = flatLessons(), i = a.findIndex(x => x.lId === curLessonId); if (i >= 0 && i < a.length - 1) selectLesson(a[i+1].tId, a[i+1].lId); }
@@ -914,8 +1060,8 @@ function downloadAllFiles() { (window._curFiles || []).forEach((_, i) => setTime
 
 document.getElementById('personalNote').addEventListener('input', (e) => localStorage.setItem('edupro_note_' + curLessonId, e.target.value));
 function insertTimestampNote() {
-  const v = document.getElementById('videoPlayer'), ta = document.getElementById('personalNote');
-  const s = Math.floor(v.currentTime || 0);
+  const ta = document.getElementById('personalNote');
+  const s = Math.floor(getPlayerTime().cur || 0);
   const ts = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   ta.value += (ta.value ? '\n' : '') + `[${ts}] `; ta.focus();
   localStorage.setItem('edupro_note_' + curLessonId, ta.value);
