@@ -1,3 +1,4 @@
+const admin = require('firebase-admin');
 const { isFirebaseConfigured, getFirebase, sendTelegram } = require('./_lib');
 
 module.exports = async (req, res) => {
@@ -34,24 +35,33 @@ module.exports = async (req, res) => {
 
     const now = Date.now();
     const days = Number(order.days || 180);
+    const targetTopicId = order.targetTopicId || 'ALL';
     const userRef = db.collection('users').doc(order.username);
     const userSnap = await userRef.get();
+
     if (userSnap.exists) {
       const u = userSnap.data();
-      const base = (u.proExpiresAt && u.proExpiresAt > now) ? u.proExpiresAt : now;
-      await userRef.update({ tier: 'pro', proExpiresAt: base + days * 86400000 });
+      if (targetTopicId === 'ALL') {
+        const base = (u.proExpiresAt && u.proExpiresAt > now) ? u.proExpiresAt : now;
+        await userRef.update({ tier: 'pro', proExpiresAt: base + days * 86400000 });
+      } else {
+        await userRef.update({
+          unlockedTopics: admin.firestore.FieldValue.arrayUnion(targetTopicId)
+        });
+      }
     }
 
     await orderRef.update({ status: 'paid', paidAt: now, paidAmount: transferAmount });
 
     await sendTelegram(
-      `✅ <b>ĐÃ TỰ ĐỘNG NÂNG CẤP HẠNG PRO</b>\n` +
+      `✅ <b>ĐÃ TỰ ĐỘNG MỞ KHÓA GÓI HỌC</b>\n` +
       `• Mã đơn: <code>${orderCode}</code>\n` +
       `• Tài khoản: <b>${order.username}</b>\n` +
-      `• Số tiền: <b>${transferAmount.toLocaleString('vi-VN')}đ</b> (+${days} ngày)`
+      `• Gói: <b>${order.packageLabel || 'Full PRO'}</b>\n` +
+      `• Số tiền: <b>${transferAmount.toLocaleString('vi-VN')}đ</b>`
     );
 
-    return res.status(200).json({ ok: true, orderCode, upgradedUser: order.username });
+    return res.status(200).json({ ok: true, orderCode, upgradedUser: order.username, targetTopicId });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
   }
