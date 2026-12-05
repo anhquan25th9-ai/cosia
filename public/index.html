@@ -1296,21 +1296,10 @@ async function checkServerStatus() {
       syncHolidayFromConfig();
     }
   } catch { cloudMode = false; }
-  // ... phần code còn lại giữ nguyên
-}
 
   const notice = document.getElementById('cloudNotice');
   if (cloudMode) {
-    notice.innerHTML = '🟢 <strong>Cloud Sync đang bật</strong> — Tài khoản & bài học đồng bộ trên mọi thiết bị.';
-    // Fetch public config for Holiday theme even before login
-    try {
-      const cr = await fetch('/api/courses');
-      const cj = await cr.json();
-      if (cj.config) {
-        appData.config = cj.config;
-        syncHolidayFromConfig();
-      }
-    } catch {}
+    notice.innerHTML = '🟢 <strong>Cloud Sync đang bật</strong> – Tài khoản & bài học đồng bộ trên mọi thiết bị.';
   } else {
     notice.innerHTML = '🟡 Chế độ Local Demo (tài khoản mẫu: <code>demo</code> / <code>1234</code>). Điền biến Firebase trên Vercel để đồng bộ thật.';
     const st = getLocalStore();
