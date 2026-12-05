@@ -50,6 +50,10 @@ module.exports = async (req, res) => {
           tier: u.tier,
           proExpiresAt: u.proExpiresAt,
           unlockedTopics: Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [],
+          dailyDeviceSwitches: Number(u.dailyDeviceSwitches || 0),
+          switchDate: u.switchDate || '',
+          loginHistory: Array.isArray(u.loginHistory) ? u.loginHistory : [],
+          banReason: u.banReason || '',
           status: u.status,
           createdAt: u.createdAt
         };
@@ -60,7 +64,7 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === 'POST' && action === 'update-user') {
-      const { username, tier, addDays, status, toggleTopicId } = req.body || {};
+      const { username, tier, addDays, status, toggleTopicId, resetDevices } = req.body || {};
       const ref = db.collection('users').doc(String(username));
       const snap = await ref.get();
       if (!snap.exists) return res.status(404).json({ ok: false, error: 'Không tìm thấy học viên.' });
@@ -84,7 +88,16 @@ module.exports = async (req, res) => {
           : [...curList, toggleTopicId];
       }
 
-      if (status === 'active' || status === 'locked') updates.status = status;
+      if (resetDevices) {
+        updates.dailyDeviceSwitches = 0;
+        updates.lastDeviceId = '';
+      }
+
+      if (status === 'active' || status === 'locked') {
+        updates.status = status;
+        if (status === 'active') updates.banReason = '';
+      }
+
       await ref.update(updates);
       return res.status(200).json({ ok: true });
     }
