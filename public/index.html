@@ -45,7 +45,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 
 /* BUTTONS & BADGES */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 9px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 600;
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
 }
@@ -137,25 +137,25 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 /* ================= MAIN APP (AFTER LOGIN) ================= */
 .topbar {
   position: sticky; top: 0; z-index: 40;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
-  padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 22px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; flex-shrink: 0; }
 .brand-icon {
-  width: 36px; height: 36px; border-radius: 11px;
+  width: 34px; height: 34px; border-radius: 10px;
   background: linear-gradient(135deg, var(--primary), var(--accent));
   color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 15px;
 }
-.user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.user-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .user-pill {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 5px 12px 5px 8px; border-radius: 999px;
-  background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 10px 4px 6px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
 }
 .avatar {
-  width: 26px; height: 26px; border-radius: 50%; background: var(--primary-soft); color: var(--primary);
-  display: grid; place-items: center; font-weight: 800; font-size: 12px;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--primary-soft); color: var(--primary);
+  display: grid; place-items: center; font-weight: 800; font-size: 11.5px;
 }
 
 .workspace {
@@ -184,7 +184,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 }
 .video-stage.doc-mode iframe { background: #1e293b; }
 .video-stage video { object-fit: contain; }
-.video-stage.blurred video, .video-stage.blurred iframe { filter: blur(18px); }
+.video-stage.blurred video, .video-stage.blurred iframe { filter: blur(22px); pointer-events: none; }
 .video-shield { position: absolute; inset: 0 0 46px 0; z-index: 4; }
 .drive-popout-shield {
   position: absolute; top: 0; right: 0; width: 64px; height: 64px;
@@ -200,25 +200,25 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   position: absolute; inset: 0; z-index: 8;
   background: radial-gradient(circle at 30% 20%, rgba(37, 99, 235, .28), rgba(6, 13, 31, .94));
   color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 28px; gap: 12px;
+  text-align: center; padding: 24px; gap: 12px;
 }
-.video-overlay h3 { font-size: 21px; max-width: 520px; }
+.video-overlay h3 { font-size: 20px; max-width: 520px; }
 .video-overlay p { font-size: 13.5px; color: #cbd5e1; max-width: 460px; line-height: 1.55; }
 
 .lesson-header {
-  padding: 16px 20px; border-bottom: 1px solid var(--border);
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 15px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
 }
-.lesson-header h2 { font-size: 18px; font-weight: 800; margin-top: 4px; }
+.lesson-header h2 { font-size: 17.5px; font-weight: 800; margin-top: 3px; line-height: 1.35; }
 .player-bar {
-  padding: 12px 18px; background: var(--surface-2);
+  padding: 10px 16px; background: var(--surface-2);
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
-.speed-btn { padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--border); background: var(--surface); }
+.speed-btn { padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--border); background: var(--surface); }
 .speed-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-.meta-section { margin-top: 14px; padding: 16px 18px; }
-.meta-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.meta-section { margin-top: 14px; padding: 15px 16px; }
+.meta-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .part-chip {
   padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
@@ -268,7 +268,17 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 .note-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; margin-bottom: 14px; }
 .notebook-area { width: 100%; min-height: 130px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13.5px; resize: vertical; }
 
-/* PACKAGE SELECTOR IN UPGRADE MODAL */
+/* PACKAGE SELECTOR, STRIKE PRICE & COUNTDOWN */
+.countdown-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 13px; border-radius: 11px; margin-bottom: 14px;
+  background: rgba(239, 68, 68, .1); border: 1px solid rgba(239, 68, 68, .25);
+  color: #dc2626; font-size: 12.5px; font-weight: 700;
+}
+.countdown-timer {
+  font-family: var(--mono); background: #dc2626; color: #fff;
+  padding: 3px 8px; border-radius: 7px; font-size: 12px;
+}
 .pkg-grid {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;
 }
@@ -282,6 +292,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 .pkg-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
 .pkg-price { font-size: 15px; font-weight: 800; color: var(--primary); }
 .pkg-card.pro-card .pkg-price { color: #d97706; }
+.strike-price { text-decoration: line-through; color: var(--muted); font-size: 13px; font-weight: 600; margin-right: 6px; }
 
 /* MODALS & TOAST */
 .modal-backdrop {
@@ -314,21 +325,43 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 .toast { background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
 
 .mobile-nav { display: none; }
+
+/* ================= MOBILE OPTIMIZATION ================= */
 @media (max-width: 960px) {
   .auth-screen { grid-template-columns: 1fr; }
-  .auth-hero { padding: 28px 22px; }
+  .auth-hero { padding: 28px 20px; }
   .hero-copy h1 { font-size: 26px; }
   .tier-compare, .pkg-grid { grid-template-columns: 1fr; }
-  .workspace { grid-template-columns: 1fr; padding: 0 12px 80px; }
-  .video-stage.doc-mode { height: 65vh; min-height: 380px; }
-  .tab-body { max-height: none; }
+
+  .topbar { padding: 8px 12px; gap: 6px; }
+  .brand { font-size: 15px; gap: 7px; }
+  .brand-icon { width: 30px; height: 30px; font-size: 13px; }
+  .user-pill { padding: 3px 8px 3px 5px; font-size: 12px; max-width: 145px; overflow: hidden; }
+  .user-pill #userDisplayName { display: none; }
+  .user-bar { gap: 5px; }
+  .user-bar .btn-sm { padding: 5px 8px; font-size: 11.5px; }
+
+  .workspace { grid-template-columns: 1fr; margin: 0 auto 24px; padding: 0 0 82px; gap: 12px; }
+  .workspace > section > .card:first-child { border-radius: 0; border-left: 0; border-right: 0; }
+  .workspace > aside.card, .meta-section { margin-left: 10px; margin-right: 10px; border-radius: 14px; }
+
+  .video-stage.doc-mode { height: 68vh; min-height: 400px; }
+  .video-overlay { padding: 16px 14px; gap: 8px; }
+  .video-overlay h3 { font-size: 16.5px; }
+  .video-overlay p { font-size: 12.5px; }
+
+  .lesson-header { padding: 12px 14px; }
+  .lesson-header h2 { font-size: 15.5px; }
+  .player-bar { padding: 9px 12px; }
+  .tab-body { max-height: none; padding: 12px; }
+
   .mobile-nav {
     display: grid; grid-template-columns: repeat(3, 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
     background: var(--surface); border-top: 1px solid var(--border);
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
   }
-  .mobile-nav button { font-size: 12px; font-weight: 700; color: var(--muted); padding: 7px 4px; border-radius: 9px; }
+  .mobile-nav button { font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 8px 4px; border-radius: 9px; }
   .mobile-nav button.active { color: var(--primary); background: var(--primary-soft); }
 }
 </style>
@@ -433,7 +466,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
       <button class="btn btn-sm btn-pro" id="upgradeBtn" onclick="openUpgradeModal('ALL')">⭐ Mở khóa / PRO</button>
       <button class="btn btn-sm" onclick="openWelcomeModal(true)" title="Thông báo từ hệ thống">🔔</button>
       <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">🌙</button>
-      <button class="btn btn-sm" onclick="handleLogout()">Đăng xuất</button>
+      <button class="btn btn-sm" onclick="handleLogout()">Thoát</button>
     </div>
   </header>
 
@@ -457,14 +490,14 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 
         <div class="lesson-header">
           <div>
-            <div style="font-size:12.5px;color:var(--muted);font-weight:600;" id="crumbTopic">Chủ đề</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:600;" id="crumbTopic">Chủ đề</div>
             <h2 id="crumbLesson">Đang tải bài học...</h2>
           </div>
           <span class="badge badge-free" id="crumbTier">MIỄN PHÍ</span>
         </div>
 
         <div class="player-bar">
-          <div id="directControls" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div id="directControls" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <button class="btn btn-sm" onclick="seekBy(-10)">⏪ -10s</button>
             <button class="btn btn-sm" onclick="seekBy(10)">+10s ⏩</button>
             <button class="speed-btn" onclick="setSpeed(0.75,this)">0.75x</button>
@@ -475,11 +508,10 @@ button { cursor: pointer; border: none; background: transparent; transition: all
           </div>
           <div id="embedHint" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-sm btn-soft" id="toggleDocHeightBtn" onclick="toggleDocMode()">↕️ Mở rộng khung đọc đề</button>
-            <span style="font-size:12px;color:var(--muted);">Cuộn hoặc điều khiển trực tiếp trong khung</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <button class="btn btn-sm" onclick="prevLesson()">‹ Bài trước</button>
-            <button class="btn btn-sm btn-primary" onclick="nextLesson()">Bài tiếp ›</button>
+            <button class="btn btn-sm" onclick="prevLesson()">‹ Trước</button>
+            <button class="btn btn-sm btn-primary" onclick="nextLesson()">Tiếp ›</button>
           </div>
         </div>
       </div>
@@ -561,7 +593,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
     <div class="welcome-promo-box" id="welcomeCodeWrap">
       <div>
         <div style="font-size:11.5px;color:var(--muted);font-weight:600;">Mã ưu đãi dành cho bạn:</div>
-        <strong id="welcomeCodeText" style="font-size:16px;color:var(--primary);font-family:var(--mono);letter-spacing:.04em;">PRO50</strong>
+        <strong id="welcomeCodeText" style="font-size:16px;color:var(--primary);font-family:var(--mono);letter-spacing:.04em;">NEWUSER</strong>
       </div>
       <button class="btn btn-sm btn-primary" onclick="copyWelcomeCode()">📋 Copy & Dùng ngay</button>
     </div>
@@ -586,6 +618,11 @@ button { cursor: pointer; border: none; background: transparent; transition: all
       <button class="btn btn-sm" onclick="closeModal('upgradeModal')">✕</button>
     </div>
 
+    <div class="countdown-strip hidden" id="promoCountdownBox">
+      <span>🔥 Ưu đãi học phí kết thúc sau:</span>
+      <span class="countdown-timer" id="promoCountdownTimer">29:59</span>
+    </div>
+
     <div id="proAlreadyBox" class="hidden" style="padding:14px;border-radius:12px;background:rgba(16,185,129,.12);color:#059669;font-size:13.5px;font-weight:600;margin-bottom:14px;"></div>
 
     <div style="display:flex;gap:8px;margin-bottom:16px;">
@@ -601,14 +638,18 @@ button { cursor: pointer; border: none; background: transparent; transition: all
         <div>
           <div style="font-size:13.5px;font-weight:800;" id="selectedPkgName">Gói Full PRO toàn khóa</div>
           <div style="font-size:12px;color:var(--muted);" id="selectedPkgDesc">Mở toàn bộ chuyên đề & tài liệu</div>
+          <div id="creditDeductedNote" class="hidden" style="font-size:11.5px;color:#059669;font-weight:700;margin-top:3px;"></div>
         </div>
-        <strong style="font-size:20px;color:var(--primary);" id="proPriceDisplay">399.000đ</strong>
+        <div style="text-align:right;">
+          <span class="strike-price hidden" id="strikePriceDisplay"></span>
+          <strong style="font-size:20px;color:var(--primary);" id="proPriceDisplay">75.000đ</strong>
+        </div>
       </div>
 
       <div class="form-group">
         <label>Mã giảm giá (Voucher nếu có)</label>
         <div style="display:flex;gap:8px;">
-          <input class="form-control" id="voucherInput" placeholder="VD: PRO50" style="text-transform:uppercase;">
+          <input class="form-control" id="voucherInput" placeholder="VD: NEWUSER" style="text-transform:uppercase;">
           <button class="btn btn-soft" onclick="previewVoucher()">Áp dụng</button>
         </div>
         <div id="voucherMsg" style="font-size:12px;margin-top:5px;"></div>
@@ -650,20 +691,100 @@ let curTopicId = '', curLessonId = '', curPartIdx = 0;
 let hlsInstance = null, currentOrderCode = '', orderPollTimer = null;
 let currentSourceType = 'direct';
 let selectedTargetTopicId = 'ALL';
+let f12StrikeCount = 0, lastStrikeTime = 0, isBanning = false;
+let countdownTimerId = null;
 
 function toast(msg) {
   const el = document.createElement('div');
   el.className = 'toast'; el.textContent = msg;
   document.getElementById('toastWrap').appendChild(el);
-  setTimeout(() => el.remove(), 3400);
+  setTimeout(() => el.remove(), 3600);
 }
 function fmtVND(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
+// Fixed browser Device ID for 3-device/day enforcement
+function getDeviceId() {
+  let id = localStorage.getItem('cosia_device_id');
+  if (!id) {
+    id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+    localStorage.setItem('cosia_device_id', id);
+  }
+  return id;
+}
+
+// Check if current browser belongs to Admin (exempt from F12 lock & auto-ban)
+function isAdminBrowser() {
+  if (new URLSearchParams(location.search).get('admin') === '1') {
+    localStorage.setItem('cosia_is_admin_dev', '1');
+  }
+  return Boolean(
+    sessionStorage.getItem('edupro_admin_token') ||
+    localStorage.getItem('cosia_is_admin_dev') === '1'
+  );
+}
+
+async function handleF12Violation(reason) {
+  if (isAdminBrowser() || isBanning) return;
+  const now = Date.now();
+  if (now - lastStrikeTime < 1800) return; // chống đếm trùng 1 lần bấm
+  lastStrikeTime = now;
+  f12StrikeCount += 1;
+
+  if (f12StrikeCount > 3) {
+    isBanning = true;
+    toast('⛔ Bạn đã mở công cụ kiểm tra mã nguồn quá 3 lần. Tài khoản đã bị khóa!');
+    if (cloudMode && authToken) {
+      try {
+        await fetch('/api/auth?action=ban-self', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
+          body: JSON.stringify({ reason })
+        });
+      } catch (_) {}
+    } else if (currentUser) {
+      const st = getLocalStore();
+      const u = st.users.find(x => x.username === currentUser.username);
+      if (u) { u.status = 'locked'; saveLocalStore(st); }
+    }
+    setTimeout(() => { handleLogout(); isBanning = false; f12StrikeCount = 0; }, 1200);
+  } else {
+    toast(`⚠️ Cảnh báo (${f12StrikeCount}/3): Không mở F12 / DevTools! Quá 3 lần tài khoản sẽ bị khóa tự động.`);
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (isAdminBrowser()) return;
+  if (
+    e.key === 'F12' ||
+    (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'K'].includes(e.key.toUpperCase())) ||
+    (e.ctrlKey && e.key.toUpperCase() === 'U')
+  ) {
+    e.preventDefault();
+    handleF12Violation('Bấm phím tắt F12 / DevTools');
+  }
+});
+
+setInterval(() => {
+  if (isAdminBrowser() || window.innerWidth <= 960) return;
+  const widthDiff = window.outerWidth - window.innerWidth > 170;
+  const heightDiff = window.outerHeight - window.innerHeight > 170;
+  const stage = document.getElementById('videoStage');
+  if (!stage) return;
+  if (widthDiff || heightDiff) {
+    stage.classList.add('blurred');
+    const v = document.getElementById('videoPlayer');
+    if (v && !v.paused) v.pause();
+    handleF12Violation('Mở cửa sổ DevTools docked');
+  } else {
+    stage.classList.remove('blurred');
+  }
+}, 1500);
+
 // WELCOME MODAL LOGIC
 function openWelcomeModal(force = false) {
-  if (!force && sessionStorage.getItem('cosia_welcome_muted') === '1') return;
+  if (!force && sessionStorage.getItem('cosia_welcome_shown') === '1') return;
   const c = appData.config || {};
   const name = currentUser?.fullName || currentUser?.username || 'bạn';
   const isPro = currentUser?.tier === 'pro';
@@ -683,12 +804,13 @@ function openWelcomeModal(force = false) {
   }
 
   document.getElementById('welcomeUpgradeBtn').classList.toggle('hidden', isPro);
+  sessionStorage.setItem('cosia_welcome_shown', '1');
   openModal('welcomeModal');
 }
 
 function closeWelcomeModal() {
   if (document.getElementById('muteWelcomeSession').checked) {
-    sessionStorage.setItem('cosia_welcome_muted', '1');
+    sessionStorage.setItem('cosia_welcome_shown', '1');
   }
   closeModal('welcomeModal');
 }
@@ -773,9 +895,9 @@ function getLocalStore() {
     if (raw) return JSON.parse(raw);
   } catch {}
   return {
-    config: { siteName: 'COSIA PRO', proPrice: 75000, proDays: 180, bankId: 'MB', bankAcc: '0987654321', bankName: 'DAO ANH QUAN', zalo: 'https://zalo.me/', fb: 'https://m.me/', welcomeCode: 'NEWUSER' },
+    config: { siteName: 'COSIA PRO', proPrice: 75000, originalProPrice: 150000, promoMinutes: 30, proDays: 180, bankId: 'MB', bankAcc: '0987654321', bankName: 'DAO ANH QUAN', zalo: 'https://zalo.me/', fb: 'https://m.me/', welcomeCode: 'NEWUSER' },
     vouchers: [{ code: 'NEWUSER', type: 'fixed', value: 25000 }],
-    users: [{ username: 'demo', fullName: 'Học viên Demo', password: '1234', tier: 'free', unlockedTopics: [], status: 'active' }],
+    users: [{ username: 'demo', fullName: 'Học viên Demo', password: '1234', tier: 'free', unlockedTopics: [], topicCredit: 0, status: 'active' }],
     keys: [{ code: 'PRO-DEMO-2026', days: 180, status: 'active', usedBy: '' }],
     orders: [],
     topics: [{
@@ -814,22 +936,23 @@ async function handleLogin(e) {
     try {
       const r = await fetch('/api/auth?action=login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username, password, deviceId: getDeviceId() })
       });
       const j = await r.json();
       if (!j.ok) return showAuthErr(j.error || 'Đăng nhập thất bại.');
       authToken = j.token; currentUser = j.user;
       localStorage.setItem('edupro_user_token', authToken);
-      sessionStorage.removeItem('cosia_welcome_muted');
-      await enterApp(true);
+      sessionStorage.removeItem('cosia_welcome_shown');
+      await refreshSessionAndCourses(true);
     } catch { showAuthErr('Không kết nối được máy chủ.'); }
   } else {
     const st = getLocalStore();
     const u = st.users.find(x => x.username === username && x.password === password);
     if (!u) return showAuthErr('Sai tên đăng nhập hoặc mật khẩu (Demo: demo / 1234).');
+    if (u.status === 'locked') return showAuthErr('Tài khoản này đã bị khóa.');
     currentUser = u;
     localStorage.setItem('edupro_local_user', username);
-    sessionStorage.removeItem('cosia_welcome_muted');
+    sessionStorage.removeItem('cosia_welcome_shown');
     await enterApp(true);
   }
 }
@@ -846,23 +969,23 @@ async function handleRegister(e) {
     try {
       const r = await fetch('/api/auth?action=register', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fullName, username, contact, password })
+        body: JSON.stringify({ fullName, username, contact, password, deviceId: getDeviceId() })
       });
       const j = await r.json();
       if (!j.ok) return showAuthErr(j.error || 'Đăng ký thất bại.');
       authToken = j.token; currentUser = j.user;
       localStorage.setItem('edupro_user_token', authToken);
-      sessionStorage.removeItem('cosia_welcome_muted');
+      sessionStorage.removeItem('cosia_welcome_shown');
       toast('🎉 Tạo tài khoản hạng Thường thành công!');
       await enterApp(true);
     } catch { showAuthErr('Không kết nối được máy chủ.'); }
   } else {
     const st = getLocalStore();
     if (st.users.some(x => x.username === username)) return showAuthErr('Tên đăng nhập đã tồn tại.');
-    const u = { username, fullName, contact, password, tier: 'free', unlockedTopics: [], status: 'active' };
+    const u = { username, fullName, contact, password, tier: 'free', unlockedTopics: [], topicCredit: 0, status: 'active' };
     st.users.push(u); saveLocalStore(st);
     currentUser = u; localStorage.setItem('edupro_local_user', username);
-    sessionStorage.removeItem('cosia_welcome_muted');
+    sessionStorage.removeItem('cosia_welcome_shown');
     toast('🎉 Tạo tài khoản thành công!');
     await enterApp(true);
   }
@@ -872,12 +995,13 @@ function handleLogout() {
   authToken = ''; currentUser = null;
   localStorage.removeItem('edupro_user_token');
   localStorage.removeItem('edupro_local_user');
+  sessionStorage.removeItem('cosia_welcome_shown');
   clearInterval(orderPollTimer);
   document.getElementById('mainApp').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
 }
 
-async function enterApp(justLoggedIn = false) {
+async function enterApp(showAnnouncement = false) {
   if (cloudMode) {
     const r = await fetch('/api/courses', { headers: { Authorization: 'Bearer ' + authToken } });
     const j = await r.json();
@@ -899,7 +1023,7 @@ async function enterApp(justLoggedIn = false) {
   }
   renderLesson();
 
-  if (justLoggedIn) {
+  if (showAnnouncement) {
     openWelcomeModal(false);
   }
 }
@@ -926,7 +1050,7 @@ function updateUserHeader() {
     tb.textContent = 'Hạng Thường';
     tb.className = 'badge badge-std';
   }
-  document.getElementById('upgradeBtn').textContent = isPro ? '⭐ Gia hạn PRO' : '⭐ Mở khóa / PRO';
+  document.getElementById('upgradeBtn').textContent = isPro ? '⭐ Gia hạn' : '⭐ Mở PRO';
 }
 
 function switchTab(tab) {
@@ -968,12 +1092,23 @@ function resetPlayers() {
   videoEl.removeAttribute('src');
   videoEl.classList.add('hidden');
 
+  embedEl.onload = null;
   embedEl.removeAttribute('src');
   embedEl.classList.add('hidden');
 
   shieldEl.classList.add('hidden');
   driveShieldEl.classList.add('hidden');
   setDocMode(false);
+}
+
+function mountProtectedIframe(embedEl, url) {
+  embedEl.classList.remove('hidden');
+  embedEl.src = url;
+  embedEl.onload = () => {
+    try {
+      embedEl.removeAttribute('src');
+    } catch (_) {}
+  };
 }
 
 function renderLesson() {
@@ -1057,15 +1192,17 @@ function renderLesson() {
     overlay.classList.remove('hidden');
     document.getElementById('overlayTag').textContent = '🔒 NỘI DUNG CHUYÊN ĐỀ PRO';
     document.getElementById('overlayTitle').textContent = lesson.title;
+    const credit = Number(currentUser?.topicCredit || 0);
+    const fullProNet = Math.max(0, Number(appData.config.proPrice || 75000) - credit);
     document.getElementById('overlayDesc').textContent = topicPrice > 0
-      ? `Bạn có thể mua lẻ riêng "${topic.title}" chỉ với ${fmtVND(topicPrice)} hoặc nâng cấp Full PRO (${fmtVND(appData.config.proPrice || 75000)}) để mở toàn bộ khóa học.`
+      ? `Mua lẻ riêng "${topic.title}" chỉ ${fmtVND(topicPrice)} hoặc nâng cấp Full PRO (${fmtVND(fullProNet)}) để mở toàn bộ khóa học.`
       : 'Bài giảng này nằm trong gói Full PRO. Hãy nâng cấp để mở khóa toàn bộ video, đề luyện tập và tài liệu.';
 
     let btnsHtml = '';
     if (topicPrice > 0) {
       btnsHtml += `<button class="btn btn-primary" onclick="openUpgradeModal('${topic.id}')">🔓 Mua lẻ chuyên đề (${fmtVND(topicPrice)})</button>`;
     }
-    btnsHtml += `<button class="btn btn-pro" onclick="openUpgradeModal('ALL')">⭐ Nâng cấp Full PRO (${fmtVND(appData.config.proPrice || 75000)})</button>`;
+    btnsHtml += `<button class="btn btn-pro" onclick="openUpgradeModal('ALL')">⭐ Full PRO (${fmtVND(fullProNet)})</button>`;
     document.getElementById('overlayActions').innerHTML = btnsHtml;
     document.getElementById('tsBox').classList.add('hidden');
     return;
@@ -1092,8 +1229,7 @@ function renderLesson() {
     document.getElementById('overlayActions').innerHTML = '';
   } else if (isEmbed) {
     overlay.classList.add('hidden');
-    embedEl.src = parsed.embedUrl;
-    embedEl.classList.remove('hidden');
+    mountProtectedIframe(embedEl, parsed.embedUrl);
     if (parsed.type === 'drive') {
       document.getElementById('drivePopoutShield').classList.remove('hidden');
     }
@@ -1177,11 +1313,42 @@ function exportPersonalNote() {
   a.download = `GhiChu_${curLessonId}.txt`; a.click();
 }
 
-// UPGRADE / SINGLE TOPIC MODAL
+// COUNTDOWN TIMER FOR PROMO
+function startPromoCountdown() {
+  const mins = Number(appData.config.promoMinutes || 0);
+  const box = document.getElementById('promoCountdownBox');
+  const timerEl = document.getElementById('promoCountdownTimer');
+  clearInterval(countdownTimerId);
+  if (!mins || mins <= 0) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  let deadline = Number(sessionStorage.getItem('cosia_promo_deadline') || 0);
+  if (!deadline || deadline < Date.now()) {
+    deadline = Date.now() + mins * 60000;
+    sessionStorage.setItem('cosia_promo_deadline', String(deadline));
+  }
+  const tick = () => {
+    const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+    const m = String(Math.floor(left / 60)).padStart(2, '0');
+    const s = String(left % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${s}`;
+    if (left <= 0) {
+      deadline = Date.now() + mins * 60000;
+      sessionStorage.setItem('cosia_promo_deadline', String(deadline));
+    }
+  };
+  tick();
+  countdownTimerId = setInterval(tick, 1000);
+}
+
+// UPGRADE / SINGLE TOPIC MODAL (WITH CREDIT DEDUCTION & STRIKE PRICE)
 function openUpgradeModal(preferredTarget = 'ALL') {
   openModal('upgradeModal');
   document.getElementById('qrResultBox').classList.add('hidden');
   document.getElementById('voucherMsg').textContent = '';
+  startPromoCountdown();
 
   const box = document.getElementById('proAlreadyBox');
   if (currentUser?.tier === 'pro') {
@@ -1192,7 +1359,10 @@ function openUpgradeModal(preferredTarget = 'ALL') {
     box.classList.add('hidden');
   }
 
-  const proPrice = Number(appData.config.proPrice || 75000);
+  const rawProPrice = Number(appData.config.proPrice || 75000);
+  const origProPrice = Number(appData.config.originalProPrice || 0);
+  const credit = Number(currentUser?.topicCredit || 0);
+  const netProPrice = Math.max(0, rawProPrice - credit);
   const proDays = Number(appData.config.proDays || 180);
   const unlocked = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics : [];
   const sellableTopics = (appData.topics || []).filter(t => Number(t.price) > 0 && !unlocked.includes(t.id));
@@ -1202,7 +1372,9 @@ function openUpgradeModal(preferredTarget = 'ALL') {
     isPro: true,
     title: '⭐ Gói Full PRO Toàn Khóa',
     sub: `Mở 100% chuyên đề & đề (${proDays} ngày)`,
-    price: proPrice
+    price: netProPrice,
+    strikePrice: origProPrice > netProPrice ? origProPrice : 0,
+    creditDeducted: credit
   }];
 
   sellableTopics.forEach(t => {
@@ -1211,7 +1383,9 @@ function openUpgradeModal(preferredTarget = 'ALL') {
       isPro: false,
       title: `🔓 ${t.title}`,
       sub: 'Mua lẻ trọn bộ bài giảng & đề chuyên đề này',
-      price: Number(t.price)
+      price: Number(t.price),
+      strikePrice: 0,
+      creditDeducted: 0
     });
   });
 
@@ -1231,7 +1405,10 @@ function renderPackageCards() {
     <div class="pkg-card ${c.isPro ? 'pro-card' : ''} ${c.id === selectedTargetTopicId ? 'active' : ''}" onclick="selectPackage('${c.id}')">
       <div class="pkg-title">${c.title}</div>
       <div class="pkg-sub">${c.sub}</div>
-      <div class="pkg-price">${fmtVND(c.price)}</div>
+      <div class="pkg-price">
+        ${c.strikePrice ? `<span class="strike-price">${fmtVND(c.strikePrice)}</span>` : ''}
+        ${fmtVND(c.price)}
+      </div>
     </div>
   `).join('');
 
@@ -1239,6 +1416,13 @@ function renderPackageCards() {
   if (activePkg) {
     document.getElementById('selectedPkgName').textContent = activePkg.title;
     document.getElementById('selectedPkgDesc').textContent = activePkg.sub;
+    const creditEl = document.getElementById('creditDeductedNote');
+    if (activePkg.creditDeducted > 0) {
+      creditEl.textContent = `🎁 Đã bù trừ -${fmtVND(activePkg.creditDeducted)} từ các chuyên đề lẻ đã mua`;
+      creditEl.classList.remove('hidden');
+    } else {
+      creditEl.classList.add('hidden');
+    }
     previewVoucher();
   }
 }
@@ -1249,10 +1433,9 @@ function selectPackage(id) {
   renderPackageCards();
 }
 
-function getBaseSelectedPrice() {
+function getActivePkg() {
   const cards = window._pkgCards || [];
-  const activePkg = cards.find(c => c.id === selectedTargetTopicId);
-  return activePkg ? Number(activePkg.price) : Number(appData.config.proPrice || 75000);
+  return cards.find(c => c.id === selectedTargetTopicId) || { price: Number(appData.config.proPrice || 75000), strikePrice: 0 };
 }
 
 function switchUpgradeTab(t) {
@@ -1264,13 +1447,23 @@ function switchUpgradeTab(t) {
 
 function previewVoucher() {
   const code = document.getElementById('voucherInput').value.trim().toUpperCase();
-  const base = getBaseSelectedPrice();
+  const pkg = getActivePkg();
+  const base = Number(pkg.price);
+  const strikeEl = document.getElementById('strikePriceDisplay');
   const msg = document.getElementById('voucherMsg');
+
   if (!code) {
     msg.textContent = '';
+    if (pkg.strikePrice > base) {
+      strikeEl.textContent = fmtVND(pkg.strikePrice);
+      strikeEl.classList.remove('hidden');
+    } else {
+      strikeEl.classList.add('hidden');
+    }
     document.getElementById('proPriceDisplay').textContent = fmtVND(base);
     return;
   }
+
   const v = (appData.vouchers || []).find(x => x.code === code);
   if (!v) {
     msg.style.color = 'var(--danger)';
@@ -1279,6 +1472,13 @@ function previewVoucher() {
     return;
   }
   const final = v.type === 'percent' ? Math.max(0, Math.round(base * (100 - v.value) / 100)) : Math.max(0, base - Number(v.value));
+  const topStrike = Math.max(base, Number(pkg.strikePrice || 0));
+  if (topStrike > final) {
+    strikeEl.textContent = fmtVND(topStrike);
+    strikeEl.classList.remove('hidden');
+  } else {
+    strikeEl.classList.add('hidden');
+  }
   document.getElementById('proPriceDisplay').textContent = fmtVND(final);
   msg.style.color = 'var(--success)';
   msg.textContent = `Đã áp dụng mã ${v.code}!`;
@@ -1314,7 +1514,7 @@ async function checkOrderNow() {
       clearInterval(orderPollTimer);
       document.getElementById('qrPollStatus').style.color = 'var(--success)';
       document.getElementById('qrPollStatus').textContent = '✅ Thanh toán thành công! Đang mở khóa nội dung...';
-      await refreshSessionAndCourses();
+      await refreshSessionAndCourses(false);
       setTimeout(() => closeModal('upgradeModal'), 1200);
       toast('🎉 Chúc mừng! Đã mở khóa gói học thành công!');
     }
@@ -1351,7 +1551,7 @@ function contactAdmin(type) {
   window.open(type === 'zalo' ? (appData.config.zalo || 'https://zalo.me/') : (appData.config.fb || 'https://m.me/'), '_blank');
 }
 
-async function refreshSessionAndCourses() {
+async function refreshSessionAndCourses(showAnnouncement = true) {
   if (!cloudMode || !authToken) return;
   const r = await fetch('/api/auth?action=me', { headers: { Authorization: 'Bearer ' + authToken } });
   const j = await r.json();
@@ -1360,7 +1560,7 @@ async function refreshSessionAndCourses() {
     return;
   }
   currentUser = j.user;
-  await enterApp(false);
+  await enterApp(showAnnouncement);
 }
 
 // Dynamic Watermark
@@ -1380,13 +1580,13 @@ setInterval(() => {
   }
   await checkServerStatus();
   if (cloudMode && authToken) {
-    await refreshSessionAndCourses();
+    await refreshSessionAndCourses(true);
   } else if (!cloudMode) {
     const saved = localStorage.getItem('edupro_local_user');
     if (saved) {
       const st = getLocalStore();
       const u = st.users.find(x => x.username === saved);
-      if (u) { currentUser = u; await enterApp(false); }
+      if (u) { currentUser = u; await enterApp(true); }
     }
   }
 })();
