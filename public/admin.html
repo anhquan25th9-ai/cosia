@@ -177,10 +177,13 @@ button { cursor: pointer; border: none; background: transparent; transition: all
     <section id="pane-upload" class="hidden">
       <div class="card" style="text-align:center;border:2px dashed var(--primary);background:var(--primary-soft);padding:32px;">
         <h3 style="margin-bottom:8px;">Tự động quét thư mục Video/ từ máy tính</h3>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Tự phân loại Chủ đề theo thư mục con, gom nhiều Video cùng bài và gắn danh sách Tài liệu tải xuống.</p>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Tự phân loại Chủ đề theo thư mục con, gom nhiều Video cùng bài và tự gắn Tài liệu khớp tên vào đúng từng Video.</p>
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text);background:#fff;padding:8px 14px;border-radius:10px;border:1px solid var(--border);margin-bottom:16px;cursor:pointer;">
+          <input type="checkbox" id="mergeUploadMode" checked> Gộp thêm vào danh sách Chủ đề hiện có (không xóa Chủ đề cũ)
+        </label>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <label class="btn btn-primary">📂 Chọn thư mục Video<input type="file" webkitdirectory directory multiple hidden onchange="handleFolderUpload(this.files)"></label>
-          <label class="btn">📄 Nhập course_manifest.json<input type="file" accept=".json" hidden onchange="handleManifestImport(this.files[0])"></label>
+          <label class="btn btn-primary">📂 Chọn thư mục Chủ đề / Video<input type="file" webkitdirectory directory multiple hidden onchange="handleFolderUpload(this.files);this.value='';"></label>
+          <label class="btn">📄 Nhập course_manifest.json<input type="file" accept=".json" hidden onchange="handleManifestImport(this.files[0]);this.value='';"></label>
         </div>
         <div id="uploadQueueInfo" style="margin-top:14px;font-size:13px;font-weight:700;color:var(--primary);"></div>
       </div>
@@ -341,45 +344,179 @@ function exportKeysCSV() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download = 'casio_keys.csv'; a.click();
 }
 
+function mergeTopicsIntoState(incomingTopics, shouldMerge) {
+  if (!shouldMerge) {
+    state.topics = incomingTopics;
+    return;
+  }
+  incomingTopics.forEach(newT => {
+    const existT = state.topics.find(t => t.title.trim().toLowerCase() === newT.title.trim().toLowerCase());
+    if (!existT) {
+      state.topics.push(newT);
+    } else {
+      newT.lessons.forEach(newL => {
+        const existL = existT.lessons.find(l => l.title.trim().toLowerCase() === newL.title.trim().toLowerCase());
+        if (!existL) {
+          existT.lessons.push(newL);
+        } else {
+          (newL.videos || []).forEach(v => {
+            if (!existL.videos.some(ev => ev.title === v.title)) existL.videos.push(v);
+          });
+          (newL.files || []).forEach(f => {
+            if (!existL.files.some(ef => ef.name === f.name)) existL.files.push(f);
+          });
+        }
+      });
+    }
+  });
+}
+
 function handleFolderUpload(fileList) {
   const files = Array.from(fileList || []); if (!files.length) return;
+  const shouldMerge = document.getElementById('mergeUploadMode')?.checked !== false;
   const topicMap = {};
+  const pendingDocs = [];
+
   files.forEach(file => {
     const parts = (file.webkitRelativePath || file.name).split('/');
     const topicName = parts.length >= 3 ? parts[1] : (parts.length === 2 ? parts[0] : 'Thư mục Video');
     const fname = parts[parts.length - 1], ext = fname.split('.').pop().toLowerCase();
-    const base = fname.replace(/\.[^/.]+$/, '').replace(/\s*[\(\[\-_]?\s*(phần|phan|part|p)\s*\d+\s*[\)\]]?$/i, '').trim();
+    const stem = fname.replace(/\.[^/.]+$/, '');
+    const base = stem.replace(/\s*[\(\[\-_]?\s*(phần|phan|part|p)\s*\d+\s*[\)\]]?$/i, '').trim();
     if (!topicMap[topicName]) topicMap[topicName] = {};
     if (!topicMap[topicName][base]) topicMap[topicName][base] = { id:'up_'+Math.random().toString(36).slice(2,8), title:base, isFree:false, videos:[], files:[], note:'', timestamps:[] };
     const url = URL.createObjectURL(file);
-    if (['mp4','webm','mov'].includes(ext)) topicMap[topicName][base].videos.push({ title:fname.replace(/\.[^/.]+$/,''), url, duration:'' });
-    else if (['pdf','docx','doc','xlsx','zip','rar','pptx'].includes(ext)) topicMap[topicName][base].files.push({ name:fname, size:Math.max(1,Math.round(file.size/1024))+' KB', type:ext.toUpperCase(), url });
+    if (['mp4','webm','mov'].includes(ext)) {
+      topicMap[topicName][base].videos.push({ title:stem, url, duration:'', files:[] });
+    } else if (['pdf','docx','doc','xlsx','zip','rar','pptx'].includes(ext)) {
+      pendingDocs.push({ topicName, base, stem, fileObj: { name:fname, size:Math.max(1,Math.round(file.size/1024))+' KB', type:ext.toUpperCase(), url } });
+    }
   });
-  state.topics = Object.entries(topicMap).map(([title, lMap], idx) => { const ls = Object.values(lMap); if (idx===0 && ls[0]) ls[0].isFree = true; return { id:'upt_'+idx+'_'+Date.now(), title, price:149000, lessons:ls }; });
-  saveState(); document.getElementById('uploadQueueInfo').textContent = `✅ Đã nạp ${state.topics.length} Chủ đề!`; toast('Đã nạp xong thư mục Video!');
+
+  // Match docs to specific video if stem matches video title; otherwise attach to lesson common files
+  pendingDocs.forEach(d => {
+    const lesson = topicMap[d.topicName][d.base];
+    const matchedVid = lesson.videos.find(v => d.stem.toLowerCase() === v.title.toLowerCase() || d.stem.toLowerCase().startsWith(v.title.toLowerCase()));
+    if (matchedVid) {
+      matchedVid.files = matchedVid.files || [];
+      matchedVid.files.push(d.fileObj);
+    } else {
+      lesson.files.push(d.fileObj);
+    }
+  });
+
+  const incomingTopics = Object.entries(topicMap).map(([title, lMap], idx) => {
+    const ls = Object.values(lMap);
+    if (!shouldMerge && idx === 0 && ls[0]) ls[0].isFree = true;
+    return { id:'upt_'+idx+'_'+Date.now(), title, price:149000, lessons:ls };
+  });
+
+  mergeTopicsIntoState(incomingTopics, shouldMerge);
+  saveState();
+  document.getElementById('uploadQueueInfo').textContent = `✅ Đã ${shouldMerge ? 'gộp thêm' : 'nạp mới'} ${incomingTopics.length} Chủ đề (Tổng hiện có: ${state.topics.length} Chủ đề)!`;
+  toast(`Đã ${shouldMerge ? 'gộp thêm' : 'nạp'} ${incomingTopics.length} Chủ đề!`);
 }
+
 function handleManifestImport(file) {
-  if (!file) return; const r = new FileReader();
-  r.onload = () => { try { const arr = JSON.parse(r.result); if (Array.isArray(arr)) { state.topics = arr; saveState(); toast('✅ Đã nhập course_manifest.json!'); } } catch { toast('❌ File JSON lỗi.'); } };
+  if (!file) return;
+  const shouldMerge = document.getElementById('mergeUploadMode')?.checked !== false;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const arr = JSON.parse(r.result);
+      if (Array.isArray(arr)) {
+        mergeTopicsIntoState(arr, shouldMerge);
+        saveState();
+        toast(`✅ Đã ${shouldMerge ? 'gộp thêm' : 'nhập'} course_manifest.json!`);
+      }
+    } catch { toast('❌ File JSON lỗi.'); }
+  };
   r.readAsText(file);
 }
 
 function adminAddTopic() {
   const t = document.getElementById('cmsTopicTitle').value.trim(); if (!t) return;
-  state.topics.push({ id:'t_'+Date.now(), title:t, price:149000, lessons:[{ id:'l_'+Date.now(), title:'Bài 1: Mở đầu', isFree:false, videos:[{ title:'Phần 1', url:'' }], files:[], note:'', timestamps:[] }] });
+  state.topics.push({ id:'t_'+Date.now(), title:t, price:149000, lessons:[{ id:'l_'+Date.now(), title:'Bài 1: Mở đầu', isFree:false, videos:[{ title:'Phần 1', url:'', files:[] }], files:[], note:'', timestamps:[] }] });
   document.getElementById('cmsTopicTitle').value = ''; saveState(); renderCms();
+}
+function adminAddLesson(ti) {
+  const title = prompt('Nhập tên bài học mới:');
+  if (!title || !title.trim()) return;
+  state.topics[ti].lessons.push({ id:'l_'+Date.now(), title:title.trim(), isFree:false, videos:[{ title:'Phần 1', url:'', files:[] }], files:[], note:'', timestamps:[] });
+  saveState(); renderCms();
+}
+function adminAddVideo(ti, li) {
+  const title = prompt('Nhập tên phần Video (VD: Phần 2: Bài tập nâng cao):');
+  if (!title || !title.trim()) return;
+  const url = prompt('Dán link Video (.mp4 / .m3u8) hoặc để trống để gắn sau:') || '';
+  state.topics[ti].lessons[li].videos.push({ title:title.trim(), url:url.trim(), duration:'', files:[] });
+  saveState(); renderCms();
+}
+function adminAttachLocalFilesToVideo(ti, li, vi, fileList) {
+  const files = Array.from(fileList || []); if (!files.length) return;
+  const vid = state.topics[ti].lessons[li].videos[vi];
+  vid.files = vid.files || [];
+  files.forEach(file => {
+    const ext = file.name.split('.').pop().toUpperCase();
+    vid.files.push({ name:file.name, size:Math.max(1,Math.round(file.size/1024))+' KB', type:ext, url:URL.createObjectURL(file) });
+  });
+  saveState(); renderCms(); toast(`Đã gắn ${files.length} tài liệu cho video!`);
+}
+function adminAttachLinkFileToVideo(ti, li, vi) {
+  const name = prompt('Nhập tên file tài liệu (VD: De_Phan_1.pdf):');
+  if (!name || !name.trim()) return;
+  const url = prompt('Dán link tải xuống (Google Drive / Cloudflare R2 / Bunny):') || '';
+  const ext = name.includes('.') ? name.split('.').pop().toUpperCase() : 'PDF';
+  const vid = state.topics[ti].lessons[li].videos[vi];
+  vid.files = vid.files || [];
+  vid.files.push({ name:name.trim(), size:'Link tải', type:ext, url:url.trim() });
+  saveState(); renderCms(); toast('Đã gắn link tài liệu cho video!');
+}
+function adminRemoveVideoFile(ti, li, vi, fi) {
+  state.topics[ti].lessons[li].videos[vi].files.splice(fi, 1);
+  saveState(); renderCms();
 }
 function renderCms() {
   document.getElementById('adminCmsList').innerHTML = state.topics.map((t, ti) => `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong>${t.title}</strong>
-        <button class="btn btn-sm btn-danger" onclick="state.topics.splice(${ti},1);saveState();renderCms();">Xóa chủ đề</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:15px;">${t.title}</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm btn-soft" onclick="adminAddLesson(${ti})">+ Thêm bài học</button>
+          <button class="btn btn-sm btn-danger" onclick="if(confirm('Xóa chủ đề này?')){state.topics.splice(${ti},1);saveState();renderCms();}">Xóa chủ đề</button>
+        </div>
       </div>
       ${(t.lessons||[]).map((l, li) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:13px;">
-          <span>${l.title}</span>
-          <button class="btn btn-sm ${l.isFree?'btn-soft':'btn-primary'}" onclick="state.topics[${ti}].lessons[${li}].isFree=!state.topics[${ti}].lessons[${li}].isFree;saveState();renderCms();">${l.isFree?'Đang MIỄN PHÍ':'Đang VIP'}</button>
+        <div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface-2);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:13.5px;">${l.title}</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="adminAddVideo(${ti},${li})">+ Thêm Video</button>
+              <button class="btn btn-sm ${l.isFree?'btn-soft':'btn-primary'}" onclick="state.topics[${ti}].lessons[${li}].isFree=!state.topics[${ti}].lessons[${li}].isFree;saveState();renderCms();">${l.isFree?'Đang MIỄN PHÍ':'Đang VIP'}</button>
+              <button class="btn btn-sm btn-danger" onclick="state.topics[${ti}].lessons.splice(${li},1);saveState();renderCms();">Xóa bài</button>
+            </div>
+          </div>
+          ${(l.videos||[]).map((v, vi) => `
+            <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:12.5px;font-weight:700;">🎬 ${vi+1}. ${v.title}</span>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <label class="btn btn-sm btn-soft" style="cursor:pointer;">
+                    📎 + File máy
+                    <input type="file" multiple hidden onchange="adminAttachLocalFilesToVideo(${ti},${li},${vi},this.files);this.value='';">
+                  </label>
+                  <button class="btn btn-sm" onclick="adminAttachLinkFileToVideo(${ti},${li},${vi})">🔗 + Link tải</button>
+                  <button class="btn btn-sm btn-danger" onclick="state.topics[${ti}].lessons[${li}].videos.splice(${vi},1);saveState();renderCms();">✕</button>
+                </div>
+              </div>
+              <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+                ${(v.files||[]).map((f, fi) => `
+                  <span class="badge badge-blue" style="padding:4px 8px;">
+                    📄 ${f.name}
+                    <button onclick="adminRemoveVideoFile(${ti},${li},${vi},${fi})" style="margin-left:5px;color:var(--danger);font-weight:800;">✕</button>
+                  </span>`).join('') || '<span style="font-size:11.5px;color:var(--muted);">Chưa gắn tài liệu riêng cho video này</span>'}
+              </div>
+            </div>`).join('')}
         </div>`).join('')}
     </div>`).join('') || '<div class="card" style="color:var(--muted);">Chưa có chủ đề nào.</div>';
 }
