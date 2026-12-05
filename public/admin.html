@@ -269,7 +269,7 @@ a { text-decoration: none; color: inherit; }
     <!-- TAB 6: SYSTEM CONFIG & HOLIDAY MODE -->
     <!-- TAB 6: SYSTEM CONFIG & HOLIDAY TOGGLE -->
     <section id="pane-config" class="hidden">
-      <div class="card" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(14,165,233,.04));">
+      <div class="card" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(14,165,233,.04));margin-bottom:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
             <strong style="font-size:15px;">🎄 Giao diện Giáng sinh (Midnight Velvet & Champagne Gold)</strong>
@@ -839,9 +839,8 @@ function addVoucher() {
 }
 function loadConfigForm() {
   const c = appData.config || {};
-  document.getElementById('cfgHolidayMode').checked = Boolean(c.holidayMode);
-  document.getElementById('cfgHolidayPalette').value = c.holidayPalette || 'midnight';
-  document.getElementById('cfgHolidaySnow').value = String(c.holidaySnow ?? 1);
+  const holEl = document.getElementById('cfgHolidayMode');
+  if (holEl) holEl.checked = Boolean(c.holidayMode);
 
   document.getElementById('cfgSiteName').value = c.siteName || 'COSIA PRO';
   document.getElementById('cfgProPrice').value = c.proPrice || 75000;
@@ -854,12 +853,11 @@ function loadConfigForm() {
   document.getElementById('cfgZalo').value = c.zalo || '';
   document.getElementById('cfgFb').value = c.fb || '';
 }
+
 function saveConfig() {
   appData.config = {
     ...appData.config,
-    holidayMode: document.getElementById('cfgHolidayMode').checked,
-    holidayPalette: document.getElementById('cfgHolidayPalette').value,
-    holidaySnow: Number(document.getElementById('cfgHolidaySnow').value),
+    holidayMode: Boolean(document.getElementById('cfgHolidayMode')?.checked),
     siteName: document.getElementById('cfgSiteName').value.trim() || 'COSIA PRO',
     proPrice: Number(document.getElementById('cfgProPrice').value || 75000),
     originalProPrice: Number(document.getElementById('cfgOriginalProPrice').value || 0),
