@@ -1,7 +1,16 @@
 const {
   isFirebaseConfigured, getFirebase, hashPassword, verifyPassword,
-  signToken, requireUser, setCors, getAppDoc
+  signToken, requireUser, setCors, getAppDoc, sendTelegram
 } = require('./_lib');
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '';
+  return String(fwd).split(',')[0].trim() || 'Unknown IP';
+}
+
+function getTodayStr() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+}
 
 function sanitizeUser(u) {
   const now = Date.now();
@@ -13,6 +22,7 @@ function sanitizeUser(u) {
     tier: isPro ? 'pro' : 'free',
     proExpiresAt: isPro ? (u.proExpiresAt || null) : null,
     unlockedTopics: Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [],
+    topicCredit: Number(u.topicCredit || 0),
     status: u.status || 'active',
     createdAt: u.createdAt || null
   };
@@ -23,11 +33,7 @@ module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   if (!isFirebaseConfigured()) {
-    return res.status(503).json({
-      ok: false,
-      cloudMode: false,
-      error: 'Chưa cấu hình biến môi trường Firebase trên Vercel.'
-    });
+    return res.status(503).json({ ok: false, cloudMode: false, error: 'Chưa cấu hình biến môi trường Firebase trên Vercel.' });
   }
 
   const { db } = getFirebase();
@@ -36,7 +42,7 @@ module.exports = async (req, res) => {
   try {
     // REGISTER
     if (req.method === 'POST' && action === 'register') {
-      const { username, password, fullName, contact } = req.body || {};
+      const { username, password, fullName, contact, deviceId } = req.body || {};
       const cleanUser = String(username || '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
       if (cleanUser.length < 3) {
         return res.status(400).json({ ok: false, error: 'Tên đăng nhập tối thiểu 3 ký tự (chữ thường, số, dấu chấm/gạch dưới).' });
@@ -52,6 +58,7 @@ module.exports = async (req, res) => {
       }
 
       const now = Date.now();
+      const ip = getClientIp(req);
       const sessionId = `sess_${now}_${Math.random().toString(36).slice(2, 8)}`;
       const userDoc = {
         username: cleanUser,
@@ -61,8 +68,13 @@ module.exports = async (req, res) => {
         tier: 'free',
         proExpiresAt: null,
         unlockedTopics: [],
+        topicCredit: 0,
         status: 'active',
         activeSessionId: sessionId,
+        lastDeviceId: String(deviceId || ''),
+        switchDate: getTodayStr(),
+        dailyDeviceSwitches: 0,
+        loginHistory: [{ ip, time: now, ua: String(req.headers['user-agent'] || '').slice(0, 80) }],
         createdAt: now,
         lastLoginAt: now
       };
@@ -72,9 +84,9 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, token, user: sanitizeUser(userDoc) });
     }
 
-    // LOGIN
+    // LOGIN (Kèm giới hạn 3 thiết bị/ngày & lưu nhật ký IP)
     if (req.method === 'POST' && action === 'login') {
-      const { username, password } = req.body || {};
+      const { username, password, deviceId } = req.body || {};
       const cleanUser = String(username || '').trim().toLowerCase();
       if (!cleanUser || !password) {
         return res.status(400).json({ ok: false, error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' });
@@ -82,26 +94,51 @@ module.exports = async (req, res) => {
 
       const ref = db.collection('users').doc(cleanUser);
       const snap = await ref.get();
-      if (!snap.exists) {
-        return res.status(401).json({ ok: false, error: 'Tài khoản không tồn tại.' });
-      }
+      if (!snap.exists) return res.status(401).json({ ok: false, error: 'Tài khoản không tồn tại.' });
+
       const userDoc = snap.data();
       if (userDoc.status === 'locked') {
-        return res.status(403).json({ ok: false, error: 'Tài khoản này đã bị quản trị viên khóa.' });
+        return res.status(403).json({ ok: false, error: 'Tài khoản này đã bị khóa do vi phạm quy định hoặc thao tác bất thường.' });
       }
       if (!verifyPassword(password, userDoc.passwordHash)) {
         return res.status(401).json({ ok: false, error: 'Sai mật khẩu.' });
       }
 
       const now = Date.now();
+      const today = getTodayStr();
+      const curDevice = String(deviceId || '');
+      let switches = userDoc.switchDate === today ? Number(userDoc.dailyDeviceSwitches || 0) : 0;
+
+      if (curDevice && userDoc.lastDeviceId && userDoc.lastDeviceId !== curDevice) {
+        switches += 1;
+        if (switches > 3) {
+          await sendTelegram(`🚨 <b>CẢNH BÁO CHIA SẺ TÀI KHOẢN</b>\nTài khoản <code>${cleanUser}</code> vượt quá 3 thiết bị trong ngày ${today}.`);
+          return res.status(429).json({
+            ok: false,
+            error: 'Tài khoản đã vượt quá giới hạn 3 lần đổi thiết bị trong ngày hôm nay. Vui lòng quay lại vào ngày mai.'
+          });
+        }
+      }
+
+      const ip = getClientIp(req);
+      const history = Array.isArray(userDoc.loginHistory) ? userDoc.loginHistory : [];
+      const nextHistory = [{ ip, time: now, ua: String(req.headers['user-agent'] || '').slice(0, 80) }, ...history].slice(0, 12);
+
       const sessionId = `sess_${now}_${Math.random().toString(36).slice(2, 8)}`;
-      await ref.update({ activeSessionId: sessionId, lastLoginAt: now });
+      await ref.update({
+        activeSessionId: sessionId,
+        lastLoginAt: now,
+        lastDeviceId: curDevice || userDoc.lastDeviceId || '',
+        switchDate: today,
+        dailyDeviceSwitches: switches,
+        loginHistory: nextHistory
+      });
 
       const token = signToken({ role: 'user', username: cleanUser, sessionId });
       return res.status(200).json({ ok: true, token, user: sanitizeUser(userDoc) });
     }
 
-    // ME
+    // ME (Đồng thời tính tổng tiền các chuyên đề lẻ đã mua để bù trừ khi lên Full PRO)
     if (req.method === 'GET' && action === 'me') {
       const auth = requireUser(req);
       if (!auth) return res.status(401).json({ ok: false, error: 'Chưa đăng nhập.' });
@@ -114,7 +151,36 @@ module.exports = async (req, res) => {
       if (userDoc.activeSessionId && userDoc.activeSessionId !== auth.sessionId) {
         return res.status(409).json({ ok: false, kicked: true, error: 'Tài khoản vừa đăng nhập ở thiết bị khác.' });
       }
-      return res.status(200).json({ ok: true, user: sanitizeUser(userDoc) });
+
+      // Tính tổng tiền các đơn mua lẻ đã thanh toán để bù trừ
+      let paidTopicCredit = 0;
+      try {
+        const ordersSnap = await db.collection('orders').where('username', '==', auth.username).get();
+        ordersSnap.forEach(d => {
+          const o = d.data();
+          if (o.status === 'paid' && o.targetTopicId && o.targetTopicId !== 'ALL') {
+            paidTopicCredit += Number(o.paidAmount || o.finalAmount || 0);
+          }
+        });
+      } catch (_) {}
+
+      const clean = sanitizeUser({ ...userDoc, topicCredit: paidTopicCredit });
+      return res.status(200).json({ ok: true, user: clean });
+    }
+
+    // BAN USER ON REPEATED DEVTOOLS / F12
+    if (req.method === 'POST' && action === 'ban-self') {
+      const auth = requireUser(req);
+      if (!auth) return res.status(401).json({ ok: false });
+      const reason = String((req.body && req.body.reason) || 'Mở công cụ kiểm tra mã nguồn (F12) quá 3 lần');
+      const ip = getClientIp(req);
+      await db.collection('users').doc(auth.username).update({
+        status: 'locked',
+        banReason: reason,
+        bannedAt: Date.now()
+      });
+      await sendTelegram(`⛔ <b>ĐÃ TỰ ĐỘNG KHÓA TÀI KHOẢN</b>\n• User: <code>${auth.username}</code>\n• Lý do: ${reason}\n• IP: <code>${ip}</code>`);
+      return res.status(200).json({ ok: true });
     }
 
     // REDEEM PRO KEY
