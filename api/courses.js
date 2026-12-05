@@ -28,27 +28,30 @@ module.exports = async (req, res) => {
       const userSnap = await db.collection('users').doc(userAuth.username).get();
       if (!userSnap.exists) return res.status(401).json({ ok: false, error: 'Tài khoản không tồn tại.' });
       const u = userSnap.data();
-      const isPro = u.tier === 'pro' && (!u.proExpiresAt || u.proExpiresAt > Date.now());
+      const isFullPro = u.tier === 'pro' && (!u.proExpiresAt || u.proExpiresAt > Date.now());
+      const unlockedTopics = Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [];
 
-      // Strip media URLs of PRO lessons for FREE users on server side
-      const safeTopics = (appData.topics || []).map(t => ({
-        ...t,
-        lessons: (t.lessons || []).map(l => {
-          const isProLesson = (l.tier === 'pro' || l.isFree === false);
-          if (!isProLesson || isPro) return l;
-          return {
-            ...l,
-            locked: true,
-            videos: (l.videos || []).map(v => ({
-              title: v.title,
-              duration: v.duration || '',
-              url: '',
-              files: (v.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
-            })),
-            files: (l.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
-          };
-        })
-      }));
+      const safeTopics = (appData.topics || []).map(t => {
+        const hasTopicAccess = isFullPro || unlockedTopics.includes(t.id);
+        return {
+          ...t,
+          lessons: (t.lessons || []).map(l => {
+            const isProLesson = (l.tier === 'pro' || l.isFree === false);
+            if (!isProLesson || hasTopicAccess) return l;
+            return {
+              ...l,
+              locked: true,
+              videos: (l.videos || []).map(v => ({
+                title: v.title,
+                duration: v.duration || '',
+                url: '',
+                files: (v.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
+              })),
+              files: (l.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
+            };
+          })
+        };
+      });
 
       return res.status(200).json({
         ok: true,
