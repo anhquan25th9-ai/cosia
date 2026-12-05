@@ -15,12 +15,25 @@ module.exports = async (req, res) => {
 
   try {
     if (req.method === 'POST') {
-      const { voucherCode } = req.body || {};
+      const { voucherCode, targetTopicId } = req.body || {};
       const appData = await getAppDoc(db);
       const userSnap = await db.collection('users').doc(userAuth.username).get();
       const userDoc = userSnap.data();
 
-      let finalAmount = Number(appData.config.proPrice || 399000);
+      const target = String(targetTopicId || 'ALL').trim();
+      let basePrice = Number(appData.config.proPrice || 75000);
+      let packageLabel = 'Full PRO Toàn Khóa';
+
+      if (target !== 'ALL') {
+        const topic = (appData.topics || []).find(t => t.id === target);
+        if (!topic || Number(topic.price || 0) <= 0) {
+          return res.status(400).json({ ok: false, error: 'Chuyên đề này không hỗ trợ mua lẻ.' });
+        }
+        basePrice = Number(topic.price);
+        packageLabel = topic.title;
+      }
+
+      let finalAmount = basePrice;
       let appliedVoucher = null;
       if (voucherCode) {
         const cleanCode = String(voucherCode).trim().toUpperCase();
@@ -38,6 +51,8 @@ module.exports = async (req, res) => {
         username: userAuth.username,
         fullName: userDoc.fullName || userAuth.username,
         contact: userDoc.contact || '',
+        targetTopicId: target,
+        packageLabel,
         voucherCode: appliedVoucher,
         finalAmount,
         days: Number(appData.config.proDays || 180),
@@ -47,9 +62,10 @@ module.exports = async (req, res) => {
       await db.collection('orders').doc(orderCode).set(orderDoc);
 
       await sendTelegram(
-        `🛒 <b>ĐƠN NÂNG CẤP PRO MỚI</b>\n` +
+        `🛒 <b>ĐƠN ĐĂNG KÝ MỚI</b>\n` +
         `• Mã đơn: <code>${orderCode}</code>\n` +
         `• Tài khoản: <b>${orderDoc.username}</b> (${orderDoc.fullName})\n` +
+        `• Gói: <b>${packageLabel}</b>\n` +
         `• Số tiền: <b>${finalAmount.toLocaleString('vi-VN')}đ</b>`
       );
 
