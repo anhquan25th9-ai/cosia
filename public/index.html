@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>COSIA DAQ</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
+<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+<link href="[https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+<script src="[https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js](https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js)" defer></script>
 <style>
 :root {
   --bg: #f4f7fb;
@@ -20,9 +23,12 @@
   --pro-grad: linear-gradient(135deg, #f59e0b, #ea580c);
   --success: #10b981;
   --danger: #ef4444;
+  --gold-border: transparent;
+  --spotlight: transparent;
   --radius: 16px;
   --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Cinzel', Georgia, serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 [data-theme="dark"] {
@@ -37,6 +43,69 @@
   --primary-soft: rgba(59, 130, 246, 0.14);
   --shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.5);
 }
+
+/* ================= HOLIDAY PALETTES ================= */
+[data-holiday="midnight"] {
+  --bg: #050914;
+  --surface: rgba(13, 19, 34, 0.78);
+  --surface-2: rgba(24, 34, 58, 0.72);
+  --border: rgba(250, 204, 21, 0.2);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --primary: #eab308;
+  --primary-hover: #facc15;
+  --primary-soft: rgba(234, 179, 8, 0.14);
+  --accent: #f59e0b;
+  --gold-border: rgba(250, 204, 21, 0.44);
+  --spotlight: rgba(250, 204, 21, 0.11);
+  --shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.55);
+}
+[data-holiday="emerald"] {
+  --bg: #04130f;
+  --surface: rgba(8, 28, 22, 0.8);
+  --surface-2: rgba(15, 45, 36, 0.74);
+  --border: rgba(52, 211, 153, 0.22);
+  --text: #ecfdf5;
+  --muted: #a7f3d0;
+  --primary: #10b981;
+  --primary-hover: #34d399;
+  --primary-soft: rgba(16, 185, 129, 0.16);
+  --accent: #eab308;
+  --gold-border: rgba(250, 204, 21, 0.42);
+  --spotlight: rgba(16, 185, 129, 0.12);
+  --shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.55);
+}
+[data-holiday="crimson"] {
+  --bg: #16070b;
+  --surface: rgba(36, 12, 19, 0.82);
+  --surface-2: rgba(55, 19, 30, 0.74);
+  --border: rgba(251, 113, 133, 0.24);
+  --text: #fff1f2;
+  --muted: #fecdd3;
+  --primary: #f43f5e;
+  --primary-hover: #fb7185;
+  --primary-soft: rgba(244, 63, 94, 0.16);
+  --accent: #f59e0b;
+  --gold-border: rgba(253, 224, 71, 0.4);
+  --spotlight: rgba(244, 63, 94, 0.12);
+  --shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.55);
+}
+[data-holiday="ivory"] {
+  --bg: #f7f5f0;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-2: rgba(245, 242, 235, 0.92);
+  --border: rgba(180, 83, 9, 0.2);
+  --text: #1c1917;
+  --muted: #6b665f;
+  --primary: #b45309;
+  --primary-hover: #d97706;
+  --primary-soft: rgba(180, 83, 9, 0.1);
+  --accent: #0f766e;
+  --gold-border: rgba(180, 83, 9, 0.34);
+  --spotlight: rgba(180, 83, 9, 0.08);
+  --shadow: 0 16px 38px -14px rgba(28, 25, 23, 0.1);
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   min-height: 100%;
@@ -46,10 +115,34 @@ html, body {
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  transition: background .35s ease, color .3s ease;
 }
 button, input, select, textarea { font-family: inherit; color: inherit; }
 button { cursor: pointer; border: none; background: transparent; transition: all .18s ease; }
 .hidden { display: none !important; }
+
+/* HOLIDAY AURORA & 3D SNOW + SPARKLE CANVAS */
+.holiday-aurora {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.holiday-orb {
+  position: absolute; border-radius: 50%; filter: blur(115px); opacity: 0.42;
+  animation: orbDrift 18s infinite alternate ease-in-out;
+}
+.holiday-orb.o1 { width: 520px; height: 520px; background: radial-gradient(circle, #065f46, transparent 70%); top: -140px; left: -100px; }
+.holiday-orb.o2 { width: 580px; height: 580px; background: radial-gradient(circle, #1e3a8a, transparent 70%); top: 8%; right: -140px; animation-delay: -6s; }
+.holiday-orb.o3 { width: 460px; height: 460px; background: radial-gradient(circle, rgba(180, 83, 9, 0.45), transparent 70%); bottom: -120px; left: 28%; animation-delay: -12s; }
+[data-holiday="crimson"] .holiday-orb.o1 { background: radial-gradient(circle, #881337, transparent 70%); }
+[data-holiday="ivory"] .holiday-orb { opacity: 0.14; }
+@keyframes orbDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(40px, 28px) scale(1.07); }
+}
+
+#holidaySnowCanvas {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  pointer-events: none; z-index: 999;
+}
 
 /* BUTTONS & BADGES */
 .btn {
@@ -63,7 +156,8 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   color: #fff; border-color: transparent;
   box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
 }
-.btn-primary:hover { filter: brightness(1.06); color: #fff; }
+[data-holiday="midnight"] .btn-primary { color: #090d16; box-shadow: 0 6px 18px -4px rgba(234, 179, 8, 0.38); }
+.btn-primary:hover { filter: brightness(1.06); }
 .btn-pro {
   background: var(--pro-grad); color: #fff; border-color: transparent;
   box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.35);
@@ -71,7 +165,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 .btn-pro:hover { filter: brightness(1.06); color: #fff; }
 .btn-soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
 .btn-danger { background: rgba(239, 68, 68, .12); color: var(--danger); border-color: transparent; }
-.btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 4px;
@@ -83,8 +177,8 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 
 /* ================= AUTH GATE (MANDATORY LOGIN) ================= */
 .auth-screen {
+  position: relative; z-index: 10;
   min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr;
-  background: var(--bg);
 }
 .auth-hero {
   background: linear-gradient(145deg, #1d4ed8 0%, #2563eb 48%, #0284c7 100%);
@@ -92,14 +186,27 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   display: flex; flex-direction: column; justify-content: space-between;
   position: relative; overflow: hidden;
 }
+[data-holiday] .auth-hero {
+  background: linear-gradient(145deg, rgba(13, 19, 34, 0.86) 0%, rgba(24, 34, 58, 0.8) 100%);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+[data-holiday="emerald"] .auth-hero { background: linear-gradient(145deg, rgba(6, 26, 20, 0.9) 0%, rgba(12, 42, 33, 0.85) 100%); }
+[data-holiday="crimson"] .auth-hero { background: linear-gradient(145deg, rgba(32, 10, 17, 0.9) 0%, rgba(50, 16, 27, 0.85) 100%); }
+[data-holiday="ivory"] .auth-hero { background: linear-gradient(145deg, #1c1917 0%, #292524 100%); }
+
 .auth-hero::after {
   content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%;
-  background: rgba(255,255,255,0.08); bottom: -140px; right: -100px; pointer-events: none;
+  background: rgba(255,255,255,0.06); bottom: -140px; right: -100px; pointer-events: none;
 }
 .hero-logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
 .hero-logo-box {
   width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.2);
   backdrop-filter: blur(8px); display: grid; place-items: center; font-weight: 900; font-size: 18px;
+}
+[data-holiday] .hero-logo-box {
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  color: #090d16; font-family: var(--serif);
 }
 .hero-copy h1 { font-size: 36px; line-height: 1.2; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.02em; }
 .hero-copy p { font-size: 15px; line-height: 1.65; color: rgba(255,255,255,0.88); max-width: 460px; margin-bottom: 24px; }
@@ -107,7 +214,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 500px;
 }
 .tier-box {
-  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
   border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(6px);
 }
 .tier-box.pro { background: rgba(245,158,11,0.18); border-color: rgba(253,224,71,0.45); }
@@ -119,6 +226,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 }
 .auth-card {
   width: 100%; max-width: 420px; background: var(--surface);
+  backdrop-filter: blur(20px);
   border: 1px solid var(--border); border-radius: 20px; padding: 30px;
   box-shadow: var(--shadow);
 }
@@ -143,10 +251,11 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 }
 
 /* ================= MAIN APP (AFTER LOGIN) ================= */
+#mainApp { position: relative; z-index: 10; }
 .topbar {
   position: sticky; top: 0; z-index: 40;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(150%); border-bottom: 1px solid var(--border);
   padding: 10px 22px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; flex-shrink: 0; }
@@ -155,7 +264,17 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   background: linear-gradient(135deg, var(--primary), var(--accent));
   color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 15px;
 }
-.user-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+[data-holiday] .brand-icon {
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  color: #090d16; font-family: var(--serif);
+}
+.holiday-tag {
+  display: none; font-family: var(--serif); font-size: 9.5px; letter-spacing: 0.14em;
+  color: var(--primary); font-weight: 700; text-transform: uppercase;
+}
+[data-holiday] .holiday-tag { display: block; }
+
+.user-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .user-pill {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 4px 10px 4px 6px; border-radius: 999px;
@@ -172,8 +291,25 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   gap: 20px; align-items: start;
 }
 .card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  position: relative;
+  background: var(--surface);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+/* Spotlight reflection & Champagne Gold top hairline in Holiday Mode */
+[data-holiday] .card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 45%);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+[data-holiday] .card:hover::before { opacity: 1; }
+[data-holiday] .card::after {
+  content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
+  pointer-events: none;
 }
 
 /* VIDEO & DOCUMENT STAGE */
@@ -236,6 +372,27 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 }
 .speed-btn { padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--border); background: var(--surface); }
 .speed-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+[data-holiday="midnight"] .speed-btn.active { color: #090d16; }
+
+/* PROGRESS BAR */
+.progress-wrap {
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.progress-top {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
+}
+.progress-track {
+  width: 100%; height: 6px; border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2); overflow: hidden;
+}
+.progress-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  box-shadow: 0 0 10px var(--primary);
+  transition: width 0.35s ease;
+}
 
 .meta-section { margin-top: 14px; padding: 15px 16px; }
 .meta-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -245,6 +402,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   background: var(--surface-2); border: 1px solid var(--border);
 }
 .part-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+[data-holiday="midnight"] .part-chip.active { color: #090d16; }
 .ts-chip { padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary); }
 .ts-chip:hover { background: var(--primary); color: #fff; }
 
@@ -292,8 +450,8 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 .countdown-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 9px 13px; border-radius: 11px; margin-bottom: 14px;
-  background: rgba(239, 68, 68, .1); border: 1px solid rgba(239, 68, 68, .25);
-  color: #dc2626; font-size: 12.5px; font-weight: 700;
+  background: rgba(239, 68, 68, .12); border: 1px solid rgba(239, 68, 68, .28);
+  color: #f87171; font-size: 12.5px; font-weight: 700;
 }
 .countdown-timer {
   font-family: var(--mono); background: #dc2626; color: #fff;
@@ -307,22 +465,23 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   border: 1.5px solid var(--border); background: var(--surface-2);
 }
 .pkg-card.active { border-color: var(--primary); background: var(--primary-soft); }
-.pkg-card.pro-card.active { border-color: #ea580c; background: rgba(245, 158, 11, .12); }
+.pkg-card.pro-card.active { border-color: #ea580c; background: rgba(245, 158, 11, .14); }
 .pkg-title { font-size: 13px; font-weight: 800; margin-bottom: 3px; }
 .pkg-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
 .pkg-price { font-size: 15px; font-weight: 800; color: var(--primary); }
-.pkg-card.pro-card .pkg-price { color: #d97706; }
+.pkg-card.pro-card .pkg-price { color: #f59e0b; }
 .strike-price { text-decoration: line-through; color: var(--muted); font-size: 13px; font-weight: 600; margin-right: 6px; }
 
 /* MODALS & TOAST */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.62);
-  backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px;
+  position: fixed; inset: 0; z-index: 100; background: rgba(5, 9, 20, 0.68);
+  backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px;
 }
 .modal {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  background: var(--surface); backdrop-filter: blur(22px);
+  border: 1px solid var(--border); border-radius: 18px;
   width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 24px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .3);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
   animation: modalPop .22s ease-out;
 }
 @keyframes modalPop {
@@ -334,6 +493,10 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
   color: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
 }
+[data-holiday] .welcome-banner {
+  background: linear-gradient(135deg, rgba(159, 18, 57, 0.85), rgba(180, 83, 9, 0.85));
+  border: 1px solid var(--gold-border);
+}
 .welcome-banner h4 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
 .welcome-banner p { font-size: 13.5px; line-height: 1.6; color: rgba(255,255,255,.92); white-space: pre-wrap; }
 .welcome-promo-box {
@@ -342,7 +505,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   border: 1px dashed var(--primary); margin-bottom: 16px;
 }
 .toast-wrap { position: fixed; top: 16px; right: 16px; z-index: 150; display: flex; flex-direction: column; gap: 8px; }
-.toast { background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.toast { background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.12); }
 
 .mobile-nav { display: none; }
 
@@ -353,13 +516,13 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   .hero-copy h1 { font-size: 26px; }
   .tier-compare, .pkg-grid { grid-template-columns: 1fr; }
 
-  .topbar { padding: 8px 10px; gap: 6px; }
+  .topbar { padding: 8px 10px; gap: 5px; }
   .brand { font-size: 15px; gap: 7px; }
   .brand-icon { width: 30px; height: 30px; font-size: 13px; }
-  .user-pill { padding: 3px 8px 3px 5px; font-size: 12px; max-width: 135px; overflow: hidden; }
+  .user-pill { padding: 3px 8px 3px 5px; font-size: 12px; max-width: 125px; overflow: hidden; }
   .user-pill #userDisplayName { display: none; }
-  .user-bar { gap: 5px; }
-  .user-bar .btn-sm { padding: 5px 8px; font-size: 11.5px; }
+  .user-bar { gap: 4px; }
+  .user-bar .btn-sm { padding: 5px 7px; font-size: 11px; }
 
   .workspace {
     grid-template-columns: 1fr;
@@ -398,7 +561,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   .mobile-nav {
     display: grid; grid-template-columns: repeat(3, 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-    background: var(--surface); border-top: 1px solid var(--border);
+    background: var(--surface); backdrop-filter: blur(18px); border-top: 1px solid var(--border);
     padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
   }
   .mobile-nav button { font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 8px 4px; border-radius: 9px; }
@@ -408,6 +571,14 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 </head>
 <body>
 
+<!-- HOLIDAY AURORA & 3D SNOW/SPARKLE CANVAS -->
+<div class="holiday-aurora hidden" id="holidayAurora">
+  <div class="holiday-orb o1"></div>
+  <div class="holiday-orb o2"></div>
+  <div class="holiday-orb o3"></div>
+</div>
+<canvas id="holidaySnowCanvas"></canvas>
+
 <div class="toast-wrap" id="toastWrap"></div>
 
 <!-- ================= 1. MANDATORY LOGIN / REGISTER SCREEN ================= -->
@@ -415,7 +586,10 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   <div class="auth-hero">
     <div class="hero-logo">
       <div class="hero-logo-box">Q</div>
-      <span id="heroSiteName">COSIA PRO</span>
+      <div>
+        <span id="heroSiteName">COSIA PRO</span>
+        <div class="holiday-tag">Winter Edition 2026</div>
+      </div>
     </div>
     <div class="hero-copy">
       <h1>Giải tay làm gì,<br>bấm máy đi.</h1>
@@ -495,7 +669,10 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">Q</div>
-      <span id="navSiteName">COSIA PRO</span>
+      <div>
+        <span id="navSiteName">COSIA PRO</span>
+        <div class="holiday-tag">Winter Edition 2026</div>
+      </div>
     </div>
     <div class="user-bar">
       <div class="user-pill">
@@ -503,9 +680,12 @@ button { cursor: pointer; border: none; background: transparent; transition: all
         <span id="userDisplayName">Học viên</span>
         <span class="badge badge-std" id="userTierBadge">Hạng Thường</span>
       </div>
-      <button class="btn btn-sm btn-pro" id="upgradeBtn" onclick="openUpgradeModal('ALL')">⭐ Mở khóa / PRO</button>
+      <button class="btn btn-sm btn-pro" id="upgradeBtn" onclick="openUpgradeModal('ALL')">⭐ Mở PRO</button>
+      <button class="btn btn-sm hidden" id="paletteCycleBtn" onclick="cycleHolidayPalette()" title="Đổi bảng màu Giáng sinh">🎨 Màu Noel</button>
+      <button class="btn btn-sm" id="holidayToggleBtn" onclick="toggleUserHoliday()" title="Bật/Tắt hiệu ứng Giáng sinh">❄️ Lễ hội</button>
+      <button class="btn btn-sm" id="musicBtn" onclick="toggleLofiMusic()" title="Giai điệu hộp nhạc Noel">🎵</button>
       <button class="btn btn-sm" onclick="openWelcomeModal(true)" title="Thông báo từ hệ thống">🔔</button>
-      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">🌙</button>
       <button class="btn btn-sm" onclick="handleLogout()">Thoát</button>
     </div>
   </header>
@@ -534,7 +714,10 @@ button { cursor: pointer; border: none; background: transparent; transition: all
             <div style="font-size:12px;color:var(--muted);font-weight:600;" id="crumbTopic">Chủ đề</div>
             <h2 id="crumbLesson">Đang tải bài học...</h2>
           </div>
-          <span class="badge badge-free" id="crumbTier">MIỄN PHÍ</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="markDoneBtn" onclick="toggleLessonDone()">○ Đánh dấu xong</button>
+            <span class="badge badge-free" id="crumbTier">MIỄN PHÍ</span>
+          </div>
         </div>
 
         <div class="player-bar">
@@ -582,6 +765,16 @@ button { cursor: pointer; border: none; background: transparent; transition: all
         <button class="tab-btn active" data-tab="topics" onclick="switchTab('topics')">📚 Bài học</button>
         <button class="tab-btn" data-tab="docs" onclick="switchTab('docs')">📥 Tài liệu</button>
         <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">📝 Ghi chú</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span>Tiến độ hoàn thành</span>
+          <span id="progressText">0/0 bài (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
       </div>
 
       <div class="tab-body" id="pane-topics">
@@ -736,6 +929,19 @@ let selectedTargetTopicId = 'ALL';
 let f12StrikeCount = 0, lastStrikeTime = 0, isBanning = false;
 let countdownTimerId = null;
 
+// HOLIDAY STATE
+const PALETTES = ['midnight', 'emerald', 'crimson', 'ivory'];
+const PALETTE_NAMES = {
+  midnight: '🌌 Midnight Gold',
+  emerald: '🌲 Royal Emerald',
+  crimson: '🍷 Crimson Velvet',
+  ivory: '📜 Ivory Kem'
+};
+let holidayActive = false;
+let currentPalette = 'midnight';
+let snowDensity = 1; // 0 = off, 1 = normal, 2 = heavy
+let sparkles = [];
+
 function toast(msg) {
   const el = document.createElement('div');
   el.className = 'toast'; el.textContent = msg;
@@ -746,7 +952,259 @@ function fmtVND(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-// Fixed browser Device ID for 3-device/day enforcement
+// ================= HOLIDAY ENGINE (PALETTES + 3D SNOW + GOLDEN SPARKLE BURST + MUSIC BOX) =================
+function applyHolidayUI() {
+  const aurora = document.getElementById('holidayAurora');
+  const palBtn = document.getElementById('paletteCycleBtn');
+  const holBtn = document.getElementById('holidayToggleBtn');
+  const themeBtn = document.getElementById('themeBtn');
+
+  if (holidayActive) {
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.setAttribute('data-holiday', currentPalette);
+    aurora.classList.remove('hidden');
+    palBtn.classList.remove('hidden');
+    palBtn.textContent = PALETTE_NAMES[currentPalette] || '🎨 Đổi màu';
+    holBtn.classList.add('btn-soft');
+    holBtn.textContent = '❄️ Lễ hội: Bật';
+    themeBtn.classList.add('hidden');
+  } else {
+    document.documentElement.removeAttribute('data-holiday');
+    aurora.classList.add('hidden');
+    palBtn.classList.add('hidden');
+    holBtn.classList.remove('btn-soft');
+    holBtn.textContent = '❄️ Lễ hội: Tắt';
+    themeBtn.classList.remove('hidden');
+    if (localStorage.getItem('edupro_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }
+}
+
+function syncHolidayFromConfig() {
+  const cfg = appData.config || {};
+  const serverEnabled = Boolean(cfg.holidayMode);
+  const userPref = localStorage.getItem('cosia_holiday_pref');
+
+  if (!serverEnabled) {
+    holidayActive = false;
+  } else {
+    holidayActive = userPref === 'off' ? false : true;
+  }
+  currentPalette = localStorage.getItem('cosia_holiday_palette') || cfg.holidayPalette || 'midnight';
+  if (!PALETTES.includes(currentPalette)) currentPalette = 'midnight';
+  snowDensity = Number(cfg.holidaySnow ?? 1);
+  applyHolidayUI();
+}
+
+function toggleUserHoliday() {
+  holidayActive = !holidayActive;
+  localStorage.setItem('cosia_holiday_pref', holidayActive ? 'on' : 'off');
+  if (holidayActive && snowDensity === 0) snowDensity = 1;
+  applyHolidayUI();
+  toast(holidayActive ? '🎄 Đã bật giao diện Lễ hội Giáng sinh!' : '✨ Đã chuyển về giao diện tiêu chuẩn.');
+}
+
+function cycleHolidayPalette() {
+  const idx = PALETTES.indexOf(currentPalette);
+  currentPalette = PALETTES[(idx + 1) % PALETTES.length];
+  localStorage.setItem('cosia_holiday_palette', currentPalette);
+  applyHolidayUI();
+}
+
+// Spotlight mouse reflection on cards
+document.addEventListener('mousemove', (e) => {
+  if (!holidayActive) return;
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const rect = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+});
+
+// Golden Sparkle Burst when unlocking PRO
+function triggerGoldenBurst() {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2.4;
+  for (let i = 0; i < 65; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 6.5 + 2;
+    sparkles.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      size: Math.random() * 3.5 + 1.8,
+      life: 1.0
+    });
+  }
+}
+
+// Lightweight Web Audio API Christmas Music Box (0 KB external files)
+let audioCtx = null, musicTimer = null, isMusicPlaying = false;
+const JINGLE_NOTES = [
+  [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+  [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+  [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
+  [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
+  [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.25],
+  [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.45], [783.99, 0.55]
+];
+let noteIdx = 0;
+
+function playBellNote(freq, dur) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.035, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.4);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + dur * 1.45);
+}
+
+function toggleLofiMusic() {
+  const btn = document.getElementById('musicBtn');
+  if (isMusicPlaying) {
+    isMusicPlaying = false;
+    clearTimeout(musicTimer);
+    btn.classList.remove('btn-soft');
+    btn.textContent = '🎵';
+    toast('🔇 Đã tắt hộp nhạc Noel.');
+    return;
+  }
+  isMusicPlaying = true;
+  noteIdx = 0;
+  btn.classList.add('btn-soft');
+  btn.textContent = '🎶';
+  toast('🎶 Đang phát giai điệu hộp nhạc Giáng sinh nhẹ nhàng...');
+  const step = () => {
+    if (!isMusicPlaying) return;
+    const [freq, dur] = JINGLE_NOTES[noteIdx % JINGLE_NOTES.length];
+    playBellNote(freq, dur);
+    noteIdx++;
+    musicTimer = setTimeout(step, dur * 1050 + (noteIdx % JINGLE_NOTES.length === 0 ? 1800 : 60));
+  };
+  step();
+}
+
+// 3D Parallax Snow + Crystal + Golden Sparkle Canvas
+(() => {
+  const canvas = document.getElementById('holidaySnowCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h;
+  let mouse = { x: -999, y: -999 };
+  const flakes = [];
+
+  const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+  window.addEventListener('resize', resize);
+  resize();
+
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('touchmove', e => {
+    if (e.touches[0]) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }
+  }, { passive: true });
+
+  for (let i = 0; i < 80; i++) {
+    const isCrystal = i % 5 === 0;
+    flakes.push({
+      isCrystal,
+      x: Math.random() * w,
+      y: Math.random() * h,
+      z: Math.random() * 0.8 + 0.3,
+      r: isCrystal ? Math.random() * 3.8 + 3.2 : Math.random() * 2.5 + 1.1,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.015,
+      sway: Math.random() * Math.PI * 2
+    });
+  }
+
+  function drawCrystal(x, y, r, rot, alpha, isIvory) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.strokeStyle = isIvory ? `rgba(180, 83, 9, ${alpha * 0.45})` : `rgba(254, 240, 138, ${alpha * 0.65})`;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(0, -r);
+      ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.26, -r * 0.78);
+      ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.26, -r * 0.78);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, w, h);
+
+    if (holidayActive && snowDensity > 0) {
+      const isIvory = currentPalette === 'ivory';
+      const limit = snowDensity === 1 ? (w < 768 ? 26 : 42) : (w < 768 ? 45 : flakes.length);
+
+      for (let i = 0; i < limit; i++) {
+        const f = flakes[i];
+        f.y += (0.5 + f.z * 0.8);
+        f.x += Math.sin(f.sway += 0.012) * 0.4 * f.z + 0.14;
+
+        const dx = f.x - mouse.x, dy = f.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 115 && dist > 0) {
+          const push = (115 - dist) / 115;
+          f.x += (dx / dist) * push * 3.4;
+          f.y += (dy / dist) * push * 1.8;
+        }
+
+        if (f.y > h + 12) { f.y = -12; f.x = Math.random() * w; }
+        if (f.x > w + 12) f.x = -12;
+        if (f.x < -12) f.x = w + 12;
+
+        const alpha = 0.25 + f.z * 0.5;
+        if (f.isCrystal) {
+          drawCrystal(f.x, f.y, f.r * f.z, f.rot += f.vrot, alpha, isIvory);
+        } else {
+          ctx.beginPath();
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * f.z * 1.6);
+          if (isIvory) {
+            grad.addColorStop(0, `rgba(148, 163, 184, ${alpha * 0.75})`);
+            grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+          } else {
+            grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          }
+          ctx.fillStyle = grad;
+          ctx.arc(f.x, f.y, f.r * f.z * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Golden Sparkle Burst particles
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+      const s = sparkles[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.14;
+      s.life -= 0.022;
+      if (s.life <= 0) { sparkles.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(250, 204, 21, ${s.life})`;
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ================= DEVICE ID & ANTI-INSPECT (3 STRIKES -> BAN) =================
 function getDeviceId() {
   let id = localStorage.getItem('cosia_device_id');
   if (!id) {
@@ -756,7 +1214,6 @@ function getDeviceId() {
   return id;
 }
 
-// Chỉ miễn nhiễm khi tab hiện tại đang đăng nhập phiên Admin
 function isAdminBrowser() {
   return Boolean(sessionStorage.getItem('edupro_admin_token'));
 }
@@ -802,20 +1259,15 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Phát hiện mở DevTools ở mọi chế độ (Docked, Bottom, hoặc Cửa sổ rời Undocked)
 setInterval(() => {
   if (isAdminBrowser() || !currentUser || window.innerWidth <= 960) return;
-
   const widthDiff = window.outerWidth - window.innerWidth > 170;
   const heightDiff = window.outerHeight - window.innerHeight > 170;
 
   let consoleOpened = false;
   const probe = new Image();
   Object.defineProperty(probe, 'id', {
-    get: function () {
-      consoleOpened = true;
-      return '';
-    }
+    get: function () { consoleOpened = true; return ''; }
   });
   console.log('%c', probe);
 
@@ -830,7 +1282,50 @@ setInterval(() => {
   }
 }, 1600);
 
-// WELCOME MODAL LOGIC
+// ================= LESSON COMPLETION PROGRESS =================
+function getCompletedLessons() {
+  try {
+    const key = 'cosia_done_' + (currentUser?.username || 'guest');
+    return JSON.parse(localStorage.getItem(key) || '[]');
+  } catch { return []; }
+}
+function saveCompletedLessons(arr) {
+  try {
+    const key = 'cosia_done_' + (currentUser?.username || 'guest');
+    localStorage.setItem(key, JSON.stringify(arr));
+  } catch {}
+}
+function toggleLessonDone() {
+  if (!curLessonId) return;
+  const list = getCompletedLessons();
+  const idx = list.indexOf(curLessonId);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    toast('Đã bỏ đánh dấu hoàn thành bài này.');
+  } else {
+    list.push(curLessonId);
+    toast('✅ Đã đánh dấu hoàn thành bài học!');
+  }
+  saveCompletedLessons(list);
+  renderLesson();
+}
+function updateProgressBar() {
+  const all = flatLessons();
+  const doneSet = new Set(getCompletedLessons());
+  const doneCount = all.filter(x => doneSet.has(x.lId)).length;
+  const pct = all.length ? Math.round((doneCount / all.length) * 100) : 0;
+  document.getElementById('progressText').textContent = `${doneCount}/${all.length} bài (${pct}%)`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+
+  const isDone = doneSet.has(curLessonId);
+  const btn = document.getElementById('markDoneBtn');
+  if (btn) {
+    btn.textContent = isDone ? '✓ Đã hoàn thành' : '○ Đánh dấu xong';
+    btn.className = 'btn btn-sm ' + (isDone ? 'btn-soft' : '');
+  }
+}
+
+// ================= WELCOME MODAL =================
 function openWelcomeModal(force = false) {
   if (!force && sessionStorage.getItem('cosia_welcome_shown') === '1') return;
   const c = appData.config || {};
@@ -874,7 +1369,7 @@ function copyWelcomeCode() {
   toast(`✅ Đã áp dụng mã ${code}!`);
 }
 
-// Nhận diện tự động YouTube / Google Drive (Video & PDF) / Link PDF trực tiếp / Video MP4
+// ================= SOURCE PARSER & FULLSCREEN =================
 function parseVideoSource(rawUrl) {
   const url = String(rawUrl || '').trim();
   if (!url) return { type: 'none', embedUrl: '' };
@@ -883,7 +1378,7 @@ function parseVideoSource(rawUrl) {
   if (ytMatch) {
     return {
       type: 'youtube',
-      embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1`
+      embedUrl: `[https://www.youtube.com/embed/$](https://www.youtube.com/embed/$){ytMatch[1]}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1`
     };
   }
 
@@ -891,7 +1386,7 @@ function parseVideoSource(rawUrl) {
   if (gdMatch) {
     return {
       type: 'drive',
-      embedUrl: `https://drive.google.com/file/d/${gdMatch[1]}/preview`
+      embedUrl: `[https://drive.google.com/file/d/$](https://drive.google.com/file/d/$){gdMatch[1]}/preview`
     };
   }
 
@@ -967,7 +1462,7 @@ function getLocalStore() {
     if (raw) return JSON.parse(raw);
   } catch {}
   return {
-    config: { siteName: 'COSIA PRO', proPrice: 75000, originalProPrice: 150000, promoMinutes: 30, proDays: 180, bankId: 'MB', bankAcc: '0987654321', bankName: 'DAO ANH QUAN', zalo: 'https://zalo.me/', fb: 'https://m.me/', welcomeCode: 'NEWUSER' },
+    config: { siteName: 'COSIA PRO', holidayMode: true, holidayPalette: 'midnight', holidaySnow: 1, proPrice: 75000, originalProPrice: 150000, promoMinutes: 30, proDays: 180, bankId: 'MB', bankAcc: '0987654321', bankName: 'DAO ANH QUAN', zalo: '[https://zalo.me/](https://zalo.me/)', fb: '[https://m.me/](https://m.me/)', welcomeCode: 'NEWUSER' },
     vouchers: [{ code: 'NEWUSER', type: 'fixed', value: 25000 }],
     users: [{ username: 'demo', fullName: 'Học viên Demo', password: '1234', tier: 'free', unlockedTopics: [], topicCredit: 0, status: 'active' }],
     keys: [{ code: 'PRO-DEMO-2026', days: 180, status: 'active', usedBy: '' }],
@@ -995,6 +1490,9 @@ async function checkServerStatus() {
     notice.innerHTML = '🟢 <strong>Cloud Sync đang bật</strong> — Tài khoản & bài học đồng bộ trên mọi thiết bị.';
   } else {
     notice.innerHTML = '🟡 Chế độ Local Demo (tài khoản mẫu: <code>demo</code> / <code>1234</code>). Điền biến Firebase trên Vercel để đồng bộ thật.';
+    const st = getLocalStore();
+    appData.config = st.config || {};
+    syncHolidayFromConfig();
   }
 }
 
@@ -1083,6 +1581,8 @@ async function enterApp(showAnnouncement = false) {
     const st = getLocalStore();
     appData = { config: st.config, vouchers: st.vouchers, topics: st.topics };
   }
+
+  syncHolidayFromConfig();
 
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('mainApp').classList.remove('hidden');
@@ -1188,6 +1688,7 @@ function mountProtectedIframe(embedEl, url) {
 function renderLesson() {
   const { topic, lesson } = getCurrentObjects();
   renderTopics();
+  updateProgressBar();
   if (!topic || !lesson) {
     document.getElementById('crumbLesson').textContent = 'Chưa có bài học nào';
     return;
@@ -1331,6 +1832,7 @@ function renderLesson() {
 
 function renderTopics() {
   const q = (document.getElementById('topicSearch').value || '').toLowerCase().trim();
+  const doneSet = new Set(getCompletedLessons());
   document.getElementById('topicsAccordion').innerHTML = (appData.topics || []).map(t => {
     const lessons = (t.lessons || []).filter(l => !q || t.title.toLowerCase().includes(q) || l.title.toLowerCase().includes(q));
     if (q && !lessons.length) return '';
@@ -1348,8 +1850,9 @@ function renderTopics() {
       <div>${lessons.map(l => {
         const pro = isLessonPro(l);
         const locked = pro && !topicOpen;
+        const done = doneSet.has(l.id);
         return `<button class="lesson-item ${l.id === curLessonId ? 'active' : ''}" onclick="selectLesson('${t.id}','${l.id}')">
-          <span>${locked ? '🔒 ' : ''}${l.title}</span>
+          <span>${done ? '✓ ' : (locked ? '🔒 ' : '')}${l.title}</span>
           <span class="badge ${pro ? 'badge-pro' : 'badge-free'}">${pro ? 'PRO' : 'FREE'}</span>
         </button>`;
       }).join('')}</div>
@@ -1589,6 +2092,7 @@ async function checkOrderNow() {
       clearInterval(orderPollTimer);
       document.getElementById('qrPollStatus').style.color = 'var(--success)';
       document.getElementById('qrPollStatus').textContent = '✅ Thanh toán thành công! Đang mở khóa nội dung...';
+      triggerGoldenBurst();
       await refreshSessionAndCourses(false);
       setTimeout(() => closeModal('upgradeModal'), 1200);
       toast('🎉 Chúc mừng! Đã mở khóa gói học thành công!');
@@ -1608,6 +2112,7 @@ async function redeemProKey() {
     const j = await r.json();
     if (!j.ok) return toast('❌ ' + (j.error || 'Mã không hợp lệ.'));
     currentUser = j.user;
+    triggerGoldenBurst();
     toast('🎉 ' + (j.message || 'Đã lên hạng PRO!'));
     closeModal('upgradeModal');
     await enterApp(false);
@@ -1617,13 +2122,14 @@ async function redeemProKey() {
     if (!k) return toast('❌ Mã Demo hợp lệ là: PRO-DEMO-2026');
     const u = st.users.find(x => x.username === currentUser.username);
     if (u) { u.tier = 'pro'; u.proExpiresAt = Date.now() + 180 * 86400000; currentUser = u; saveLocalStore(st); }
+    triggerGoldenBurst();
     closeModal('upgradeModal'); await enterApp(false); toast('🎉 Đã nâng cấp lên hạng PRO!');
   }
 }
 
 function contactAdmin(type) {
   if (currentOrderCode) navigator.clipboard?.writeText(currentOrderCode);
-  window.open(type === 'zalo' ? (appData.config.zalo || 'https://zalo.me/') : (appData.config.fb || 'https://m.me/'), '_blank');
+  window.open(type === 'zalo' ? (appData.config.zalo || '[https://zalo.me/](https://zalo.me/)') : (appData.config.fb || '[https://m.me/](https://m.me/)'), '_blank');
 }
 
 async function refreshSessionAndCourses(showAnnouncement = true) {
