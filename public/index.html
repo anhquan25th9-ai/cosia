@@ -557,8 +557,14 @@ const DEFAULT_STATE = {
         {
           id: 't1_l1', title: 'Bài 1: Quét TABLE (Mode 8) tìm nhanh Cực trị & GTLN-GTNN', isFree: true,
           videos: [
-            { title: 'Phần 1: Thiết lập Step chuẩn không sót nghiệm', url: '', duration: '08:40' },
-            { title: 'Phần 2: Xử lý bài toán chứa tham số m', url: '', duration: '11:20' }
+            {
+              title: 'Phần 1: Thiết lập Step chuẩn không sót nghiệm', url: '', duration: '08:40',
+              files: [{ name: 'De_Phan_1_Thiet_Lap_Step.pdf', size: '860 KB', type: 'PDF', url: '' }]
+            },
+            {
+              title: 'Phần 2: Xử lý bài toán chứa tham số m', url: '', duration: '11:20',
+              files: [{ name: 'De_Phan_2_Tham_So_m.pdf', size: '1.1 MB', type: 'PDF', url: '' }]
+            }
           ],
           files: [
             { name: 'De_Bai_Tap_Ham_So_TABLE.pdf', size: '1.2 MB', type: 'PDF', url: '' },
@@ -708,17 +714,33 @@ async function renderLesson() {
     </div>`;
     document.getElementById('btnDownloadAll').classList.add('hidden');
   } else {
-    const files = lesson.files || [];
-    document.getElementById('btnDownloadAll').classList.toggle('hidden', files.length === 0);
-    filesList.innerHTML = files.length ? files.map((f, idx) => `
+    const curVideo = videos[curPartIdx] || {};
+    const videoFiles = Array.isArray(curVideo.files) ? curVideo.files : [];
+    const commonFiles = Array.isArray(lesson.files) ? lesson.files : [];
+    const allFiles = [
+      ...videoFiles.map(f => ({ ...f, _scope: 'video' })),
+      ...commonFiles.map(f => ({ ...f, _scope: 'lesson' }))
+    ];
+    window._currentDisplayedFiles = allFiles;
+    document.getElementById('btnDownloadAll').classList.toggle('hidden', allFiles.length === 0);
+    const renderFileItem = (f, idx) => `
       <div class="file-item">
         <div class="file-info">
           <div class="file-ext ${f.type || 'PDF'}">${f.type || 'FILE'}</div>
           <div style="min-width:0;"><div class="file-name">${f.name}</div><div class="file-size">${f.size || 'Tài liệu đính kèm'}</div></div>
         </div>
         <button class="btn btn-sm btn-soft" onclick="downloadSingleFile(${idx})">⬇️ Tải về</button>
-      </div>
-    `).join('') : '<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">Bài học này chưa đính kèm tệp tài liệu.</div>';
+      </div>`;
+    let filesHtml = '';
+    if (videoFiles.length) {
+      filesHtml += `<div style="font-size:11.5px;font-weight:700;color:var(--primary);margin:4px 0 6px;">📎 Tài liệu riêng của video đang xem (${curVideo.title || 'Phần ' + (curPartIdx + 1)})</div>`;
+      filesHtml += videoFiles.map((f, i) => renderFileItem(f, i)).join('');
+    }
+    if (commonFiles.length) {
+      filesHtml += `<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin:10px 0 6px;">📁 Tài liệu chung của cả bài học</div>`;
+      filesHtml += commonFiles.map((f, i) => renderFileItem(f, videoFiles.length + i)).join('');
+    }
+    filesList.innerHTML = filesHtml || '<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">Video này chưa đính kèm tệp tài liệu.</div>';
   }
 
   if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
@@ -788,11 +810,11 @@ function nextLesson() { const l = flatLessons(), i = l.findIndex(x => x.lId === 
 function downloadSingleFile(idx) {
   const { topic, lesson } = getCurrentObjects();
   if (!canAccessLesson(topic, lesson)) return openKeyModal('buy');
-  const f = (lesson.files || [])[idx]; if (!f) return;
+  const f = (window._currentDisplayedFiles || [])[idx]; if (!f) return;
   if (f.url) { const a = document.createElement('a'); a.href = f.url; a.download = f.name; a.target = '_blank'; a.click(); toast('Đang tải: ' + f.name); }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`Tài liệu CASIO Studio\nBài: ${lesson.title}\nFile: ${f.name}`], { type: 'text/plain;charset=utf-8' })); a.download = f.name + '.txt'; a.click(); toast('Đã tải tệp mẫu: ' + f.name); }
 }
-function downloadAllFiles() { const { lesson } = getCurrentObjects(); (lesson.files || []).forEach((_, i) => setTimeout(() => downloadSingleFile(i), i * 250)); }
+function downloadAllFiles() { (window._currentDisplayedFiles || []).forEach((_, i) => setTimeout(() => downloadSingleFile(i), i * 250)); }
 
 document.getElementById('personalNote').addEventListener('input', (e) => localStorage.setItem('casio_note_' + curLessonId, e.target.value));
 function formatTime(sec) { return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(Math.floor(sec%60)).padStart(2,'0'); }
