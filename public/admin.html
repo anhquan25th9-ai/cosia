@@ -94,6 +94,19 @@ a { text-decoration: none; color: inherit; }
 .badge-pro { background: rgba(245, 158, 11, .18); color: #d97706; }
 .badge-danger { background: rgba(239, 68, 68, .14); color: var(--danger); }
 .badge-blue { background: var(--primary-soft); color: var(--primary); }
+.badge-yt { background: rgba(239, 68, 68, .12); color: #dc2626; }
+.badge-gd { background: rgba(37, 99, 235, .12); color: #2563eb; }
+
+/* MODAL */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, .55);
+  backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+}
 
 .toast-wrap { position: fixed; top: 16px; right: 16px; z-index: 150; display: flex; flex-direction: column; gap: 8px; }
 .toast { background: #0f172a; color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; }
@@ -131,7 +144,7 @@ a { text-decoration: none; color: inherit; }
   <aside class="sidebar">
     <div>
       <div class="sb-brand"><div class="logo-box" style="width:32px;height:32px;font-size:13px;">E</div><span>EduPro Admin</span></div>
-      <button class="nav-item active" data-tab="courses" onclick="switchTab('courses')">📚 Khóa học & Upload</button>
+      <button class="nav-item active" data-tab="courses" onclick="switchTab('courses')">📚 Khóa học & Video</button>
       <button class="nav-item" data-tab="users" onclick="switchTab('users')">👥 Học viên (Thường / PRO)</button>
       <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">💳 Đơn nâng cấp VietQR</button>
       <button class="nav-item" data-tab="keys" onclick="switchTab('keys')">🔑 Mã kích hoạt PRO</button>
@@ -146,7 +159,7 @@ a { text-decoration: none; color: inherit; }
 
   <main class="main">
     <div class="top-head">
-      <h2 id="pageTitle">Quản lý Khóa học & Upload</h2>
+      <h2 id="pageTitle">Quản lý Khóa học & Video</h2>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-sm" onclick="reloadAll()">🔄 Tải lại dữ liệu</button>
         <button class="btn btn-sm btn-primary" onclick="saveCoursesToCloud()">☁️ Lưu & Đồng bộ ngay</button>
@@ -164,15 +177,15 @@ a { text-decoration: none; color: inherit; }
       <div class="stat-card"><div class="stat-label">Đơn chờ duyệt</div><div class="stat-val" id="stPendingOrders">0</div></div>
     </div>
 
-    <!-- TAB 1: COURSES & UPLOAD -->
+    <!-- TAB 1: COURSES & VIDEO (YOUTUBE + GOOGLE DRIVE) -->
     <section id="pane-courses">
       <div class="card">
         <div class="grid-2" style="margin-bottom:10px;">
-          <input class="form-control" id="newTopicTitle" placeholder="Nhập tên Chủ đề mới (VD: Chủ đề 1: Hàm số)">
+          <input class="form-control" id="newTopicTitle" placeholder="Nhập tên Chủ đề mới (VD: Chủ đề 1: Kỹ thuật CASIO Hàm số)">
           <button class="btn btn-primary" onclick="addTopic()">+ Thêm Chủ đề</button>
         </div>
-        <div style="font-size:12.5px;color:var(--muted);">
-          💡 Mọi thay đổi (thêm chủ đề, thêm bài, gắn video/tài liệu) bấm <strong>☁️ Lưu & Đồng bộ ngay</strong> để toàn bộ học viên ở điện thoại & máy tính khác thấy lập tức.
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">
+          💡 <strong>Kiến trúc Hybrid tối ưu:</strong> Dán link <strong>YouTube Không công khai (Unlisted)</strong> cho các bài học thử miễn phí và link <strong>Google Drive</strong> (đã tắt quyền tải xuống) cho toàn bộ kho bài giảng <strong>PRO</strong>. Dùng nút <strong>⚡ Nhập hàng loạt</strong> trong mỗi chủ đề để dán cùng lúc hàng chục link.
         </div>
       </div>
       <div id="cmsList"></div>
@@ -255,18 +268,56 @@ a { text-decoration: none; color: inherit; }
   </main>
 </div>
 
+<!-- BULK IMPORT MODAL -->
+<div class="modal-backdrop hidden" id="bulkModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:17px;">⚡ Nhập hàng loạt bài học vào Chủ đề</h3>
+      <button class="btn btn-sm" onclick="document.getElementById('bulkModal').classList.add('hidden')">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.55;">
+      Mỗi dòng là 1 bài học theo định dạng: <code>Tên bài học | Link YouTube hoặc Google Drive</code><br>
+      (Nếu chỉ dán link mà không có tên bài, hệ thống tự đặt tên <em>Bài 1, Bài 2...</em>).
+    </p>
+    <div class="form-group">
+      <label>Phân hạng cho các bài nhập đợt này</label>
+      <select class="form-control" id="bulkTier">
+        <option value="pro">⭐ Hạng PRO (Khuyên dùng cho kho video Google Drive)</option>
+        <option value="free">✅ Miễn phí (Khuyên dùng cho 1–4 video học thử YouTube)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Danh sách bài học & link</label>
+      <textarea class="form-control" id="bulkText" rows="9" placeholder="Bài 1: Cực trị hàm bậc 3 bằng CASIO | https://drive.google.com/file/d/1AbC.../view&#10;Bài 2: Tiệm cận đồ thị hàm số | https://drive.google.com/file/d/2XyZ.../view"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn" onclick="document.getElementById('bulkModal').classList.add('hidden')">Hủy</button>
+      <button class="btn btn-primary" onclick="runBulkImport()">⚡ Tạo danh sách & Lưu Cloud</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const LOCAL_KEY = 'edupro_lms_local_v2';
 let adminToken = sessionStorage.getItem('edupro_admin_token') || '';
 let cloudMode = false, hasStorage = false;
 let appData = { config: {}, vouchers: [], topics: [] };
 let usersList = [], ordersList = [], keysList = [];
+let bulkTargetTopicIdx = 0;
 
 function toast(msg) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
   document.getElementById('toastWrap').appendChild(el); setTimeout(() => el.remove(), 3400);
 }
 function fmtVND(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
+
+function detectVideoBadge(url) {
+  const u = String(url || '').trim();
+  if (!u) return { cls: 'badge-danger', text: 'Chưa gắn link' };
+  if (/youtube\.com|youtu\.be/.test(u)) return { cls: 'badge-yt', text: '▶ YouTube' };
+  if (/drive\.google\.com/.test(u)) return { cls: 'badge-gd', text: '📁 Google Drive' };
+  return { cls: 'badge-free', text: '🎬 Video trực tiếp' };
+}
 
 async function loginAdmin() {
   const password = document.getElementById('adminPassInput').value;
@@ -314,10 +365,10 @@ async function reloadAll() {
   const sb = document.getElementById('syncBanner');
   if (cloudMode) {
     sb.className = 'sync-banner live';
-    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Mọi dữ liệu lưu tại đây sẽ đồng bộ ngay sang tất cả thiết bị học viên. ${hasStorage ? '(Upload file trực tiếp lên Cloud: Sẵn sàng)' : '(Chưa điền biến Cloudinary: Hãy thêm CLOUDINARY_* trên Vercel để bấm Up Video/Tài liệu trực tiếp)'}</span>`;
+    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Sẵn sàng đồng bộ link YouTube & Google Drive sang mọi thiết bị học viên. ${hasStorage ? '(Upload tài liệu PDF lên Firebase Storage: Sẵn sàng)' : ''}</span>`;
   } else {
     sb.className = 'sync-banner local';
-    sb.innerHTML = `<span>🟡 <strong>Đang ở chế độ Local (chưa đồng bộ sang máy khác)</strong> — Hãy điền 3 biến <code>FIREBASE_PROJECT_ID</code>, <code>FIREBASE_CLIENT_EMAIL</code>, <code>FIREBASE_PRIVATE_KEY</code> trên Vercel rồi Redeploy để bật Cloud Sync thật.</span>`;
+    sb.innerHTML = `<span>🟡 <strong>Đang ở chế độ Local (chưa đồng bộ sang máy khác)</strong> — Điền 3 biến Firebase trên Vercel rồi Redeploy để bật Cloud Sync thật.</span>`;
   }
 
   const totalLessons = (appData.topics || []).reduce((s, t) => s + (t.lessons || []).length, 0);
@@ -330,7 +381,7 @@ async function reloadAll() {
 }
 
 const TITLES = {
-  courses: 'Quản lý Khóa học & Upload',
+  courses: 'Quản lý Khóa học & Video',
   users: 'Học viên & Phân hạng (Thường / PRO)',
   orders: 'Đơn hàng nâng cấp PRO (VietQR)',
   keys: 'Mã kích hoạt hạng PRO',
@@ -352,7 +403,7 @@ async function saveCoursesToCloud() {
     });
     const j = await r.json();
     if (!j.ok) return toast('❌ Lỗi lưu Cloud: ' + j.error);
-    toast('☁️ Đã đồng bộ lên Cloud! Mọi thiết bị học viên đã thấy bản mới.');
+    toast('☁️ Đã đồng bộ lên Cloud! Học viên trên mọi thiết bị đã thấy bản mới.');
   } else {
     const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
     localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...raw, ...appData }));
@@ -360,10 +411,9 @@ async function saveCoursesToCloud() {
   }
 }
 
-// DIRECT CLOUD UPLOAD (CLOUDINARY FREE / FIREBASE STORAGE)
 async function uploadFileToCloud(file, folder) {
   if (!cloudMode || !hasStorage) {
-    toast('⚠️ Chưa cấu hình Cloudinary trên Vercel (CLOUDINARY_CLOUD_NAME, API_KEY, API_SECRET).');
+    toast('⚠️ Chưa bật Firebase Storage (FIREBASE_STORAGE_BUCKET). Hãy dùng nút "🔗 Link Tài liệu" để gắn link Google Drive.');
     return null;
   }
   toast(`⏳ Đang tải lên Cloud: ${file.name}...`);
@@ -374,30 +424,12 @@ async function uploadFileToCloud(file, folder) {
   });
   const j = await r.json();
   if (!j.ok) { toast('❌ ' + j.error); return null; }
-
-  if (j.provider === 'cloudinary') {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('api_key', j.apiKey);
-    fd.append('timestamp', String(j.timestamp));
-    fd.append('signature', j.signature);
-    fd.append('folder', j.folder);
-    const upRes = await fetch(j.uploadUrl, { method: 'POST', body: fd });
-    const upJson = await upRes.json();
-    if (!upRes.ok || !upJson.secure_url) {
-      toast('❌ Upload Cloudinary lỗi: ' + (upJson.error?.message || upRes.status));
-      return null;
-    }
-    toast(`✅ Upload Cloudinary xong: ${file.name}`);
-    return upJson.secure_url;
-  }
-
   const putRes = await fetch(j.uploadUrl, {
     method: 'PUT',
     headers: { 'Content-Type': file.type || 'application/octet-stream' },
     body: file
   });
-  if (!putRes.ok) { toast('❌ Upload lên Storage thất bại (kiểm tra CORS bucket Firebase).'); return null; }
+  if (!putRes.ok) { toast('❌ Upload thất bại.'); return null; }
   toast(`✅ Upload xong: ${file.name}`);
   return j.publicUrl;
 }
@@ -419,23 +451,57 @@ function addLesson(ti) {
   appData.topics[ti].lessons.push({ id: 'l_' + Date.now(), title: title.trim(), tier: 'pro', videos: [{ title: 'Phần 1', url: '', duration: '', files: [] }], files: [], note: '', timestamps: [] });
   renderCms(); saveCoursesToCloud();
 }
+function openBulkModal(ti) {
+  bulkTargetTopicIdx = ti;
+  document.getElementById('bulkText').value = '';
+  document.getElementById('bulkModal').classList.remove('hidden');
+}
+function runBulkImport() {
+  const raw = document.getElementById('bulkText').value.trim();
+  if (!raw) return toast('Vui lòng dán ít nhất 1 dòng bài học.');
+  const tier = document.getElementById('bulkTier').value;
+  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const target = appData.topics[bulkTargetTopicIdx];
+  const baseCount = (target.lessons || []).length;
+
+  lines.forEach((line, idx) => {
+    let title = '', url = '';
+    if (line.includes('|')) {
+      const parts = line.split('|');
+      title = parts[0].trim();
+      url = parts.slice(1).join('|').trim();
+    } else if (/^https?:\/\//i.test(line)) {
+      title = `Bài ${baseCount + idx + 1}`;
+      url = line;
+    } else {
+      title = line;
+    }
+    target.lessons.push({
+      id: `l_${Date.now()}_${idx}`,
+      title,
+      tier,
+      videos: [{ title: 'Video bài giảng', url, duration: '', files: [] }],
+      files: [],
+      note: '',
+      timestamps: []
+    });
+  });
+
+  document.getElementById('bulkModal').classList.add('hidden');
+  renderCms();
+  saveCoursesToCloud();
+  toast(`⚡ Đã nhập nhanh ${lines.length} bài học!`);
+}
 function addVideo(ti, li) {
   const title = prompt('Tên phần Video (VD: Phần 2: Chữa bài tập):');
   if (!title || !title.trim()) return;
-  const url = prompt('Dán link Video (.mp4 / .m3u8) hoặc để trống để upload file lên Cloud:') || '';
+  const url = prompt('Dán link YouTube Unlisted hoặc Google Drive:') || '';
   appData.topics[ti].lessons[li].videos.push({ title: title.trim(), url: url.trim(), duration: '', files: [] });
   renderCms(); saveCoursesToCloud();
 }
-async function uploadVideoForPart(ti, li, vi, file) {
-  if (!file) return;
-  const publicUrl = await uploadFileToCloud(file, 'videos');
-  if (!publicUrl) return;
-  appData.topics[ti].lessons[li].videos[vi].url = publicUrl;
-  renderCms(); await saveCoursesToCloud();
-}
 function editVideoUrl(ti, li, vi) {
   const cur = appData.topics[ti].lessons[li].videos[vi].url || '';
-  const next = prompt('Dán đường dẫn Video (.mp4 / .m3u8 từ Bunny, Cloudflare R2, Firebase Storage):', cur);
+  const next = prompt('Dán link YouTube Unlisted (youtu.be/...) hoặc Google Drive (drive.google.com/file/d/.../view):', cur);
   if (next === null) return;
   appData.topics[ti].lessons[li].videos[vi].url = next.trim();
   renderCms(); saveCoursesToCloud();
@@ -455,7 +521,7 @@ async function attachCloudFileToVideo(ti, li, vi, fileList) {
 function attachLinkFileToVideo(ti, li, vi) {
   const name = prompt('Tên file tài liệu (VD: De_Bai_Phan_1.pdf):');
   if (!name || !name.trim()) return;
-  const url = prompt('Dán link tải xuống (Google Drive / Cloudflare R2 / Firebase):') || '';
+  const url = prompt('Dán link tải tài liệu (Google Drive / Cloudflare R2):') || '';
   if (!url.trim()) return;
   const vid = appData.topics[ti].lessons[li].videos[vi];
   vid.files = vid.files || [];
@@ -468,7 +534,8 @@ function renderCms() {
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
         <strong style="font-size:15.5px;">${t.title}</strong>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="openBulkModal(${ti})">⚡ Nhập hàng loạt</button>
           <button class="btn btn-sm btn-soft" onclick="addLesson(${ti})">+ Thêm bài học</button>
           <button class="btn btn-sm btn-danger" onclick="if(confirm('Xóa chủ đề này?')){appData.topics.splice(${ti},1);renderCms();saveCoursesToCloud();}">Xóa chủ đề</button>
         </div>
@@ -484,16 +551,16 @@ function renderCms() {
               <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons.splice(${li},1);renderCms();saveCoursesToCloud();">Xóa bài</button>
             </div>
           </div>
-          ${(l.videos || []).map((v, vi) => `
-            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px;">
+          ${(l.videos || []).map((v, vi) => {
+            const vb = detectVideoBadge(v.url);
+            return `<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div style="font-size:13px;font-weight:700;">
                   🎬 ${vi + 1}. ${v.title}
-                  <span class="badge ${v.url ? 'badge-free' : 'badge-danger'}" style="margin-left:6px;">${v.url ? 'Đã có video' : 'Chưa gắn link'}</span>
+                  <span class="badge ${vb.cls}" style="margin-left:6px;">${vb.text}</span>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <label class="btn btn-sm btn-soft" style="cursor:pointer;">☁️ Up Video<input type="file" accept="video/*" hidden onchange="uploadVideoForPart(${ti},${li},${vi},this.files[0]);this.value='';"></label>
-                  <button class="btn btn-sm" onclick="editVideoUrl(${ti},${li},${vi})">🔗 Link Video</button>
+                  <button class="btn btn-sm btn-primary" onclick="editVideoUrl(${ti},${li},${vi})">🔗 Dán link YT / Drive</button>
                   <label class="btn btn-sm btn-soft" style="cursor:pointer;">📎 Up Tài liệu<input type="file" multiple hidden onchange="attachCloudFileToVideo(${ti},${li},${vi},this.files);this.value='';"></label>
                   <button class="btn btn-sm" onclick="attachLinkFileToVideo(${ti},${li},${vi})">🔗 Link Tài liệu</button>
                   <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons[${li}].videos.splice(${vi},1);renderCms();saveCoursesToCloud();">✕</button>
@@ -502,7 +569,8 @@ function renderCms() {
               <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
                 ${(v.files || []).map((f, fi) => `<span class="badge badge-blue" style="padding:4px 9px;">📄 ${f.name} <button onclick="appData.topics[${ti}].lessons[${li}].videos[${vi}].files.splice(${fi},1);renderCms();saveCoursesToCloud();" style="margin-left:5px;color:var(--danger);font-weight:800;">✕</button></span>`).join('') || '<span style="font-size:11.5px;color:var(--muted);">Chưa gắn tài liệu cho video này</span>'}
               </div>
-            </div>`).join('')}
+            </div>`;
+          }).join('')}
         </div>`;
       }).join('')}
     </div>`).join('') || '<div class="card" style="color:var(--muted);">Chưa có chủ đề nào.</div>';
