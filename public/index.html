@@ -876,9 +876,9 @@ let selectedTargetTopicId = 'ALL';
 let f12StrikeCount = 0, lastStrikeTime = 0, isBanning = false;
 let countdownTimerId = null;
 
-// HOLIDAY STATE (Controlled by Admin config.holidayMode)
-let holidayEnabled = false;
-let snowActive = true;
+// HOLIDAY STATE (khởi tạo từ cache để màn hình đăng nhập luôn đúng theme)
+let holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+let snowActive = localStorage.getItem('cosia_snow_off') !== '1';
 let sparkles = [];
 
 function toast(msg) {
@@ -1291,23 +1291,21 @@ async function checkServerStatus() {
     const r = await fetch('/api/admin?action=status');
     const j = await r.json();
     cloudMode = Boolean(j.cloudMode);
-    if (typeof j.holidayMode === 'boolean') {
-      appData.config.holidayMode = j.holidayMode;
+    if (j.holidayMode === true) {
+      appData.config.holidayMode = true;
       syncHolidayFromConfig();
     }
   } catch { cloudMode = false; }
-  // ... phần code còn lại giữ nguyên
-}
 
   const notice = document.getElementById('cloudNotice');
   if (cloudMode) {
-    notice.innerHTML = '🟢 <strong>Cloud Sync đang bật</strong> — Tài khoản & bài học đồng bộ trên mọi thiết bị.';
-    // Fetch public config for Holiday theme even before login
+    notice.innerHTML = '🟢 <strong>Cloud Sync đang bật</strong> – Tài khoản & bài học đồng bộ trên mọi thiết bị.';
+    // Lấy config công khai để áp theme Holiday ngay cả khi chưa đăng nhập
     try {
       const cr = await fetch('/api/courses');
       const cj = await cr.json();
-      if (cj.config) {
-        appData.config = cj.config;
+      if (cj && cj.config && typeof cj.config.holidayMode === 'boolean') {
+        appData.config = Object.assign({}, appData.config, cj.config);
         syncHolidayFromConfig();
       }
     } catch {}
@@ -1392,6 +1390,10 @@ function handleLogout() {
   clearInterval(orderPollTimer);
   document.getElementById('mainApp').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
+
+  // Đồng bộ lại theme Holiday cho màn hình đăng nhập
+  holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+  applyHolidayTheme();
 }
 
 async function enterApp(showAnnouncement = false) {
@@ -1976,8 +1978,10 @@ setInterval(() => {
 
 // INIT
 (async () => {
-  if (localStorage.getItem('edupro_theme') === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
+  // Áp theme ngay từ cache, trước khi gọi server, để màn hình đăng nhập không bị nháy sang xanh
+  applyHolidayTheme();
+
+  if (localStorage.getItem('edupro_theme') === 'dark' && !holidayEnabled) {
     document.getElementById('themeBtn').textContent = '☀️';
   }
   await checkServerStatus();
