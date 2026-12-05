@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPro Admin — Trang Quản Trị Hệ Thống</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --accent: #0ea5e9;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: transparent; transition: all .16s; }
+a { text-decoration: none; color: inherit; }
+.hidden { display: none !important; }
+
+/* LOGIN */
+.login-gate {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: radial-gradient(circle at top right, #dbeafe, #f1f5f9 60%);
+}
+.login-card {
+  width: 100%; max-width: 410px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 30px; box-shadow: 0 20px 50px -15px rgba(15, 23, 42, .12);
+}
+.logo-box { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; display: grid; place-items: center; font-weight: 900; }
+
+/* DASHBOARD SHELL */
+.shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  background: #0f172a; color: #e2e8f0; padding: 22px 14px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.sb-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: #fff; padding: 0 8px 18px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 16px; }
+.nav-item {
+  width: 100%; text-align: left; padding: 11px 13px; border-radius: 11px;
+  font-size: 13.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-item.active { background: var(--primary); color: #fff; }
+
+.main { padding: 26px 30px; overflow-y: auto; }
+.top-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+.top-head h2 { font-size: 22px; font-weight: 800; }
+
+.sync-banner {
+  padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.sync-banner.live { background: rgba(16, 185, 129, .12); color: #047857; border: 1px solid rgba(16, 185, 129, .3); }
+.sync-banner.local { background: rgba(245, 158, 11, .14); color: #b45309; border: 1px solid rgba(245, 158, 11, .35); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stat-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 20px; margin-bottom: 16px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); }
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #fff; border-color: transparent; }
+.btn-primary:hover { filter: brightness(1.08); color: #fff; }
+.btn-pro { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: transparent; }
+.btn-soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.btn-danger { background: rgba(239, 68, 68, .12); color: var(--danger); border-color: transparent; }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.form-control { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th, .data-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.data-table th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+.badge { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.badge-free { background: rgba(16, 185, 129, .14); color: #059669; }
+.badge-pro { background: rgba(245, 158, 11, .18); color: #d97706; }
+.badge-danger { background: rgba(239, 68, 68, .14); color: var(--danger); }
+.badge-blue { background: var(--primary-soft); color: var(--primary); }
+
+.toast-wrap { position: fixed; top: 16px; right: 16px; z-index: 150; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: #0f172a; color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+
+@media (max-width: 960px) {
+  .shell { grid-template-columns: 1fr; }
+  .stats-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ADMIN LOGIN GATE -->
+<section class="login-gate" id="loginGate">
+  <div class="login-card">
+    <div style="display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;margin-bottom:6px;">
+      <div class="logo-box">E</div><span>EduPro Admin</span>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Trang quản trị riêng biệt — đồng bộ trực tiếp lên Cloud Firebase cho toàn bộ học viên.</p>
+    <div class="form-group">
+      <label>Mật khẩu quản trị (Mặc định: <code>admin123</code>)</label>
+      <input type="password" class="form-control" id="adminPassInput" placeholder="Nhập mật khẩu Admin..." onkeydown="if(event.key==='Enter')loginAdmin()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:11px;" onclick="loginAdmin()">Đăng nhập Admin</button>
+    <div style="text-align:center;margin-top:14px;">
+      <a href="/" style="font-size:12.5px;color:var(--primary);font-weight:600;">← Mở trang Học viên</a>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<div class="shell hidden" id="adminShell">
+  <aside class="sidebar">
+    <div>
+      <div class="sb-brand"><div class="logo-box" style="width:32px;height:32px;font-size:13px;">E</div><span>EduPro Admin</span></div>
+      <button class="nav-item active" data-tab="courses" onclick="switchTab('courses')">📚 Khóa học & Upload</button>
+      <button class="nav-item" data-tab="users" onclick="switchTab('users')">👥 Học viên (Thường / PRO)</button>
+      <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">💳 Đơn nâng cấp VietQR</button>
+      <button class="nav-item" data-tab="keys" onclick="switchTab('keys')">🔑 Mã kích hoạt PRO</button>
+      <button class="nav-item" data-tab="promo" onclick="switchTab('promo')">🎟️ Voucher & Thông báo</button>
+      <button class="nav-item" data-tab="config" onclick="switchTab('config')">⚙️ Cấu hình hệ thống</button>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:12px;display:flex;flex-direction:column;gap:6px;">
+      <a href="/" target="_blank" class="nav-item" style="background:rgba(59,130,246,.2);color:#93c5fd;">↗ Mở trang Học viên</a>
+      <button class="nav-item" style="color:#fca5a5;" onclick="logoutAdmin()">🚪 Đăng xuất</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top-head">
+      <h2 id="pageTitle">Quản lý Khóa học & Upload</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm" onclick="reloadAll()">🔄 Tải lại dữ liệu</button>
+        <button class="btn btn-sm btn-primary" onclick="saveCoursesToCloud()">☁️ Lưu & Đồng bộ ngay</button>
+      </div>
+    </div>
+
+    <div class="sync-banner local" id="syncBanner">
+      <span>Đang kiểm tra kết nối Cloud Firebase...</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Tổng Chủ đề / Bài</div><div class="stat-val" id="stCourses">0 / 0</div></div>
+      <div class="stat-card"><div class="stat-label">Tổng Học viên</div><div class="stat-val" id="stUsers">0</div></div>
+      <div class="stat-card"><div class="stat-label">Học viên hạng PRO</div><div class="stat-val" id="stProUsers">0</div></div>
+      <div class="stat-card"><div class="stat-label">Đơn chờ duyệt</div><div class="stat-val" id="stPendingOrders">0</div></div>
+    </div>
+
+    <!-- TAB 1: COURSES & UPLOAD -->
+    <section id="pane-courses">
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input class="form-control" id="newTopicTitle" placeholder="Nhập tên Chủ đề mới (VD: Chủ đề 1: Hàm số)">
+          <button class="btn btn-primary" onclick="addTopic()">+ Thêm Chủ đề</button>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);">
+          💡 Mọi thay đổi (thêm chủ đề, thêm bài, gắn video/tài liệu) bấm <strong>☁️ Lưu & Đồng bộ ngay</strong> để toàn bộ học viên ở điện thoại & máy tính khác thấy lập tức.
+        </div>
+      </div>
+      <div id="cmsList"></div>
+    </section>
+
+    <!-- TAB 2: USERS (THUONG / PRO) -->
+    <section id="pane-users" class="hidden">
+      <div class="card" style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Liên hệ</th><th>Hạng hiện tại</th><th>Hạn PRO</th><th>Thao tác</th></tr></thead>
+          <tbody id="usersTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: ORDERS -->
+    <section id="pane-orders" class="hidden">
+      <div class="card" style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Mã đơn</th><th>Tài khoản</th><th>Số tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRO KEYS -->
+    <section id="pane-keys" class="hidden">
+      <div class="card">
+        <div class="grid-3" style="margin-bottom:10px;">
+          <input class="form-control" id="keyNote" placeholder="Ghi chú (VD: Lớp 12A1)">
+          <input class="form-control" id="keyDays" type="number" value="180" placeholder="Số ngày PRO">
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" onclick="createKeys(1)">+ Tạo 1 mã</button>
+            <button class="btn btn-soft" onclick="createKeys(5)">+ Tạo 5 mã</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Mã kích hoạt PRO</th><th>Thời hạn</th><th>Đã dùng bởi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="keysTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: VOUCHER & WELCOME -->
+    <section id="pane-promo" class="hidden">
+      <div class="card">
+        <h4 style="margin-bottom:10px;">🎟️ Mã giảm giá (Voucher)</h4>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <input class="form-control" id="vCode" placeholder="Mã (VD: PRO50)" style="text-transform:uppercase;">
+          <select class="form-control" id="vType"><option value="percent">Giảm %</option><option value="fixed">Giảm tiền (VNĐ)</option></select>
+          <input class="form-control" id="vVal" type="number" placeholder="Giá trị">
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-bottom:12px;" onclick="addVoucher()">+ Thêm Voucher & Lưu</button>
+        <div id="voucherList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SYSTEM CONFIG -->
+    <section id="pane-config" class="hidden">
+      <div class="card">
+        <div class="grid-3">
+          <div class="form-group"><label>Tên hệ thống</label><input class="form-control" id="cfgSiteName"></div>
+          <div class="form-group"><label>Giá gói PRO (VNĐ)</label><input class="form-control" id="cfgProPrice" type="number"></div>
+          <div class="form-group"><label>Thời hạn PRO (ngày)</label><input class="form-control" id="cfgProDays" type="number"></div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label>Mã Ngân hàng VietQR (MB, VCB, TCB...)</label><input class="form-control" id="cfgBankId"></div>
+          <div class="form-group"><label>Số tài khoản</label><input class="form-control" id="cfgBankAcc"></div>
+          <div class="form-group"><label>Tên chủ tài khoản</label><input class="form-control" id="cfgBankName"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Link Zalo hỗ trợ</label><input class="form-control" id="cfgZalo"></div>
+          <div class="form-group"><label>Link Facebook hỗ trợ</label><input class="form-control" id="cfgFb"></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveConfig()">💾 Lưu cấu hình lên Cloud</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const LOCAL_KEY = 'edupro_lms_local_v2';
+let adminToken = sessionStorage.getItem('edupro_admin_token') || '';
+let cloudMode = false, hasStorage = false;
+let appData = { config: {}, vouchers: [], topics: [] };
+let usersList = [], ordersList = [], keysList = [];
+
+function toast(msg) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  document.getElementById('toastWrap').appendChild(el); setTimeout(() => el.remove(), 3400);
+}
+function fmtVND(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
+
+async function loginAdmin() {
+  const password = document.getElementById('adminPassInput').value;
+  try {
+    const r = await fetch('/api/admin?action=login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password })
+    });
+    const j = await r.json();
+    if (!j.ok) return toast('❌ ' + (j.error || 'Sai mật khẩu Admin'));
+    adminToken = j.token; cloudMode = Boolean(j.cloudMode); hasStorage = Boolean(j.hasStorage);
+    sessionStorage.setItem('edupro_admin_token', adminToken);
+    enterDashboard();
+  } catch {
+    if (password === 'admin123') { cloudMode = false; enterDashboard(); }
+    else toast('❌ Sai mật khẩu Admin');
+  }
+}
+
+function logoutAdmin() { sessionStorage.removeItem('edupro_admin_token'); location.reload(); }
+
+async function enterDashboard() {
+  document.getElementById('loginGate').classList.add('hidden');
+  document.getElementById('adminShell').classList.remove('hidden');
+  await reloadAll();
+  switchTab('courses');
+}
+
+async function reloadAll() {
+  if (cloudMode && adminToken) {
+    const r = await fetch('/api/admin?action=dashboard', { headers: { Authorization: 'Bearer ' + adminToken } });
+    const j = await r.json();
+    if (j.ok) {
+      cloudMode = true; hasStorage = Boolean(j.hasStorage);
+      appData = j.appData; usersList = j.users || []; ordersList = j.orders || []; keysList = j.keys || [];
+    }
+  } else {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+      appData = { config: raw.config || { siteName: 'EduPro Studio', proPrice: 399000, proDays: 180 }, vouchers: raw.vouchers || [], topics: raw.topics || [] };
+      usersList = raw.users || []; ordersList = raw.orders || []; keysList = raw.keys || [];
+    } catch {}
+  }
+
+  const sb = document.getElementById('syncBanner');
+  if (cloudMode) {
+    sb.className = 'sync-banner live';
+    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Mọi dữ liệu lưu tại đây sẽ đồng bộ ngay sang tất cả thiết bị học viên. ${hasStorage ? '(Upload file trực tiếp lên Firebase Storage: Sẵn sàng)' : '(Chưa điền FIREBASE_STORAGE_BUCKET: Hãy dán link Video/Tài liệu hoặc bổ sung biến này)'}</span>`;
+  } else {
+    sb.className = 'sync-banner local';
+    sb.innerHTML = `<span>🟡 <strong>Đang ở chế độ Local (chưa đồng bộ sang máy khác)</strong> — Hãy điền 3 biến <code>FIREBASE_PROJECT_ID</code>, <code>FIREBASE_CLIENT_EMAIL</code>, <code>FIREBASE_PRIVATE_KEY</code> trên Vercel rồi Redeploy để bật Cloud Sync thật.</span>`;
+  }
+
+  const totalLessons = (appData.topics || []).reduce((s, t) => s + (t.lessons || []).length, 0);
+  document.getElementById('stCourses').textContent = `${(appData.topics || []).length} / ${totalLessons}`;
+  document.getElementById('stUsers').textContent = usersList.length;
+  document.getElementById('stProUsers').textContent = usersList.filter(u => u.tier === 'pro').length;
+  document.getElementById('stPendingOrders').textContent = ordersList.filter(o => o.status !== 'paid').length;
+
+  renderCms(); renderUsers(); renderOrders(); renderKeys(); renderPromo(); loadConfigForm();
+}
+
+const TITLES = {
+  courses: 'Quản lý Khóa học & Upload',
+  users: 'Học viên & Phân hạng (Thường / PRO)',
+  orders: 'Đơn hàng nâng cấp PRO (VietQR)',
+  keys: 'Mã kích hoạt hạng PRO',
+  promo: 'Mã giảm giá (Voucher)',
+  config: 'Cấu hình hệ thống'
+};
+function switchTab(tab) {
+  ['courses', 'users', 'orders', 'keys', 'promo', 'config'].forEach(t => document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab));
+  document.querySelectorAll('.nav-item[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('pageTitle').textContent = TITLES[tab];
+}
+
+async function saveCoursesToCloud() {
+  if (cloudMode) {
+    const r = await fetch('/api/courses', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+      body: JSON.stringify({ topics: appData.topics, config: appData.config, vouchers: appData.vouchers })
+    });
+    const j = await r.json();
+    if (!j.ok) return toast('❌ Lỗi lưu Cloud: ' + j.error);
+    toast('☁️ Đã đồng bộ lên Cloud! Mọi thiết bị học viên đã thấy bản mới.');
+  } else {
+    const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...raw, ...appData }));
+    toast('💾 Đã lưu tạm trên máy này (chưa cấu hình Firebase).');
+  }
+}
+
+// DIRECT CLOUD UPLOAD TO FIREBASE STORAGE
+async function uploadFileToCloud(file, folder) {
+  if (!cloudMode || !hasStorage) {
+    toast('⚠️ Chưa bật Firebase Storage (FIREBASE_STORAGE_BUCKET). Hãy dùng nút "🔗 Dán link" hoặc cấu hình biến này trên Vercel.');
+    return null;
+  }
+  toast(`⏳ Đang tải lên Cloud: ${file.name}...`);
+  const r = await fetch('/api/admin?action=upload-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream', folder })
+  });
+  const j = await r.json();
+  if (!j.ok) { toast('❌ ' + j.error); return null; }
+  const putRes = await fetch(j.uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    body: file
+  });
+  if (!putRes.ok) { toast('❌ Upload lên Storage thất bại (kiểm tra CORS bucket Firebase).'); return null; }
+  toast(`✅ Upload xong: ${file.name}`);
+  return j.publicUrl;
+}
+
+// CMS OPERATIONS
+function addTopic() {
+  const title = document.getElementById('newTopicTitle').value.trim();
+  if (!title) return;
+  appData.topics.push({
+    id: 't_' + Date.now(), title,
+    lessons: [{ id: 'l_' + Date.now(), title: 'Bài 1: Mở đầu', tier: 'free', videos: [{ title: 'Phần 1', url: '', duration: '', files: [] }], files: [], note: '', timestamps: [] }]
+  });
+  document.getElementById('newTopicTitle').value = '';
+  renderCms(); saveCoursesToCloud();
+}
+function addLesson(ti) {
+  const title = prompt('Tên bài học mới:');
+  if (!title || !title.trim()) return;
+  appData.topics[ti].lessons.push({ id: 'l_' + Date.now(), title: title.trim(), tier: 'pro', videos: [{ title: 'Phần 1', url: '', duration: '', files: [] }], files: [], note: '', timestamps: [] });
+  renderCms(); saveCoursesToCloud();
+}
+function addVideo(ti, li) {
+  const title = prompt('Tên phần Video (VD: Phần 2: Chữa bài tập):');
+  if (!title || !title.trim()) return;
+  const url = prompt('Dán link Video (.mp4 / .m3u8) hoặc để trống để upload file lên Cloud:') || '';
+  appData.topics[ti].lessons[li].videos.push({ title: title.trim(), url: url.trim(), duration: '', files: [] });
+  renderCms(); saveCoursesToCloud();
+}
+async function uploadVideoForPart(ti, li, vi, file) {
+  if (!file) return;
+  const publicUrl = await uploadFileToCloud(file, 'videos');
+  if (!publicUrl) return;
+  appData.topics[ti].lessons[li].videos[vi].url = publicUrl;
+  renderCms(); await saveCoursesToCloud();
+}
+function editVideoUrl(ti, li, vi) {
+  const cur = appData.topics[ti].lessons[li].videos[vi].url || '';
+  const next = prompt('Dán đường dẫn Video (.mp4 / .m3u8 từ Bunny, Cloudflare R2, Firebase Storage):', cur);
+  if (next === null) return;
+  appData.topics[ti].lessons[li].videos[vi].url = next.trim();
+  renderCms(); saveCoursesToCloud();
+}
+async function attachCloudFileToVideo(ti, li, vi, fileList) {
+  const files = Array.from(fileList || []); if (!files.length) return;
+  const vid = appData.topics[ti].lessons[li].videos[vi];
+  vid.files = vid.files || [];
+  for (const file of files) {
+    const publicUrl = await uploadFileToCloud(file, 'docs');
+    if (publicUrl) {
+      vid.files.push({ name: file.name, size: Math.max(1, Math.round(file.size / 1024)) + ' KB', type: file.name.split('.').pop().toUpperCase(), url: publicUrl });
+    }
+  }
+  renderCms(); await saveCoursesToCloud();
+}
+function attachLinkFileToVideo(ti, li, vi) {
+  const name = prompt('Tên file tài liệu (VD: De_Bai_Phan_1.pdf):');
+  if (!name || !name.trim()) return;
+  const url = prompt('Dán link tải xuống (Google Drive / Cloudflare R2 / Firebase):') || '';
+  if (!url.trim()) return;
+  const vid = appData.topics[ti].lessons[li].videos[vi];
+  vid.files = vid.files || [];
+  vid.files.push({ name: name.trim(), size: 'Link tải', type: name.includes('.') ? name.split('.').pop().toUpperCase() : 'PDF', url: url.trim() });
+  renderCms(); saveCoursesToCloud();
+}
+
+function renderCms() {
+  document.getElementById('cmsList').innerHTML = (appData.topics || []).map((t, ti) => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:15.5px;">${t.title}</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm btn-soft" onclick="addLesson(${ti})">+ Thêm bài học</button>
+          <button class="btn btn-sm btn-danger" onclick="if(confirm('Xóa chủ đề này?')){appData.topics.splice(${ti},1);renderCms();saveCoursesToCloud();}">Xóa chủ đề</button>
+        </div>
+      </div>
+      ${(t.lessons || []).map((l, li) => {
+        const isPro = (l.tier === 'pro' || l.isFree === false);
+        return `<div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--surface-2);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:13.5px;">${l.title}</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="addVideo(${ti},${li})">+ Thêm Video</button>
+              <button class="btn btn-sm ${isPro ? 'btn-pro' : 'btn-soft'}" onclick="appData.topics[${ti}].lessons[${li}].tier='${isPro ? 'free' : 'pro'}';renderCms();saveCoursesToCloud();">${isPro ? '⭐ Hạng PRO' : '✅ Miễn phí'}</button>
+              <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons.splice(${li},1);renderCms();saveCoursesToCloud();">Xóa bài</button>
+            </div>
+          </div>
+          ${(l.videos || []).map((v, vi) => `
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div style="font-size:13px;font-weight:700;">
+                  🎬 ${vi + 1}. ${v.title}
+                  <span class="badge ${v.url ? 'badge-free' : 'badge-danger'}" style="margin-left:6px;">${v.url ? 'Đã có video' : 'Chưa gắn link'}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <label class="btn btn-sm btn-soft" style="cursor:pointer;">☁️ Up Video<input type="file" accept="video/*" hidden onchange="uploadVideoForPart(${ti},${li},${vi},this.files[0]);this.value='';"></label>
+                  <button class="btn btn-sm" onclick="editVideoUrl(${ti},${li},${vi})">🔗 Link Video</button>
+                  <label class="btn btn-sm btn-soft" style="cursor:pointer;">📎 Up Tài liệu<input type="file" multiple hidden onchange="attachCloudFileToVideo(${ti},${li},${vi},this.files);this.value='';"></label>
+                  <button class="btn btn-sm" onclick="attachLinkFileToVideo(${ti},${li},${vi})">🔗 Link Tài liệu</button>
+                  <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons[${li}].videos.splice(${vi},1);renderCms();saveCoursesToCloud();">✕</button>
+                </div>
+              </div>
+              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                ${(v.files || []).map((f, fi) => `<span class="badge badge-blue" style="padding:4px 9px;">📄 ${f.name} <button onclick="appData.topics[${ti}].lessons[${li}].videos[${vi}].files.splice(${fi},1);renderCms();saveCoursesToCloud();" style="margin-left:5px;color:var(--danger);font-weight:800;">✕</button></span>`).join('') || '<span style="font-size:11.5px;color:var(--muted);">Chưa gắn tài liệu cho video này</span>'}
+              </div>
+            </div>`).join('')}
+        </div>`;
+      }).join('')}
+    </div>`).join('') || '<div class="card" style="color:var(--muted);">Chưa có chủ đề nào.</div>';
+}
+
+// USERS MANAGEMENT
+function renderUsers() {
+  document.getElementById('usersTbody').innerHTML = usersList.map(u => {
+    const isPro = u.tier === 'pro' && (!u.proExpiresAt || u.proExpiresAt > Date.now());
+    return `<tr>
+      <td><code>${u.username}</code></td>
+      <td>${u.fullName || '-'}</td>
+      <td>${u.contact || '-'}</td>
+      <td><span class="badge ${isPro ? 'badge-pro' : 'badge-blue'}">${isPro ? '⭐ Hạng PRO' : 'Hạng Thường'}</span></td>
+      <td>${isPro && u.proExpiresAt ? new Date(u.proExpiresAt).toLocaleDateString('vi-VN') : '—'}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-pro" onclick="updateUser('${u.username}','pro',180)">+180d PRO</button>
+        ${isPro ? `<button class="btn btn-sm" onclick="updateUser('${u.username}','free')">Hạ Thường</button>` : ''}
+        <button class="btn btn-sm btn-danger" onclick="updateUser('${u.username}',null,0,'${u.status === 'locked' ? 'active' : 'locked'}')">${u.status === 'locked' ? 'Mở khóa' : 'Khóa'}</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có học viên nào đăng ký.</td></tr>';
+}
+
+async function updateUser(username, tier, addDays, status) {
+  if (!cloudMode) return toast('Chế độ Local không đồng bộ tài khoản sang máy khác.');
+  const r = await fetch('/api/admin?action=update-user', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ username, tier, addDays, status })
+  });
+  const j = await r.json();
+  if (!j.ok) return toast('❌ ' + j.error);
+  toast('✅ Đã cập nhật tài khoản ' + username);
+  reloadAll();
+}
+
+// ORDERS
+function renderOrders() {
+  document.getElementById('ordersTbody').innerHTML = ordersList.map(o => `<tr>
+    <td><code>${o.orderCode}</code></td>
+    <td><strong>${o.username}</strong> (${o.fullName || ''})</td>
+    <td>${fmtVND(o.finalAmount)}</td>
+    <td><span class="badge ${o.status === 'paid' ? 'badge-free' : 'badge-pro'}">${o.status === 'paid' ? 'Đã thanh toán' : 'Chờ tiền'}</span></td>
+    <td>${o.status !== 'paid' ? `<button class="btn btn-sm btn-primary" onclick="approveOrder('${o.orderCode}')">✅ Duyệt & Lên PRO</button>` : 'Đã nâng PRO'}</td>
+  </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Chưa có đơn hàng nào.</td></tr>';
+}
+async function approveOrder(orderCode) {
+  if (!cloudMode) return;
+  const r = await fetch('/api/admin?action=approve-order', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ orderCode })
+  });
+  const j = await r.json();
+  if (!j.ok) return toast('❌ ' + j.error);
+  toast('✅ Đã duyệt đơn & nâng cấp tài khoản lên PRO!');
+  reloadAll();
+}
+
+// KEYS
+function renderKeys() {
+  document.getElementById('keysTbody').innerHTML = keysList.map(k => `<tr>
+    <td><code style="font-weight:700;">${k.code}</code></td>
+    <td>${k.days || 180} ngày</td>
+    <td>${k.usedBy || '—'}</td>
+    <td><span class="badge ${k.status === 'active' ? 'badge-free' : 'badge-danger'}">${k.status}</span></td>
+    <td><button class="btn btn-sm" onclick="navigator.clipboard?.writeText('${k.code}');toast('Đã copy mã ${k.code}');">📋 Copy</button></td>
+  </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Chưa có mã PRO nào.</td></tr>';
+}
+async function createKeys(count) {
+  if (!cloudMode) return toast('Hãy kết nối Firebase trên Vercel để tạo mã PRO đồng bộ.');
+  const days = Number(document.getElementById('keyDays').value || 180);
+  const note = document.getElementById('keyNote').value.trim();
+  const r = await fetch('/api/admin?action=create-keys', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ count, days, note })
+  });
+  const j = await r.json();
+  if (!j.ok) return toast('❌ ' + j.error);
+  toast(`✅ Đã tạo ${count} mã kích hoạt PRO!`);
+  reloadAll();
+}
+
+// VOUCHERS & CONFIG
+function renderPromo() {
+  document.getElementById('voucherList').innerHTML = (appData.vouchers || []).map((v, i) => `
+    <span class="badge badge-blue" style="margin:0 6px 6px 0;padding:6px 10px;">
+      ${v.code} (${v.type === 'percent' ? '-' + v.value + '%' : '-' + fmtVND(v.value)})
+      <button onclick="appData.vouchers.splice(${i},1);renderPromo();saveCoursesToCloud();" style="margin-left:6px;color:var(--danger);">✕</button>
+    </span>`).join('');
+}
+function addVoucher() {
+  const code = document.getElementById('vCode').value.trim().toUpperCase();
+  const type = document.getElementById('vType').value;
+  const value = Number(document.getElementById('vVal').value);
+  if (!code || !value) return;
+  appData.vouchers.push({ code, type, value });
+  renderPromo(); saveCoursesToCloud();
+}
+function loadConfigForm() {
+  const c = appData.config || {};
+  document.getElementById('cfgSiteName').value = c.siteName || 'EduPro Studio';
+  document.getElementById('cfgProPrice').value = c.proPrice || 399000;
+  document.getElementById('cfgProDays').value = c.proDays || 180;
+  document.getElementById('cfgBankId').value = c.bankId || 'MB';
+  document.getElementById('cfgBankAcc').value = c.bankAcc || '';
+  document.getElementById('cfgBankName').value = c.bankName || '';
+  document.getElementById('cfgZalo').value = c.zalo || '';
+  document.getElementById('cfgFb').value = c.fb || '';
+}
+function saveConfig() {
+  appData.config = {
+    ...appData.config,
+    siteName: document.getElementById('cfgSiteName').value.trim() || 'EduPro Studio',
+    proPrice: Number(document.getElementById('cfgProPrice').value || 399000),
+    proDays: Number(document.getElementById('cfgProDays').value || 180),
+    bankId: document.getElementById('cfgBankId').value.trim(),
+    bankAcc: document.getElementById('cfgBankAcc').value.trim(),
+    bankName: document.getElementById('cfgBankName').value.trim(),
+    zalo: document.getElementById('cfgZalo').value.trim(),
+    fb: document.getElementById('cfgFb').value.trim()
+  };
+  saveCoursesToCloud();
+}
+
+// Auto-restore admin session
+if (adminToken) {
+  fetch('/api/admin?action=status').then(r => r.json()).then(j => {
+    cloudMode = Boolean(j.cloudMode); hasStorage = Boolean(j.hasStorage);
+    enterDashboard();
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

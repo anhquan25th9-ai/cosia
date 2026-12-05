@@ -1,0 +1,74 @@
+const {
+  isFirebaseConfigured, getFirebase, requireUser, setCors, getAppDoc, sendTelegram
+} = require('./_lib');
+
+module.exports = async (req, res) => {
+  setCors(res);
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!isFirebaseConfigured()) {
+    return res.status(503).json({ ok: false, cloudMode: false, error: 'Chưa cấu hình Firebase.' });
+  }
+
+  const { db } = getFirebase();
+  const userAuth = requireUser(req);
+  if (!userAuth) return res.status(401).json({ ok: false, error: 'Vui lòng đăng nhập.' });
+
+  try {
+    if (req.method === 'POST') {
+      const { voucherCode } = req.body || {};
+      const appData = await getAppDoc(db);
+      const userSnap = await db.collection('users').doc(userAuth.username).get();
+      const userDoc = userSnap.data();
+
+      let finalAmount = Number(appData.config.proPrice || 399000);
+      let appliedVoucher = null;
+      if (voucherCode) {
+        const cleanCode = String(voucherCode).trim().toUpperCase();
+        const found = (appData.vouchers || []).find(v => v.code === cleanCode);
+        if (found) {
+          appliedVoucher = found.code;
+          if (found.type === 'percent') finalAmount = Math.max(0, Math.round(finalAmount * (100 - found.value) / 100));
+          else finalAmount = Math.max(0, finalAmount - Number(found.value));
+        }
+      }
+
+      const orderCode = 'PRO' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      const orderDoc = {
+        orderCode,
+        username: userAuth.username,
+        fullName: userDoc.fullName || userAuth.username,
+        contact: userDoc.contact || '',
+        voucherCode: appliedVoucher,
+        finalAmount,
+        days: Number(appData.config.proDays || 180),
+        status: 'pending',
+        createdAt: Date.now()
+      };
+      await db.collection('orders').doc(orderCode).set(orderDoc);
+
+      await sendTelegram(
+        `🛒 <b>ĐƠN NÂNG CẤP PRO MỚI</b>\n` +
+        `• Mã đơn: <code>${orderCode}</code>\n` +
+        `• Tài khoản: <b>${orderDoc.username}</b> (${orderDoc.fullName})\n` +
+        `• Số tiền: <b>${finalAmount.toLocaleString('vi-VN')}đ</b>`
+      );
+
+      const qrUrl = `https://img.vietqr.io/image/${appData.config.bankId}-${appData.config.bankAcc}-compact2.png?amount=${finalAmount}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(appData.config.bankName)}`;
+      return res.status(200).json({ ok: true, order: orderDoc, qrUrl });
+    }
+
+    if (req.method === 'GET') {
+      const code = String(req.query.code || '').trim().toUpperCase();
+      if (!code) return res.status(400).json({ ok: false, error: 'Thiếu mã đơn.' });
+      const snap = await db.collection('orders').doc(code).get();
+      if (!snap.exists) return res.status(404).json({ ok: false, error: 'Không tìm thấy đơn hàng.' });
+      const order = snap.data();
+      if (order.username !== userAuth.username) return res.status(403).json({ ok: false, error: 'Không có quyền xem đơn này.' });
+      return res.status(200).json({ ok: true, order });
+    }
+
+    return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+};
