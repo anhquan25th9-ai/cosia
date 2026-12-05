@@ -1,9 +1,0 @@
-{
-  "name": "casio-studio-lms",
-  "version": "1.0.0",
-  "description": "CASIO Studio LMS - Web khoa hoc CASIO tich hop VietQR, Webhook SePay, Telegram Bot va gia lap fx-580VN X",
-  "private": true,
-  "dependencies": {
-    "firebase-admin": "^12.5.0"
-  }
-}
