@@ -23,6 +23,7 @@ module.exports = async (req, res) => {
       const target = String(targetTopicId || 'ALL').trim();
       let basePrice = Number(appData.config.proPrice || 75000);
       let packageLabel = 'Full PRO Toàn Khóa';
+      let creditDeducted = 0;
 
       if (target !== 'ALL') {
         const topic = (appData.topics || []).find(t => t.id === target);
@@ -31,9 +32,18 @@ module.exports = async (req, res) => {
         }
         basePrice = Number(topic.price);
         packageLabel = topic.title;
+      } else {
+        // Bù trừ tiền các chuyên đề lẻ đã thanh toán trước đó khi nâng cấp lên Full PRO
+        const ordersSnap = await db.collection('orders').where('username', '==', userAuth.username).get();
+        ordersSnap.forEach(d => {
+          const o = d.data();
+          if (o.status === 'paid' && o.targetTopicId && o.targetTopicId !== 'ALL') {
+            creditDeducted += Number(o.paidAmount || o.finalAmount || 0);
+          }
+        });
       }
 
-      let finalAmount = basePrice;
+      let finalAmount = Math.max(0, basePrice - creditDeducted);
       let appliedVoucher = null;
       if (voucherCode) {
         const cleanCode = String(voucherCode).trim().toUpperCase();
@@ -53,6 +63,7 @@ module.exports = async (req, res) => {
         contact: userDoc.contact || '',
         targetTopicId: target,
         packageLabel,
+        creditDeducted,
         voucherCode: appliedVoucher,
         finalAmount,
         days: Number(appData.config.proDays || 180),
@@ -66,7 +77,8 @@ module.exports = async (req, res) => {
         `• Mã đơn: <code>${orderCode}</code>\n` +
         `• Tài khoản: <b>${orderDoc.username}</b> (${orderDoc.fullName})\n` +
         `• Gói: <b>${packageLabel}</b>\n` +
-        `• Số tiền: <b>${finalAmount.toLocaleString('vi-VN')}đ</b>`
+        (creditDeducted > 0 ? `• Đã bù trừ chuyên đề lẻ: <b>-${creditDeducted.toLocaleString('vi-VN')}đ</b>\n` : '') +
+        `• Thanh toán: <b>${finalAmount.toLocaleString('vi-VN')}đ</b>`
       );
 
       const qrUrl = `https://img.vietqr.io/image/${appData.config.bankId}-${appData.config.bankAcc}-compact2.png?amount=${finalAmount}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(appData.config.bankName)}`;
