@@ -1291,7 +1291,13 @@ async function checkServerStatus() {
     const r = await fetch('/api/admin?action=status');
     const j = await r.json();
     cloudMode = Boolean(j.cloudMode);
+    if (typeof j.holidayMode === 'boolean') {
+      appData.config.holidayMode = j.holidayMode;
+      syncHolidayFromConfig();
+    }
   } catch { cloudMode = false; }
+  // ... phần code còn lại giữ nguyên
+}
 
   const notice = document.getElementById('cloudNotice');
   if (cloudMode) {
