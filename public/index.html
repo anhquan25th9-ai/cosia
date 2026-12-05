@@ -876,9 +876,9 @@ let selectedTargetTopicId = 'ALL';
 let f12StrikeCount = 0, lastStrikeTime = 0, isBanning = false;
 let countdownTimerId = null;
 
-// HOLIDAY STATE (Controlled by Admin config.holidayMode)
-let holidayEnabled = false;
-let snowActive = true;
+// HOLIDAY STATE (khởi tạo từ cache để màn hình đăng nhập luôn đúng theme)
+let holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+let snowActive = localStorage.getItem('cosia_snow_off') !== '1';
 let sparkles = [];
 
 function toast(msg) {
@@ -1381,6 +1381,10 @@ function handleLogout() {
   clearInterval(orderPollTimer);
   document.getElementById('mainApp').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
+
+  // Đồng bộ lại theme Holiday cho màn hình đăng nhập
+  holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+  applyHolidayTheme();
 }
 
 async function enterApp(showAnnouncement = false) {
@@ -1965,8 +1969,10 @@ setInterval(() => {
 
 // INIT
 (async () => {
-  if (localStorage.getItem('edupro_theme') === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
+  // Áp theme ngay từ cache, trước khi gọi server, để màn hình đăng nhập không bị nháy sang xanh
+  applyHolidayTheme();
+
+  if (localStorage.getItem('edupro_theme') === 'dark' && !holidayEnabled) {
     document.getElementById('themeBtn').textContent = '☀️';
   }
   await checkServerStatus();
