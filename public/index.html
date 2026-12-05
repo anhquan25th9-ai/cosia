@@ -1378,16 +1378,20 @@ function parseVideoSource(rawUrl) {
   if (ytMatch) {
     return {
       type: 'youtube',
-      embedUrl: `[https://www.youtube.com/embed/$](https://www.youtube.com/embed/$){ytMatch[1]}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1`
+      embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1`
     };
   }
 
-  const gdMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=|document\/d\/)([a-zA-Z0-9_-]+)/);
+  const gdMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=|document\/d\/)([a-zA-Z0-9_-]+)/);
   if (gdMatch) {
     return {
       type: 'drive',
-      embedUrl: `[https://drive.google.com/file/d/$](https://drive.google.com/file/d/$){gdMatch[1]}/preview`
+      embedUrl: `https://drive.google.com/file/d/${gdMatch[1]}/preview`
     };
+  }
+
+  if (!/^https?:\/\//i.test(url)) {
+    return { type: 'none', embedUrl: '' };
   }
 
   if (/\.pdf(\?.*)?$/i.test(url)) {
