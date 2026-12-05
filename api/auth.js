@@ -12,6 +12,7 @@ function sanitizeUser(u) {
     contact: u.contact || '',
     tier: isPro ? 'pro' : 'free',
     proExpiresAt: isPro ? (u.proExpiresAt || null) : null,
+    unlockedTopics: Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [],
     status: u.status || 'active',
     createdAt: u.createdAt || null
   };
@@ -59,6 +60,7 @@ module.exports = async (req, res) => {
         passwordHash: hashPassword(password),
         tier: 'free',
         proExpiresAt: null,
+        unlockedTopics: [],
         status: 'active',
         activeSessionId: sessionId,
         createdAt: now,
@@ -99,7 +101,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, token, user: sanitizeUser(userDoc) });
     }
 
-    // ME (verify active session + get latest tier)
+    // ME
     if (req.method === 'GET' && action === 'me') {
       const auth = requireUser(req);
       if (!auth) return res.status(401).json({ ok: false, error: 'Chưa đăng nhập.' });
