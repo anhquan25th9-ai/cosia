@@ -33,14 +33,17 @@ module.exports = async (req, res) => {
         basePrice = Number(topic.price);
         packageLabel = topic.title;
       } else {
-        // Bù trừ tiền các chuyên đề lẻ đã thanh toán trước đó khi nâng cấp lên Full PRO
+        // Bù trừ tiền các chuyên đề lẻ đã thanh toán, giới hạn trần tối đa 50% giá Full PRO
+        let rawPaidTopics = 0;
         const ordersSnap = await db.collection('orders').where('username', '==', userAuth.username).get();
         ordersSnap.forEach(d => {
           const o = d.data();
           if (o.status === 'paid' && o.targetTopicId && o.targetTopicId !== 'ALL') {
-            creditDeducted += Number(o.paidAmount || o.finalAmount || 0);
+            rawPaidTopics += Number(o.paidAmount || o.finalAmount || 0);
           }
         });
+        const maxCreditCap = Math.floor(basePrice * 0.5);
+        creditDeducted = Math.min(rawPaidTopics, maxCreditCap);
       }
 
       let finalAmount = Math.max(0, basePrice - creditDeducted);
@@ -77,7 +80,7 @@ module.exports = async (req, res) => {
         `• Mã đơn: <code>${orderCode}</code>\n` +
         `• Tài khoản: <b>${orderDoc.username}</b> (${orderDoc.fullName})\n` +
         `• Gói: <b>${packageLabel}</b>\n` +
-        (creditDeducted > 0 ? `• Đã bù trừ chuyên đề lẻ: <b>-${creditDeducted.toLocaleString('vi-VN')}đ</b>\n` : '') +
+        (creditDeducted > 0 ? `• Đã bù trừ chuyên đề lẻ (tối đa 50%): <b>-${creditDeducted.toLocaleString('vi-VN')}đ</b>\n` : '') +
         `• Thanh toán: <b>${finalAmount.toLocaleString('vi-VN')}đ</b>`
       );
 
