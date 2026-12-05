@@ -1,9 +1,0 @@
-{
-  "name": "casio-lms-pro",
-  "version": "2.0.0",
-  "description": "Web Khoa Hoc Truc Tuyen - Dong bo Cloud Firebase, Dang nhap Thuong/Pro, VietQR + SePay Webhook, Admin Dashboard",
-  "private": true,
-  "dependencies": {
-    "firebase-admin": "^12.5.0"
-  }
-}
