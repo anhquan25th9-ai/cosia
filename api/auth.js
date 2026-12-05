@@ -84,7 +84,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, token, user: sanitizeUser(userDoc) });
     }
 
-    // LOGIN (Kèm giới hạn 3 thiết bị/ngày & lưu nhật ký IP)
+    // LOGIN
     if (req.method === 'POST' && action === 'login') {
       const { username, password, deviceId } = req.body || {};
       const cleanUser = String(username || '').trim().toLowerCase();
@@ -138,7 +138,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, token, user: sanitizeUser(userDoc) });
     }
 
-    // ME (Đồng thời tính tổng tiền các chuyên đề lẻ đã mua để bù trừ khi lên Full PRO)
+    // ME (Giới hạn bù trừ tối đa 50% giá gói Full PRO)
     if (req.method === 'GET' && action === 'me') {
       const auth = requireUser(req);
       if (!auth) return res.status(401).json({ ok: false, error: 'Chưa đăng nhập.' });
@@ -152,19 +152,25 @@ module.exports = async (req, res) => {
         return res.status(409).json({ ok: false, kicked: true, error: 'Tài khoản vừa đăng nhập ở thiết bị khác.' });
       }
 
-      // Tính tổng tiền các đơn mua lẻ đã thanh toán để bù trừ
-      let paidTopicCredit = 0;
+      let rawPaidTopics = 0;
+      let maxCap = 0;
       try {
-        const ordersSnap = await db.collection('orders').where('username', '==', auth.username).get();
+        const [appData, ordersSnap] = await Promise.all([
+          getAppDoc(db),
+          db.collection('orders').where('username', '==', auth.username).get()
+        ]);
+        const proPrice = Number(appData.config.proPrice || 75000);
+        maxCap = Math.floor(proPrice * 0.5);
         ordersSnap.forEach(d => {
           const o = d.data();
           if (o.status === 'paid' && o.targetTopicId && o.targetTopicId !== 'ALL') {
-            paidTopicCredit += Number(o.paidAmount || o.finalAmount || 0);
+            rawPaidTopics += Number(o.paidAmount || o.finalAmount || 0);
           }
         });
       } catch (_) {}
 
-      const clean = sanitizeUser({ ...userDoc, topicCredit: paidTopicCredit });
+      const effectiveCredit = Math.min(rawPaidTopics, maxCap);
+      const clean = sanitizeUser({ ...userDoc, topicCredit: effectiveCredit });
       return res.status(200).json({ ok: true, user: clean });
     }
 
