@@ -144,7 +144,7 @@ a { text-decoration: none; color: inherit; }
   <aside class="sidebar">
     <div>
       <div class="sb-brand"><div class="logo-box" style="width:32px;height:32px;font-size:13px;">Q</div><span>COSIA Admin</span></div>
-      <button class="nav-item active" data-tab="courses" onclick="switchTab('courses')">📚 Khóa học & Video</button>
+      <button class="nav-item active" data-tab="courses" onclick="switchTab('courses')">📚 Khóa học & Giá lẻ</button>
       <button class="nav-item" data-tab="users" onclick="switchTab('users')">👥 Học viên (Thường / PRO)</button>
       <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">💳 Đơn nâng cấp VietQR</button>
       <button class="nav-item" data-tab="keys" onclick="switchTab('keys')">🔑 Mã kích hoạt PRO</button>
@@ -159,7 +159,7 @@ a { text-decoration: none; color: inherit; }
 
   <main class="main">
     <div class="top-head">
-      <h2 id="pageTitle">Quản lý Khóa học & Video</h2>
+      <h2 id="pageTitle">Quản lý Khóa học & Giá bán lẻ</h2>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-sm" onclick="reloadAll()">🔄 Tải lại dữ liệu</button>
         <button class="btn btn-sm btn-primary" onclick="saveCoursesToCloud()">☁️ Lưu & Đồng bộ ngay</button>
@@ -173,29 +173,30 @@ a { text-decoration: none; color: inherit; }
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Tổng Chủ đề / Bài</div><div class="stat-val" id="stCourses">0 / 0</div></div>
       <div class="stat-card"><div class="stat-label">Tổng Học viên</div><div class="stat-val" id="stUsers">0</div></div>
-      <div class="stat-card"><div class="stat-label">Học viên hạng PRO</div><div class="stat-val" id="stProUsers">0</div></div>
+      <div class="stat-card"><div class="stat-label">Học viên Full PRO</div><div class="stat-val" id="stProUsers">0</div></div>
       <div class="stat-card"><div class="stat-label">Đơn chờ duyệt</div><div class="stat-val" id="stPendingOrders">0</div></div>
     </div>
 
-    <!-- TAB 1: COURSES & VIDEO (YOUTUBE + GOOGLE DRIVE VIDEO/PDF) -->
+    <!-- TAB 1: COURSES & SINGLE-TOPIC PRICING -->
     <section id="pane-courses">
       <div class="card">
-        <div class="grid-2" style="margin-bottom:10px;">
-          <input class="form-control" id="newTopicTitle" placeholder="Nhập tên Chủ đề mới (VD: Chủ đề 1: Kỹ thuật CASIO Hàm số)">
+        <div class="grid-3" style="margin-bottom:10px;">
+          <input class="form-control" id="newTopicTitle" placeholder="Tên Chủ đề (VD: Chủ đề 1: Hàm số CASIO)">
+          <input class="form-control" id="newTopicPrice" type="number" placeholder="Giá bán lẻ VNĐ (VD: 25000, để 0 nếu chỉ bán Full PRO)">
           <button class="btn btn-primary" onclick="addTopic()">+ Thêm Chủ đề</button>
         </div>
         <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">
-          💡 Dán link <strong>YouTube Không công khai (Unlisted)</strong> cho bài học thử miễn phí và link <strong>Google Drive</strong> (Video hoặc Đề PDF) cho kho bài giảng <strong>PRO</strong>. Dùng nút <strong>⚡ Nhập hàng loạt</strong> trong mỗi chủ đề để dán cùng lúc hàng chục link.
+          💡 Nhập <strong>Giá bán lẻ (VNĐ)</strong> cho từng Chủ đề để cho phép học viên mua lẻ chuyên đề đó qua VietQR (để <code>0</code> nếu chỉ mở qua gói Full PRO).
         </div>
       </div>
       <div id="cmsList"></div>
     </section>
 
-    <!-- TAB 2: USERS (THUONG / PRO) -->
+    <!-- TAB 2: USERS -->
     <section id="pane-users" class="hidden">
       <div class="card" style="overflow-x:auto;">
         <table class="data-table">
-          <thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Liên hệ</th><th>Hạng hiện tại</th><th>Hạn PRO</th><th>Thao tác</th></tr></thead>
+          <thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Hạng / Chuyên đề đã mở</th><th>Hạn PRO</th><th>Thao tác</th></tr></thead>
           <tbody id="usersTbody"></tbody>
         </table>
       </div>
@@ -205,7 +206,7 @@ a { text-decoration: none; color: inherit; }
     <section id="pane-orders" class="hidden">
       <div class="card" style="overflow-x:auto;">
         <table class="data-table">
-          <thead><tr><th>Mã đơn</th><th>Tài khoản</th><th>Số tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <thead><tr><th>Mã đơn</th><th>Tài khoản</th><th>Gói đăng ký</th><th>Số tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody id="ordersTbody"></tbody>
         </table>
       </div>
@@ -243,7 +244,7 @@ a { text-decoration: none; color: inherit; }
           </div>
           <div class="form-group">
             <label>Mã Voucher hiển thị kèm (để trống nếu không hiện)</label>
-            <input class="form-control" id="cfgWelcomeCode" placeholder="VD: PRO50" style="text-transform:uppercase;">
+            <input class="form-control" id="cfgWelcomeCode" placeholder="VD: NEWUSER" style="text-transform:uppercase;">
           </div>
         </div>
         <div class="form-group">
@@ -256,7 +257,7 @@ a { text-decoration: none; color: inherit; }
       <div class="card">
         <h4 style="margin-bottom:10px;">🎟️ Mã giảm giá (Voucher)</h4>
         <div class="grid-3" style="margin-bottom:10px;">
-          <input class="form-control" id="vCode" placeholder="Mã (VD: PRO50)" style="text-transform:uppercase;">
+          <input class="form-control" id="vCode" placeholder="Mã (VD: NEWUSER)" style="text-transform:uppercase;">
           <select class="form-control" id="vType"><option value="percent">Giảm %</option><option value="fixed">Giảm tiền (VNĐ)</option></select>
           <input class="form-control" id="vVal" type="number" placeholder="Giá trị">
         </div>
@@ -270,8 +271,8 @@ a { text-decoration: none; color: inherit; }
       <div class="card">
         <div class="grid-3">
           <div class="form-group"><label>Tên hệ thống</label><input class="form-control" id="cfgSiteName"></div>
-          <div class="form-group"><label>Giá gói PRO (VNĐ)</label><input class="form-control" id="cfgProPrice" type="number"></div>
-          <div class="form-group"><label>Thời hạn PRO (ngày)</label><input class="form-control" id="cfgProDays" type="number"></div>
+          <div class="form-group"><label>Giá gói Full PRO (VNĐ)</label><input class="form-control" id="cfgProPrice" type="number"></div>
+          <div class="form-group"><label>Thời hạn Full PRO (ngày)</label><input class="form-control" id="cfgProDays" type="number"></div>
         </div>
         <div class="grid-3">
           <div class="form-group"><label>Mã Ngân hàng VietQR (MB, VCB, TCB...)</label><input class="form-control" id="cfgBankId"></div>
@@ -296,8 +297,7 @@ a { text-decoration: none; color: inherit; }
       <button class="btn btn-sm" onclick="document.getElementById('bulkModal').classList.add('hidden')">✕</button>
     </div>
     <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.55;">
-      Mỗi dòng là 1 bài học theo định dạng: <code>Tên bài học | Link YouTube hoặc Google Drive (Video/PDF)</code><br>
-      (Nếu chỉ dán link mà không có tên bài, hệ thống tự đặt tên <em>Bài 1, Bài 2...</em>).
+      Mỗi dòng là 1 bài học theo định dạng: <code>Tên bài học | Link YouTube hoặc Google Drive (Video/PDF)</code>
     </p>
     <div class="form-group">
       <label>Phân hạng cho các bài nhập đợt này</label>
@@ -308,12 +308,23 @@ a { text-decoration: none; color: inherit; }
     </div>
     <div class="form-group">
       <label>Danh sách bài học & link</label>
-      <textarea class="form-control" id="bulkText" rows="9" placeholder="Bài 1: Cực trị hàm bậc 3 bằng CASIO | https://drive.google.com/file/d/1AbC.../view&#10;Đề luyện tập số 1 | https://drive.google.com/file/d/2XyZ.../view"></textarea>
+      <textarea class="form-control" id="bulkText" rows="9" placeholder="Bài 1: Cực trị hàm bậc 3 bằng CASIO | [https://drive.google.com/file/d/1AbC.../view&#10;Đề](https://drive.google.com/file/d/1AbC.../view&#10;Đề) luyện tập số 1 | [https://drive.google.com/file/d/2XyZ.../view](https://drive.google.com/file/d/2XyZ.../view)"></textarea>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn" onclick="document.getElementById('bulkModal').classList.add('hidden')">Hủy</button>
       <button class="btn btn-primary" onclick="runBulkImport()">⚡ Tạo danh sách & Lưu Cloud</button>
     </div>
+  </div>
+</div>
+
+<!-- GRANT SINGLE TOPIC MODAL FOR USER -->
+<div class="modal-backdrop hidden" id="userTopicsModal">
+  <div class="modal" style="max-width:460px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:16px;">🔓 Cấp / Gỡ chuyên đề cho <code id="utUsername"></code></h3>
+      <button class="btn btn-sm" onclick="document.getElementById('userTopicsModal').classList.add('hidden')">✕</button>
+    </div>
+    <div id="utTopicsList"></div>
   </div>
 </div>
 
@@ -378,7 +389,7 @@ async function reloadAll() {
   } else {
     try {
       const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
-      appData = { config: raw.config || { siteName: 'COSIA PRO', proPrice: 399000, proDays: 180 }, vouchers: raw.vouchers || [], topics: raw.topics || [] };
+      appData = { config: raw.config || { siteName: 'COSIA PRO', proPrice: 75000, proDays: 180 }, vouchers: raw.vouchers || [], topics: raw.topics || [] };
       usersList = raw.users || []; ordersList = raw.orders || []; keysList = raw.keys || [];
     } catch {}
   }
@@ -386,7 +397,7 @@ async function reloadAll() {
   const sb = document.getElementById('syncBanner');
   if (cloudMode) {
     sb.className = 'sync-banner live';
-    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Sẵn sàng đồng bộ link YouTube, Google Drive & Đề PDF sang mọi thiết bị học viên.</span>`;
+    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Hỗ trợ bán lẻ từng Chủ đề & Full PRO qua VietQR / SePay.</span>`;
   } else {
     sb.className = 'sync-banner local';
     sb.innerHTML = `<span>🟡 <strong>Đang ở chế độ Local (chưa đồng bộ sang máy khác)</strong> — Điền 3 biến Firebase trên Vercel rồi Redeploy để bật Cloud Sync thật.</span>`;
@@ -402,9 +413,9 @@ async function reloadAll() {
 }
 
 const TITLES = {
-  courses: 'Quản lý Khóa học & Video',
+  courses: 'Quản lý Khóa học & Giá bán lẻ',
   users: 'Học viên & Phân hạng (Thường / PRO)',
-  orders: 'Đơn hàng nâng cấp PRO (VietQR)',
+  orders: 'Đơn hàng nâng cấp PRO & Chuyên đề lẻ',
   keys: 'Mã kích hoạt hạng PRO',
   promo: 'Voucher & Thông báo đăng nhập',
   config: 'Cấu hình hệ thống'
@@ -458,12 +469,21 @@ async function uploadFileToCloud(file, folder) {
 // CMS OPERATIONS
 function addTopic() {
   const title = document.getElementById('newTopicTitle').value.trim();
+  const price = Math.max(0, Number(document.getElementById('newTopicPrice').value || 0));
   if (!title) return;
   appData.topics.push({
-    id: 't_' + Date.now(), title,
+    id: 't_' + Date.now(), title, price,
     lessons: [{ id: 'l_' + Date.now(), title: 'Bài 1: Mở đầu', tier: 'free', videos: [{ title: 'Phần 1', url: '', duration: '', files: [] }], files: [], note: '', timestamps: [] }]
   });
   document.getElementById('newTopicTitle').value = '';
+  document.getElementById('newTopicPrice').value = '';
+  renderCms(); saveCoursesToCloud();
+}
+function editTopicPrice(ti) {
+  const cur = Number(appData.topics[ti].price || 0);
+  const val = prompt('Nhập giá bán lẻ chuyên đề này (VNĐ). Nhập 0 nếu chỉ bán trọn gói Full PRO:', cur);
+  if (val === null) return;
+  appData.topics[ti].price = Math.max(0, Number(val || 0));
   renderCms(); saveCoursesToCloud();
 }
 function addLesson(ti) {
@@ -551,11 +571,16 @@ function attachLinkFileToVideo(ti, li, vi) {
 }
 
 function renderCms() {
-  document.getElementById('cmsList').innerHTML = (appData.topics || []).map((t, ti) => `
-    <div class="card">
+  document.getElementById('cmsList').innerHTML = (appData.topics || []).map((t, ti) => {
+    const price = Number(t.price || 0);
+    return `<div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
-        <strong style="font-size:15.5px;">${t.title}</strong>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:15.5px;">${t.title}</strong>
+          <span class="badge ${price > 0 ? 'badge-pro' : 'badge-blue'}">${price > 0 ? 'Bán lẻ: ' + fmtVND(price) : 'Chỉ bán Full PRO'}</span>
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="editTopicPrice(${ti})">💰 Giá lẻ</button>
           <button class="btn btn-sm btn-primary" onclick="openBulkModal(${ti})">⚡ Nhập hàng loạt</button>
           <button class="btn btn-sm btn-soft" onclick="addLesson(${ti})">+ Thêm bài học</button>
           <button class="btn btn-sm btn-danger" onclick="if(confirm('Xóa chủ đề này?')){appData.topics.splice(${ti},1);renderCms();saveCoursesToCloud();}">Xóa chủ đề</button>
@@ -594,26 +619,59 @@ function renderCms() {
           }).join('')}
         </div>`;
       }).join('')}
-    </div>`).join('') || '<div class="card" style="color:var(--muted);">Chưa có chủ đề nào.</div>';
+    </div>`;
+  }).join('') || '<div class="card" style="color:var(--muted);">Chưa có chủ đề nào.</div>';
 }
 
 // USERS MANAGEMENT
 function renderUsers() {
   document.getElementById('usersTbody').innerHTML = usersList.map(u => {
     const isPro = u.tier === 'pro' && (!u.proExpiresAt || u.proExpiresAt > Date.now());
+    const unlockedCount = Array.isArray(u.unlockedTopics) ? u.unlockedTopics.length : 0;
     return `<tr>
-      <td><code>${u.username}</code></td>
+      <td><code>${u.username}</code><div style="font-size:11px;color:var(--muted);">${u.contact || ''}</div></td>
       <td>${u.fullName || '-'}</td>
-      <td>${u.contact || '-'}</td>
-      <td><span class="badge ${isPro ? 'badge-pro' : 'badge-blue'}">${isPro ? '⭐ Hạng PRO' : 'Hạng Thường'}</span></td>
+      <td>
+        <span class="badge ${isPro ? 'badge-pro' : 'badge-blue'}">${isPro ? '⭐ Full PRO' : 'Hạng Thường'}</span>
+        ${unlockedCount ? `<span class="badge badge-free" style="margin-left:4px;">+${unlockedCount} chuyên đề</span>` : ''}
+      </td>
       <td>${isPro && u.proExpiresAt ? new Date(u.proExpiresAt).toLocaleDateString('vi-VN') : '—'}</td>
       <td style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn btn-sm btn-pro" onclick="updateUser('${u.username}','pro',180)">+180d PRO</button>
+        <button class="btn btn-sm btn-soft" onclick="openUserTopicsModal('${u.username}')">🔓 Chuyên đề lẻ</button>
         ${isPro ? `<button class="btn btn-sm" onclick="updateUser('${u.username}','free')">Hạ Thường</button>` : ''}
         <button class="btn btn-sm btn-danger" onclick="updateUser('${u.username}',null,0,'${u.status === 'locked' ? 'active' : 'locked'}')">${u.status === 'locked' ? 'Mở khóa' : 'Khóa'}</button>
       </td>
     </tr>`;
-  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có học viên nào đăng ký.</td></tr>';
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Chưa có học viên nào đăng ký.</td></tr>';
+}
+
+function openUserTopicsModal(username) {
+  const u = usersList.find(x => x.username === username);
+  if (!u) return;
+  const unlocked = Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [];
+  document.getElementById('utUsername').textContent = username;
+  document.getElementById('utTopicsList').innerHTML = (appData.topics || []).map(t => {
+    const has = unlocked.includes(t.id);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
+      <span style="font-size:13px;font-weight:600;">${t.title}</span>
+      <button class="btn btn-sm ${has ? 'btn-danger' : 'btn-primary'}" onclick="toggleUserTopic('${username}','${t.id}')">${has ? 'Gỡ quyền' : '+ Cấp quyền'}</button>
+    </div>`;
+  }).join('') || '<div style="color:var(--muted);font-size:13px;">Chưa có chủ đề nào.</div>';
+  document.getElementById('userTopicsModal').classList.remove('hidden');
+}
+
+async function toggleUserTopic(username, topicId) {
+  if (!cloudMode) return toast('Cần bật Cloud Firebase.');
+  const r = await fetch('/api/admin?action=update-user', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ username, toggleTopicId: topicId })
+  });
+  const j = await r.json();
+  if (!j.ok) return toast('❌ ' + j.error);
+  await reloadAll();
+  openUserTopicsModal(username);
+  toast('✅ Đã cập nhật quyền chuyên đề.');
 }
 
 async function updateUser(username, tier, addDays, status) {
@@ -633,10 +691,11 @@ function renderOrders() {
   document.getElementById('ordersTbody').innerHTML = ordersList.map(o => `<tr>
     <td><code>${o.orderCode}</code></td>
     <td><strong>${o.username}</strong> (${o.fullName || ''})</td>
+    <td><span class="badge ${o.targetTopicId && o.targetTopicId !== 'ALL' ? 'badge-blue' : 'badge-pro'}">${o.packageLabel || 'Full PRO'}</span></td>
     <td>${fmtVND(o.finalAmount)}</td>
     <td><span class="badge ${o.status === 'paid' ? 'badge-free' : 'badge-pro'}">${o.status === 'paid' ? 'Đã thanh toán' : 'Chờ tiền'}</span></td>
-    <td>${o.status !== 'paid' ? `<button class="btn btn-sm btn-primary" onclick="approveOrder('${o.orderCode}')">✅ Duyệt & Lên PRO</button>` : 'Đã nâng PRO'}</td>
-  </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Chưa có đơn hàng nào.</td></tr>';
+    <td>${o.status !== 'paid' ? `<button class="btn btn-sm btn-primary" onclick="approveOrder('${o.orderCode}')">✅ Duyệt & Mở khóa</button>` : 'Đã kích hoạt'}</td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có đơn hàng nào.</td></tr>';
 }
 async function approveOrder(orderCode) {
   if (!cloudMode) return;
@@ -646,7 +705,7 @@ async function approveOrder(orderCode) {
   });
   const j = await r.json();
   if (!j.ok) return toast('❌ ' + j.error);
-  toast('✅ Đã duyệt đơn & nâng cấp tài khoản lên PRO!');
+  toast('✅ Đã duyệt đơn & mở khóa gói học cho học viên!');
   reloadAll();
 }
 
@@ -678,7 +737,7 @@ async function createKeys(count) {
 function renderPromo() {
   const c = appData.config || {};
   document.getElementById('cfgWelcomeTitle').value = c.welcomeTitle || 'Chào mừng bạn đến với COSIA PRO!';
-  document.getElementById('cfgWelcomeBody').value = c.welcomeBody || 'Tài khoản hạng Thường được xem miễn phí các bài học thử. Nâng cấp lên hạng PRO để mở khóa toàn bộ video bấm máy CASIO, đề luyện tập và đáp án chi tiết.';
+  document.getElementById('cfgWelcomeBody').value = c.welcomeBody || 'Tài khoản hạng Thường được xem miễn phí các bài học thử. Bạn có thể mua lẻ từng chuyên đề hoặc nâng cấp Full PRO để mở khóa toàn bộ video bấm máy CASIO, đề luyện tập và đáp án chi tiết.';
   document.getElementById('cfgWelcomeCode').value = c.welcomeCode || '';
 
   document.getElementById('voucherList').innerHTML = (appData.vouchers || []).map((v, i) => `
@@ -707,7 +766,7 @@ function addVoucher() {
 function loadConfigForm() {
   const c = appData.config || {};
   document.getElementById('cfgSiteName').value = c.siteName || 'COSIA PRO';
-  document.getElementById('cfgProPrice').value = c.proPrice || 399000;
+  document.getElementById('cfgProPrice').value = c.proPrice || 75000;
   document.getElementById('cfgProDays').value = c.proDays || 180;
   document.getElementById('cfgBankId').value = c.bankId || 'MB';
   document.getElementById('cfgBankAcc').value = c.bankAcc || '';
@@ -719,7 +778,7 @@ function saveConfig() {
   appData.config = {
     ...appData.config,
     siteName: document.getElementById('cfgSiteName').value.trim() || 'COSIA PRO',
-    proPrice: Number(document.getElementById('cfgProPrice').value || 399000),
+    proPrice: Number(document.getElementById('cfgProPrice').value || 75000),
     proDays: Number(document.getElementById('cfgProDays').value || 180),
     bankId: document.getElementById('cfgBankId').value.trim(),
     bankAcc: document.getElementById('cfgBankAcc').value.trim(),
