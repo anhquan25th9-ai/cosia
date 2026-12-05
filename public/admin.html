@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EduPro Admin — Trang Quản Trị Hệ Thống</title>
+<title>COSIA Admin — Trang Quản Trị Hệ Thống</title>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -125,7 +125,7 @@ a { text-decoration: none; color: inherit; }
 <section class="login-gate" id="loginGate">
   <div class="login-card">
     <div style="display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;margin-bottom:6px;">
-      <div class="logo-box">E</div><span>EduPro Admin</span>
+      <div class="logo-box">Q</div><span>COSIA Admin</span>
     </div>
     <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Trang quản trị riêng biệt — đồng bộ trực tiếp lên Cloud Firebase cho toàn bộ học viên.</p>
     <div class="form-group">
@@ -143,7 +143,7 @@ a { text-decoration: none; color: inherit; }
 <div class="shell hidden" id="adminShell">
   <aside class="sidebar">
     <div>
-      <div class="sb-brand"><div class="logo-box" style="width:32px;height:32px;font-size:13px;">E</div><span>EduPro Admin</span></div>
+      <div class="sb-brand"><div class="logo-box" style="width:32px;height:32px;font-size:13px;">Q</div><span>COSIA Admin</span></div>
       <button class="nav-item active" data-tab="courses" onclick="switchTab('courses')">📚 Khóa học & Video</button>
       <button class="nav-item" data-tab="users" onclick="switchTab('users')">👥 Học viên (Thường / PRO)</button>
       <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">💳 Đơn nâng cấp VietQR</button>
@@ -177,7 +177,7 @@ a { text-decoration: none; color: inherit; }
       <div class="stat-card"><div class="stat-label">Đơn chờ duyệt</div><div class="stat-val" id="stPendingOrders">0</div></div>
     </div>
 
-    <!-- TAB 1: COURSES & VIDEO (YOUTUBE + GOOGLE DRIVE) -->
+    <!-- TAB 1: COURSES & VIDEO (YOUTUBE + GOOGLE DRIVE VIDEO/PDF) -->
     <section id="pane-courses">
       <div class="card">
         <div class="grid-2" style="margin-bottom:10px;">
@@ -185,7 +185,7 @@ a { text-decoration: none; color: inherit; }
           <button class="btn btn-primary" onclick="addTopic()">+ Thêm Chủ đề</button>
         </div>
         <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">
-          💡 <strong>Kiến trúc Hybrid tối ưu:</strong> Dán link <strong>YouTube Không công khai (Unlisted)</strong> cho các bài học thử miễn phí và link <strong>Google Drive</strong> (đã tắt quyền tải xuống) cho toàn bộ kho bài giảng <strong>PRO</strong>. Dùng nút <strong>⚡ Nhập hàng loạt</strong> trong mỗi chủ đề để dán cùng lúc hàng chục link.
+          💡 Dán link <strong>YouTube Không công khai (Unlisted)</strong> cho bài học thử miễn phí và link <strong>Google Drive</strong> (Video hoặc Đề PDF) cho kho bài giảng <strong>PRO</strong>. Dùng nút <strong>⚡ Nhập hàng loạt</strong> trong mỗi chủ đề để dán cùng lúc hàng chục link.
         </div>
       </div>
       <div id="cmsList"></div>
@@ -231,8 +231,28 @@ a { text-decoration: none; color: inherit; }
       </div>
     </section>
 
-    <!-- TAB 5: VOUCHER & WELCOME -->
+    <!-- TAB 5: VOUCHER & WELCOME POPUP -->
     <section id="pane-promo" class="hidden">
+      <div class="card">
+        <h4 style="margin-bottom:6px;">📢 Thông báo khi học viên mới đăng nhập</h4>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Hộp thoại này tự động bật lên ngay sau khi học viên đăng nhập hoặc đăng ký tài khoản.</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Tiêu đề thông báo</label>
+            <input class="form-control" id="cfgWelcomeTitle" placeholder="VD: Chào mừng bạn đến với COSIA PRO!">
+          </div>
+          <div class="form-group">
+            <label>Mã Voucher hiển thị kèm (để trống nếu không hiện)</label>
+            <input class="form-control" id="cfgWelcomeCode" placeholder="VD: PRO50" style="text-transform:uppercase;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nội dung thông báo chi tiết</label>
+          <textarea class="form-control" id="cfgWelcomeBody" rows="4" placeholder="Nhập nội dung thông báo, lịch học, hướng dẫn nâng cấp PRO..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveWelcomeAnnouncement()">💾 Lưu thông báo đăng nhập</button>
+      </div>
+
       <div class="card">
         <h4 style="margin-bottom:10px;">🎟️ Mã giảm giá (Voucher)</h4>
         <div class="grid-3" style="margin-bottom:10px;">
@@ -276,19 +296,19 @@ a { text-decoration: none; color: inherit; }
       <button class="btn btn-sm" onclick="document.getElementById('bulkModal').classList.add('hidden')">✕</button>
     </div>
     <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.55;">
-      Mỗi dòng là 1 bài học theo định dạng: <code>Tên bài học | Link YouTube hoặc Google Drive</code><br>
+      Mỗi dòng là 1 bài học theo định dạng: <code>Tên bài học | Link YouTube hoặc Google Drive (Video/PDF)</code><br>
       (Nếu chỉ dán link mà không có tên bài, hệ thống tự đặt tên <em>Bài 1, Bài 2...</em>).
     </p>
     <div class="form-group">
       <label>Phân hạng cho các bài nhập đợt này</label>
       <select class="form-control" id="bulkTier">
-        <option value="pro">⭐ Hạng PRO (Khuyên dùng cho kho video Google Drive)</option>
+        <option value="pro">⭐ Hạng PRO (Khuyên dùng cho kho video / đề Google Drive)</option>
         <option value="free">✅ Miễn phí (Khuyên dùng cho 1–4 video học thử YouTube)</option>
       </select>
     </div>
     <div class="form-group">
       <label>Danh sách bài học & link</label>
-      <textarea class="form-control" id="bulkText" rows="9" placeholder="Bài 1: Cực trị hàm bậc 3 bằng CASIO | https://drive.google.com/file/d/1AbC.../view&#10;Bài 2: Tiệm cận đồ thị hàm số | https://drive.google.com/file/d/2XyZ.../view"></textarea>
+      <textarea class="form-control" id="bulkText" rows="9" placeholder="Bài 1: Cực trị hàm bậc 3 bằng CASIO | https://drive.google.com/file/d/1AbC.../view&#10;Đề luyện tập số 1 | https://drive.google.com/file/d/2XyZ.../view"></textarea>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn" onclick="document.getElementById('bulkModal').classList.add('hidden')">Hủy</button>
@@ -315,7 +335,8 @@ function detectVideoBadge(url) {
   const u = String(url || '').trim();
   if (!u) return { cls: 'badge-danger', text: 'Chưa gắn link' };
   if (/youtube\.com|youtu\.be/.test(u)) return { cls: 'badge-yt', text: '▶ YouTube' };
-  if (/drive\.google\.com/.test(u)) return { cls: 'badge-gd', text: '📁 Google Drive' };
+  if (/drive\.google\.com/.test(u)) return { cls: 'badge-gd', text: '📁 Drive (Video / PDF)' };
+  if (/\.pdf(\?.*)?$/i.test(u)) return { cls: 'badge-blue', text: '📄 Đề PDF' };
   return { cls: 'badge-free', text: '🎬 Video trực tiếp' };
 }
 
@@ -357,7 +378,7 @@ async function reloadAll() {
   } else {
     try {
       const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
-      appData = { config: raw.config || { siteName: 'EduPro Studio', proPrice: 399000, proDays: 180 }, vouchers: raw.vouchers || [], topics: raw.topics || [] };
+      appData = { config: raw.config || { siteName: 'COSIA PRO', proPrice: 399000, proDays: 180 }, vouchers: raw.vouchers || [], topics: raw.topics || [] };
       usersList = raw.users || []; ordersList = raw.orders || []; keysList = raw.keys || [];
     } catch {}
   }
@@ -365,7 +386,7 @@ async function reloadAll() {
   const sb = document.getElementById('syncBanner');
   if (cloudMode) {
     sb.className = 'sync-banner live';
-    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Sẵn sàng đồng bộ link YouTube & Google Drive sang mọi thiết bị học viên. ${hasStorage ? '(Upload tài liệu PDF lên Firebase Storage: Sẵn sàng)' : ''}</span>`;
+    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Sẵn sàng đồng bộ link YouTube, Google Drive & Đề PDF sang mọi thiết bị học viên.</span>`;
   } else {
     sb.className = 'sync-banner local';
     sb.innerHTML = `<span>🟡 <strong>Đang ở chế độ Local (chưa đồng bộ sang máy khác)</strong> — Điền 3 biến Firebase trên Vercel rồi Redeploy để bật Cloud Sync thật.</span>`;
@@ -385,7 +406,7 @@ const TITLES = {
   users: 'Học viên & Phân hạng (Thường / PRO)',
   orders: 'Đơn hàng nâng cấp PRO (VietQR)',
   keys: 'Mã kích hoạt hạng PRO',
-  promo: 'Mã giảm giá (Voucher)',
+  promo: 'Voucher & Thông báo đăng nhập',
   config: 'Cấu hình hệ thống'
 };
 function switchTab(tab) {
@@ -480,7 +501,7 @@ function runBulkImport() {
       id: `l_${Date.now()}_${idx}`,
       title,
       tier,
-      videos: [{ title: 'Video bài giảng', url, duration: '', files: [] }],
+      videos: [{ title: 'Nội dung bài học', url, duration: '', files: [] }],
       files: [],
       note: '',
       timestamps: []
@@ -493,15 +514,15 @@ function runBulkImport() {
   toast(`⚡ Đã nhập nhanh ${lines.length} bài học!`);
 }
 function addVideo(ti, li) {
-  const title = prompt('Tên phần Video (VD: Phần 2: Chữa bài tập):');
+  const title = prompt('Tên phần (VD: Đề luyện tập hoặc Video chữa chi tiết):');
   if (!title || !title.trim()) return;
-  const url = prompt('Dán link YouTube Unlisted hoặc Google Drive:') || '';
+  const url = prompt('Dán link YouTube Unlisted hoặc Google Drive (Video / Đề PDF):') || '';
   appData.topics[ti].lessons[li].videos.push({ title: title.trim(), url: url.trim(), duration: '', files: [] });
   renderCms(); saveCoursesToCloud();
 }
 function editVideoUrl(ti, li, vi) {
   const cur = appData.topics[ti].lessons[li].videos[vi].url || '';
-  const next = prompt('Dán link YouTube Unlisted (youtu.be/...) hoặc Google Drive (drive.google.com/file/d/.../view):', cur);
+  const next = prompt('Dán link YouTube hoặc Google Drive (Video hoặc Đề PDF /view):', cur);
   if (next === null) return;
   appData.topics[ti].lessons[li].videos[vi].url = next.trim();
   renderCms(); saveCoursesToCloud();
@@ -519,9 +540,9 @@ async function attachCloudFileToVideo(ti, li, vi, fileList) {
   renderCms(); await saveCoursesToCloud();
 }
 function attachLinkFileToVideo(ti, li, vi) {
-  const name = prompt('Tên file tài liệu (VD: De_Bai_Phan_1.pdf):');
+  const name = prompt('Tên file tài liệu tải về (VD: De_Bai_Phan_1.pdf):');
   if (!name || !name.trim()) return;
-  const url = prompt('Dán link tải tài liệu (Google Drive / Cloudflare R2):') || '';
+  const url = prompt('Dán link tải tài liệu (Google Drive):') || '';
   if (!url.trim()) return;
   const vid = appData.topics[ti].lessons[li].videos[vi];
   vid.files = vid.files || [];
@@ -546,7 +567,7 @@ function renderCms() {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <strong style="font-size:13.5px;">${l.title}</strong>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="addVideo(${ti},${li})">+ Thêm Video</button>
+              <button class="btn btn-sm" onclick="addVideo(${ti},${li})">+ Thêm phần Video/Đề</button>
               <button class="btn btn-sm ${isPro ? 'btn-pro' : 'btn-soft'}" onclick="appData.topics[${ti}].lessons[${li}].tier='${isPro ? 'free' : 'pro'}';renderCms();saveCoursesToCloud();">${isPro ? '⭐ Hạng PRO' : '✅ Miễn phí'}</button>
               <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons.splice(${li},1);renderCms();saveCoursesToCloud();">Xóa bài</button>
             </div>
@@ -560,14 +581,14 @@ function renderCms() {
                   <span class="badge ${vb.cls}" style="margin-left:6px;">${vb.text}</span>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button class="btn btn-sm btn-primary" onclick="editVideoUrl(${ti},${li},${vi})">🔗 Dán link YT / Drive</button>
+                  <button class="btn btn-sm btn-primary" onclick="editVideoUrl(${ti},${li},${vi})">🔗 Dán link YT / Drive / PDF</button>
                   <label class="btn btn-sm btn-soft" style="cursor:pointer;">📎 Up Tài liệu<input type="file" multiple hidden onchange="attachCloudFileToVideo(${ti},${li},${vi},this.files);this.value='';"></label>
                   <button class="btn btn-sm" onclick="attachLinkFileToVideo(${ti},${li},${vi})">🔗 Link Tài liệu</button>
                   <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons[${li}].videos.splice(${vi},1);renderCms();saveCoursesToCloud();">✕</button>
                 </div>
               </div>
               <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-                ${(v.files || []).map((f, fi) => `<span class="badge badge-blue" style="padding:4px 9px;">📄 ${f.name} <button onclick="appData.topics[${ti}].lessons[${li}].videos[${vi}].files.splice(${fi},1);renderCms();saveCoursesToCloud();" style="margin-left:5px;color:var(--danger);font-weight:800;">✕</button></span>`).join('') || '<span style="font-size:11.5px;color:var(--muted);">Chưa gắn tài liệu cho video này</span>'}
+                ${(v.files || []).map((f, fi) => `<span class="badge badge-blue" style="padding:4px 9px;">📄 ${f.name} <button onclick="appData.topics[${ti}].lessons[${li}].videos[${vi}].files.splice(${fi},1);renderCms();saveCoursesToCloud();" style="margin-left:5px;color:var(--danger);font-weight:800;">✕</button></span>`).join('') || '<span style="font-size:11.5px;color:var(--muted);">Chưa gắn tài liệu tải về cho phần này</span>'}
               </div>
             </div>`;
           }).join('')}
@@ -653,13 +674,27 @@ async function createKeys(count) {
   reloadAll();
 }
 
-// VOUCHERS & CONFIG
+// VOUCHERS, WELCOME ANNOUNCEMENT & CONFIG
 function renderPromo() {
+  const c = appData.config || {};
+  document.getElementById('cfgWelcomeTitle').value = c.welcomeTitle || 'Chào mừng bạn đến với COSIA PRO!';
+  document.getElementById('cfgWelcomeBody').value = c.welcomeBody || 'Tài khoản hạng Thường được xem miễn phí các bài học thử. Nâng cấp lên hạng PRO để mở khóa toàn bộ video bấm máy CASIO, đề luyện tập và đáp án chi tiết.';
+  document.getElementById('cfgWelcomeCode').value = c.welcomeCode || '';
+
   document.getElementById('voucherList').innerHTML = (appData.vouchers || []).map((v, i) => `
     <span class="badge badge-blue" style="margin:0 6px 6px 0;padding:6px 10px;">
       ${v.code} (${v.type === 'percent' ? '-' + v.value + '%' : '-' + fmtVND(v.value)})
       <button onclick="appData.vouchers.splice(${i},1);renderPromo();saveCoursesToCloud();" style="margin-left:6px;color:var(--danger);">✕</button>
     </span>`).join('');
+}
+function saveWelcomeAnnouncement() {
+  appData.config = {
+    ...appData.config,
+    welcomeTitle: document.getElementById('cfgWelcomeTitle').value.trim(),
+    welcomeBody: document.getElementById('cfgWelcomeBody').value.trim(),
+    welcomeCode: document.getElementById('cfgWelcomeCode').value.trim().toUpperCase()
+  };
+  saveCoursesToCloud();
 }
 function addVoucher() {
   const code = document.getElementById('vCode').value.trim().toUpperCase();
@@ -671,7 +706,7 @@ function addVoucher() {
 }
 function loadConfigForm() {
   const c = appData.config || {};
-  document.getElementById('cfgSiteName').value = c.siteName || 'EduPro Studio';
+  document.getElementById('cfgSiteName').value = c.siteName || 'COSIA PRO';
   document.getElementById('cfgProPrice').value = c.proPrice || 399000;
   document.getElementById('cfgProDays').value = c.proDays || 180;
   document.getElementById('cfgBankId').value = c.bankId || 'MB';
@@ -683,7 +718,7 @@ function loadConfigForm() {
 function saveConfig() {
   appData.config = {
     ...appData.config,
-    siteName: document.getElementById('cfgSiteName').value.trim() || 'EduPro Studio',
+    siteName: document.getElementById('cfgSiteName').value.trim() || 'COSIA PRO',
     proPrice: Number(document.getElementById('cfgProPrice').value || 399000),
     proDays: Number(document.getElementById('cfgProDays').value || 180),
     bankId: document.getElementById('cfgBankId').value.trim(),
