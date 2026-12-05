@@ -314,7 +314,7 @@ async function reloadAll() {
   const sb = document.getElementById('syncBanner');
   if (cloudMode) {
     sb.className = 'sync-banner live';
-    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Mọi dữ liệu lưu tại đây sẽ đồng bộ ngay sang tất cả thiết bị học viên. ${hasStorage ? '(Upload file trực tiếp lên Firebase Storage: Sẵn sàng)' : '(Chưa điền FIREBASE_STORAGE_BUCKET: Hãy dán link Video/Tài liệu hoặc bổ sung biến này)'}</span>`;
+    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Mọi dữ liệu lưu tại đây sẽ đồng bộ ngay sang tất cả thiết bị học viên. ${hasStorage ? '(Upload file trực tiếp lên Cloud: Sẵn sàng)' : '(Chưa điền biến Cloudinary: Hãy thêm CLOUDINARY_* trên Vercel để bấm Up Video/Tài liệu trực tiếp)'}</span>`;
   } else {
     sb.className = 'sync-banner local';
     sb.innerHTML = `<span>🟡 <strong>Đang ở chế độ Local (chưa đồng bộ sang máy khác)</strong> — Hãy điền 3 biến <code>FIREBASE_PROJECT_ID</code>, <code>FIREBASE_CLIENT_EMAIL</code>, <code>FIREBASE_PRIVATE_KEY</code> trên Vercel rồi Redeploy để bật Cloud Sync thật.</span>`;
@@ -360,10 +360,10 @@ async function saveCoursesToCloud() {
   }
 }
 
-// DIRECT CLOUD UPLOAD TO FIREBASE STORAGE
+// DIRECT CLOUD UPLOAD (CLOUDINARY FREE / FIREBASE STORAGE)
 async function uploadFileToCloud(file, folder) {
   if (!cloudMode || !hasStorage) {
-    toast('⚠️ Chưa bật Firebase Storage (FIREBASE_STORAGE_BUCKET). Hãy dùng nút "🔗 Dán link" hoặc cấu hình biến này trên Vercel.');
+    toast('⚠️ Chưa cấu hình Cloudinary trên Vercel (CLOUDINARY_CLOUD_NAME, API_KEY, API_SECRET).');
     return null;
   }
   toast(`⏳ Đang tải lên Cloud: ${file.name}...`);
@@ -374,6 +374,24 @@ async function uploadFileToCloud(file, folder) {
   });
   const j = await r.json();
   if (!j.ok) { toast('❌ ' + j.error); return null; }
+
+  if (j.provider === 'cloudinary') {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('api_key', j.apiKey);
+    fd.append('timestamp', String(j.timestamp));
+    fd.append('signature', j.signature);
+    fd.append('folder', j.folder);
+    const upRes = await fetch(j.uploadUrl, { method: 'POST', body: fd });
+    const upJson = await upRes.json();
+    if (!upRes.ok || !upJson.secure_url) {
+      toast('❌ Upload Cloudinary lỗi: ' + (upJson.error?.message || upRes.status));
+      return null;
+    }
+    toast(`✅ Upload Cloudinary xong: ${file.name}`);
+    return upJson.secure_url;
+  }
+
   const putRes = await fetch(j.uploadUrl, {
     method: 'PUT',
     headers: { 'Content-Type': file.type || 'application/octet-stream' },
