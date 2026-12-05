@@ -8,6 +8,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
+<script>
+  if (localStorage.getItem('cosia_holiday_cached') === '1') {
+    document.documentElement.setAttribute('data-holiday', 'on');
+  }
+</script>
 <style>
 :root {
   --bg: #f4f7fb;
@@ -913,6 +918,7 @@ function applyHolidayTheme() {
 
 function syncHolidayFromConfig() {
   holidayEnabled = Boolean(appData.config?.holidayMode);
+  localStorage.setItem('cosia_holiday_cached', holidayEnabled ? '1' : '0');
   snowActive = localStorage.getItem('cosia_snow_off') !== '1';
   applyHolidayTheme();
 }
