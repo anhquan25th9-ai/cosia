@@ -38,7 +38,15 @@
   --shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.5);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { min-height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+html, body {
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
 button, input, select, textarea { font-family: inherit; color: inherit; }
 button { cursor: pointer; border: none; background: transparent; transition: all .18s ease; }
 .hidden { display: none !important; }
@@ -173,6 +181,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   position: relative; width: 100%; aspect-ratio: 16 / 9;
   background: #060d1f; overflow: hidden; user-select: none;
   transition: height .22s ease;
+  -webkit-overflow-scrolling: touch;
 }
 .video-stage.doc-mode {
   aspect-ratio: auto;
@@ -180,11 +189,22 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   min-height: 480px;
 }
 .video-stage video, .video-stage iframe {
-  width: 100%; height: 100%; display: block; border: 0; background: #000;
+  width: 100% !important; max-width: 100% !important; height: 100% !important;
+  display: block; border: 0; background: #000;
 }
 .video-stage.doc-mode iframe { background: #1e293b; }
 .video-stage video { object-fit: contain; }
 .video-stage.blurred video, .video-stage.blurred iframe { filter: blur(22px); pointer-events: none; }
+.video-stage.pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  aspect-ratio: auto !important;
+  z-index: 9999 !important;
+  border-radius: 0 !important;
+}
 .video-shield { position: absolute; inset: 0 0 46px 0; z-index: 4; }
 .drive-popout-shield {
   position: absolute; top: 0; right: 0; width: 64px; height: 64px;
@@ -326,28 +346,48 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 
 .mobile-nav { display: none; }
 
-/* ================= MOBILE OPTIMIZATION ================= */
+/* ================= MOBILE OPTIMIZATION (iOS & ANDROID) ================= */
 @media (max-width: 960px) {
   .auth-screen { grid-template-columns: 1fr; }
   .auth-hero { padding: 28px 20px; }
   .hero-copy h1 { font-size: 26px; }
   .tier-compare, .pkg-grid { grid-template-columns: 1fr; }
 
-  .topbar { padding: 8px 12px; gap: 6px; }
+  .topbar { padding: 8px 10px; gap: 6px; }
   .brand { font-size: 15px; gap: 7px; }
   .brand-icon { width: 30px; height: 30px; font-size: 13px; }
-  .user-pill { padding: 3px 8px 3px 5px; font-size: 12px; max-width: 145px; overflow: hidden; }
+  .user-pill { padding: 3px 8px 3px 5px; font-size: 12px; max-width: 135px; overflow: hidden; }
   .user-pill #userDisplayName { display: none; }
   .user-bar { gap: 5px; }
   .user-bar .btn-sm { padding: 5px 8px; font-size: 11.5px; }
 
-  .workspace { grid-template-columns: 1fr; margin: 0 auto 24px; padding: 0 0 82px; gap: 12px; }
+  .workspace {
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 100vw;
+    margin: 0 auto 24px;
+    padding: 0 0 84px;
+    gap: 12px;
+    overflow-x: hidden;
+  }
+  .workspace > section { min-width: 0; width: 100%; }
   .workspace > section > .card:first-child { border-radius: 0; border-left: 0; border-right: 0; }
   .workspace > aside.card, .meta-section { margin-left: 10px; margin-right: 10px; border-radius: 14px; }
 
-  .video-stage.doc-mode { height: 68vh; min-height: 400px; }
+  .video-stage {
+    width: 100%;
+    max-width: 100vw;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .video-stage.doc-mode {
+    aspect-ratio: auto;
+    height: 62dvh;
+    min-height: 360px;
+    max-height: 76dvh;
+  }
   .video-overlay { padding: 16px 14px; gap: 8px; }
-  .video-overlay h3 { font-size: 16.5px; }
+  .video-overlay h3 { font-size: 16px; }
   .video-overlay p { font-size: 12.5px; }
 
   .lesson-header { padding: 12px 14px; }
@@ -480,6 +520,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
           <div class="video-shield" id="videoShield" oncontextmenu="return false;" onclick="togglePlay()"></div>
           <div class="drive-popout-shield hidden" id="drivePopoutShield" oncontextmenu="return false;" title="Không hỗ trợ mở tab ngoài"></div>
           <div class="watermark" id="watermark">COSIA PRO</div>
+          <button class="btn btn-sm btn-primary hidden" id="exitPseudoFsBtn" onclick="toggleStageFullscreen()" style="position:absolute;bottom:14px;left:14px;z-index:10000;box-shadow:0 6px 18px rgba(0,0,0,.4);">✕ Thoát toàn màn hình</button>
           <div class="video-overlay" id="videoOverlay">
             <span class="badge badge-pro" id="overlayTag">HẠNG PRO</span>
             <h3 id="overlayTitle">Chọn bài giảng để bắt đầu</h3>
@@ -506,10 +547,11 @@ button { cursor: pointer; border: none; background: transparent; transition: all
             <button class="speed-btn" onclick="setSpeed(1.5,this)">1.5x</button>
             <button class="speed-btn" onclick="setSpeed(2,this)">2x</button>
           </div>
-          <div id="embedHint" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm btn-soft" id="toggleDocHeightBtn" onclick="toggleDocMode()">↕️ Mở rộng khung đọc đề</button>
+          <div id="embedHint" class="hidden" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-soft" id="toggleDocHeightBtn" onclick="toggleDocMode()">↕️ Mở rộng khung đề</button>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-sm" onclick="toggleStageFullscreen()">⛶ Toàn màn hình</button>
             <button class="btn btn-sm" onclick="prevLesson()">‹ Trước</button>
             <button class="btn btn-sm btn-primary" onclick="nextLesson()">Tiếp ›</button>
           </div>
@@ -698,7 +740,7 @@ function toast(msg) {
   const el = document.createElement('div');
   el.className = 'toast'; el.textContent = msg;
   document.getElementById('toastWrap').appendChild(el);
-  setTimeout(() => el.remove(), 3600);
+  setTimeout(() => el.remove(), 3400);
 }
 function fmtVND(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -714,27 +756,21 @@ function getDeviceId() {
   return id;
 }
 
-// Check if current browser belongs to Admin (exempt from F12 lock & auto-ban)
+// Chỉ miễn nhiễm khi tab hiện tại đang đăng nhập phiên Admin
 function isAdminBrowser() {
-  if (new URLSearchParams(location.search).get('admin') === '1') {
-    localStorage.setItem('cosia_is_admin_dev', '1');
-  }
-  return Boolean(
-    sessionStorage.getItem('edupro_admin_token') ||
-    localStorage.getItem('cosia_is_admin_dev') === '1'
-  );
+  return Boolean(sessionStorage.getItem('edupro_admin_token'));
 }
 
 async function handleF12Violation(reason) {
-  if (isAdminBrowser() || isBanning) return;
+  if (isAdminBrowser() || isBanning || !currentUser) return;
   const now = Date.now();
-  if (now - lastStrikeTime < 1800) return; // chống đếm trùng 1 lần bấm
+  if (now - lastStrikeTime < 1500) return;
   lastStrikeTime = now;
   f12StrikeCount += 1;
 
-  if (f12StrikeCount > 3) {
+  if (f12StrikeCount >= 3) {
     isBanning = true;
-    toast('⛔ Bạn đã mở công cụ kiểm tra mã nguồn quá 3 lần. Tài khoản đã bị khóa!');
+    toast('⛔ Bạn đã mở công cụ kiểm tra mã nguồn 3 lần. Tài khoản đã bị khóa!');
     if (cloudMode && authToken) {
       try {
         await fetch('/api/auth?action=ban-self', {
@@ -743,14 +779,14 @@ async function handleF12Violation(reason) {
           body: JSON.stringify({ reason })
         });
       } catch (_) {}
-    } else if (currentUser) {
+    } else {
       const st = getLocalStore();
       const u = st.users.find(x => x.username === currentUser.username);
       if (u) { u.status = 'locked'; saveLocalStore(st); }
     }
     setTimeout(() => { handleLogout(); isBanning = false; f12StrikeCount = 0; }, 1200);
   } else {
-    toast(`⚠️ Cảnh báo (${f12StrikeCount}/3): Không mở F12 / DevTools! Quá 3 lần tài khoản sẽ bị khóa tự động.`);
+    toast(`⚠️ Cảnh báo (${f12StrikeCount}/3): Không mở F12 / DevTools! Đủ 3 lần tài khoản sẽ bị khóa tự động.`);
   }
 }
 
@@ -766,21 +802,33 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Phát hiện mở DevTools ở mọi chế độ (Docked, Bottom, hoặc Cửa sổ rời Undocked)
 setInterval(() => {
-  if (isAdminBrowser() || window.innerWidth <= 960) return;
+  if (isAdminBrowser() || !currentUser || window.innerWidth <= 960) return;
+
   const widthDiff = window.outerWidth - window.innerWidth > 170;
   const heightDiff = window.outerHeight - window.innerHeight > 170;
+
+  let consoleOpened = false;
+  const probe = new Image();
+  Object.defineProperty(probe, 'id', {
+    get: function () {
+      consoleOpened = true;
+      return '';
+    }
+  });
+  console.log('%c', probe);
+
   const stage = document.getElementById('videoStage');
-  if (!stage) return;
-  if (widthDiff || heightDiff) {
-    stage.classList.add('blurred');
+  if (widthDiff || heightDiff || consoleOpened) {
+    if (stage) stage.classList.add('blurred');
     const v = document.getElementById('videoPlayer');
     if (v && !v.paused) v.pause();
-    handleF12Violation('Mở cửa sổ DevTools docked');
-  } else {
+    handleF12Violation('Mở DevTools / Console');
+  } else if (stage) {
     stage.classList.remove('blurred');
   }
-}, 1500);
+}, 1600);
 
 // WELCOME MODAL LOGIC
 function openWelcomeModal(force = false) {
@@ -859,13 +907,37 @@ function setDocMode(enabled) {
   const btn = document.getElementById('toggleDocHeightBtn');
   stage.classList.toggle('doc-mode', Boolean(enabled));
   if (btn) {
-    btn.textContent = enabled ? '↔️ Thu gọn khung 16:9' : '↕️ Mở rộng khung đọc đề';
+    btn.textContent = enabled ? '↔️ Thu gọn khung 16:9' : '↕️ Mở rộng khung đề';
   }
 }
 
 function toggleDocMode() {
   const stage = document.getElementById('videoStage');
   setDocMode(!stage.classList.contains('doc-mode'));
+}
+
+function toggleStageFullscreen() {
+  const stage = document.getElementById('videoStage');
+  const exitBtn = document.getElementById('exitPseudoFsBtn');
+  const isPseudo = stage.classList.contains('pseudo-fullscreen');
+
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
+
+  if (window.innerWidth <= 960 || !stage.requestFullscreen) {
+    const next = !isPseudo;
+    stage.classList.toggle('pseudo-fullscreen', next);
+    exitBtn.classList.toggle('hidden', !next);
+    document.body.style.overflow = next ? 'hidden' : '';
+    return;
+  }
+
+  stage.requestFullscreen().catch(() => {
+    stage.classList.add('pseudo-fullscreen');
+    exitBtn.classList.remove('hidden');
+  });
 }
 
 function toggleTheme() {
@@ -1082,10 +1154,16 @@ function canAccess(lesson, topicId) {
 }
 
 function resetPlayers() {
+  const stage = document.getElementById('videoStage');
+  const exitBtn = document.getElementById('exitPseudoFsBtn');
   const videoEl = document.getElementById('videoPlayer');
   const embedEl = document.getElementById('embedPlayer');
   const shieldEl = document.getElementById('videoShield');
   const driveShieldEl = document.getElementById('drivePopoutShield');
+
+  stage.classList.remove('pseudo-fullscreen');
+  if (exitBtn) exitBtn.classList.add('hidden');
+  document.body.style.overflow = '';
 
   if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
   videoEl.pause();
@@ -1102,13 +1180,9 @@ function resetPlayers() {
 }
 
 function mountProtectedIframe(embedEl, url) {
-  embedEl.classList.remove('hidden');
+  embedEl.onload = null;
   embedEl.src = url;
-  embedEl.onload = () => {
-    try {
-      embedEl.removeAttribute('src');
-    } catch (_) {}
-  };
+  embedEl.classList.remove('hidden');
 }
 
 function renderLesson() {
@@ -1192,8 +1266,9 @@ function renderLesson() {
     overlay.classList.remove('hidden');
     document.getElementById('overlayTag').textContent = '🔒 NỘI DUNG CHUYÊN ĐỀ PRO';
     document.getElementById('overlayTitle').textContent = lesson.title;
-    const credit = Number(currentUser?.topicCredit || 0);
-    const fullProNet = Math.max(0, Number(appData.config.proPrice || 75000) - credit);
+    const rawPro = Number(appData.config.proPrice || 75000);
+    const credit = Math.min(Number(currentUser?.topicCredit || 0), Math.floor(rawPro * 0.5));
+    const fullProNet = Math.max(0, rawPro - credit);
     document.getElementById('overlayDesc').textContent = topicPrice > 0
       ? `Mua lẻ riêng "${topic.title}" chỉ ${fmtVND(topicPrice)} hoặc nâng cấp Full PRO (${fmtVND(fullProNet)}) để mở toàn bộ khóa học.`
       : 'Bài giảng này nằm trong gói Full PRO. Hãy nâng cấp để mở khóa toàn bộ video, đề luyện tập và tài liệu.';
@@ -1343,7 +1418,7 @@ function startPromoCountdown() {
   countdownTimerId = setInterval(tick, 1000);
 }
 
-// UPGRADE / SINGLE TOPIC MODAL (WITH CREDIT DEDUCTION & STRIKE PRICE)
+// UPGRADE / SINGLE TOPIC MODAL (WITH 50% MAX CREDIT DEDUCTION & STRIKE PRICE)
 function openUpgradeModal(preferredTarget = 'ALL') {
   openModal('upgradeModal');
   document.getElementById('qrResultBox').classList.add('hidden');
@@ -1361,7 +1436,7 @@ function openUpgradeModal(preferredTarget = 'ALL') {
 
   const rawProPrice = Number(appData.config.proPrice || 75000);
   const origProPrice = Number(appData.config.originalProPrice || 0);
-  const credit = Number(currentUser?.topicCredit || 0);
+  const credit = Math.min(Number(currentUser?.topicCredit || 0), Math.floor(rawProPrice * 0.5));
   const netProPrice = Math.max(0, rawProPrice - credit);
   const proDays = Number(appData.config.proDays || 180);
   const unlocked = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics : [];
@@ -1418,7 +1493,7 @@ function renderPackageCards() {
     document.getElementById('selectedPkgDesc').textContent = activePkg.sub;
     const creditEl = document.getElementById('creditDeductedNote');
     if (activePkg.creditDeducted > 0) {
-      creditEl.textContent = `🎁 Đã bù trừ -${fmtVND(activePkg.creditDeducted)} từ các chuyên đề lẻ đã mua`;
+      creditEl.textContent = `🎁 Đã bù trừ -${fmtVND(activePkg.creditDeducted)} từ chuyên đề lẻ (tối đa 50% giá PRO)`;
       creditEl.classList.remove('hidden');
     } else {
       creditEl.classList.add('hidden');
