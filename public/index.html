@@ -9,8 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
 <script>
-  document.documentElement.setAttribute('data-holiday', 'on');
-  localStorage.setItem('cosia_holiday_cached', '1');
+  if (localStorage.getItem('cosia_holiday_cached') === '1') {
+    document.documentElement.setAttribute('data-holiday', 'on');
+  }
 </script>
 <style>
 :root {
@@ -854,13 +855,12 @@ function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 // ================= HOLIDAY THEME ENGINE (ZERO-LAG 30FPS SPRITE SNOW) =================
 function syncHolidayFromConfig() {
   const cfg = appData.config || {};
-  // Nếu server/config trả về boolean rõ ràng thì theo nút ở Admin; nếu chưa có thì mặc định bật lễ hội
   if (typeof cfg.holidayMode === 'boolean') {
     holidayEnabled = cfg.holidayMode;
+    localStorage.setItem('cosia_holiday_cached', holidayEnabled ? '1' : '0');
   } else {
-    holidayEnabled = true;
+    holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
   }
-  localStorage.setItem('cosia_holiday_cached', holidayEnabled ? '1' : '0');
   snowActive = localStorage.getItem('cosia_snow_off') !== '1';
   applyHolidayTheme();
 }
@@ -873,13 +873,20 @@ function applyHolidayTheme() {
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.setAttribute('data-holiday', 'on');
     if (aurora) aurora.classList.remove('hidden');
+    if (snowBtn) {
+      snowBtn.classList.remove('hidden');
+      snowBtn.classList.toggle('btn-soft', snowActive);
+      snowBtn.textContent = snowActive ? '❄️ Tuyết: Bật' : '❄️ Tuyết: Tắt';
+    }
   } else {
     document.documentElement.removeAttribute('data-holiday');
     if (aurora) aurora.classList.add('hidden');
+    if (snowBtn) snowBtn.classList.add('hidden');
     if (localStorage.getItem('edupro_theme') === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
     }
   }
+}
 
   if (snowBtn) {
     snowBtn.classList.toggle('hidden', !holidayEnabled);
