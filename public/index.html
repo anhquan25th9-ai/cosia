@@ -168,14 +168,21 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
 }
 
-/* VIDEO PLAYER (HYBRID: DIRECT VIDEO + YOUTUBE + GOOGLE DRIVE) */
+/* VIDEO & DOCUMENT STAGE */
 .video-stage {
   position: relative; width: 100%; aspect-ratio: 16 / 9;
   background: #060d1f; overflow: hidden; user-select: none;
+  transition: height .22s ease;
+}
+.video-stage.doc-mode {
+  aspect-ratio: auto;
+  height: 72vh;
+  min-height: 480px;
 }
 .video-stage video, .video-stage iframe {
   width: 100%; height: 100%; display: block; border: 0; background: #000;
 }
+.video-stage.doc-mode iframe { background: #1e293b; }
 .video-stage video { object-fit: contain; }
 .video-stage.blurred video, .video-stage.blurred iframe { filter: blur(18px); }
 .video-shield { position: absolute; inset: 0 0 46px 0; z-index: 4; }
@@ -283,6 +290,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   .hero-copy h1 { font-size: 26px; }
   .tier-compare { grid-template-columns: 1fr; }
   .workspace { grid-template-columns: 1fr; padding: 0 12px 80px; }
+  .video-stage.doc-mode { height: 65vh; min-height: 380px; }
   .tab-body { max-height: none; }
   .mobile-nav {
     display: grid; grid-template-columns: repeat(3, 1fr);
@@ -308,7 +316,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
     </div>
     <div class="hero-copy">
       <h1>Học tập bài bản,<br>đồng bộ mọi thiết bị.</h1>
-      <p>Đăng nhập tài khoản học viên để truy cập kho bài giảng, tài liệu đính kèm theo từng video và theo dõi lộ trình học mọi lúc trên điện thoại hoặc máy tính.</p>
+      <p>Đăng nhập tài khoản học viên để truy cập kho bài giảng, đề luyện tập và tài liệu đính kèm theo từng chuyên đề mọi lúc trên điện thoại hoặc máy tính.</p>
       <div class="tier-compare">
         <div class="tier-box">
           <h4>Hạng Thường (Miễn phí)</h4>
@@ -322,7 +330,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
           <h4>⭐ Hạng PRO (Trả phí)</h4>
           <ul>
             <li>• Mở khóa 100% bài giảng chuyên sâu</li>
-            <li>• Tải toàn bộ bộ đề & đáp án chi tiết</li>
+            <li>• Xem trọn bộ đề & đáp án chi tiết</li>
             <li>• Kích hoạt tự động qua VietQR / Mã PRO</li>
           </ul>
         </div>
@@ -399,7 +407,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   </header>
 
   <main class="workspace">
-    <!-- LEFT: VIDEO & PARTS -->
+    <!-- LEFT: VIDEO / DOCUMENT STAGE & PARTS -->
     <section>
       <div class="card">
         <div class="video-stage" id="videoStage" oncontextmenu="return false;">
@@ -434,8 +442,9 @@ button { cursor: pointer; border: none; background: transparent; transition: all
             <button class="speed-btn" onclick="setSpeed(1.5,this)">1.5x</button>
             <button class="speed-btn" onclick="setSpeed(2,this)">2x</button>
           </div>
-          <div id="embedHint" class="hidden" style="font-size:12px;color:var(--muted);font-weight:600;">
-            💡 Dùng thanh điều khiển bên dưới khung video để tua & chỉnh tốc độ phát
+          <div id="embedHint" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-soft" id="toggleDocHeightBtn" onclick="toggleDocMode()">↕️ Mở rộng khung đọc đề</button>
+            <span style="font-size:12px;color:var(--muted);">Cuộn hoặc điều khiển trực tiếp trong khung</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
             <button class="btn btn-sm" onclick="prevLesson()">‹ Bài trước</button>
@@ -444,10 +453,10 @@ button { cursor: pointer; border: none; background: transparent; transition: all
         </div>
       </div>
 
-      <!-- MULTI-VIDEO PARTS -->
+      <!-- MULTI-VIDEO / DOC PARTS -->
       <div class="card meta-section" id="partsBox">
         <div class="meta-label">
-          <span>🎬 Danh sách video trong bài học</span>
+          <span>🎬 Danh sách phần học (Video / Đề PDF)</span>
           <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="autoNextPart" checked> Tự chuyển phần tiếp theo
           </label>
@@ -587,7 +596,7 @@ function fmtVND(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-// Tự động nhận diện và chuyển đổi link YouTube / Google Drive / Direct
+// Nhận diện tự động YouTube / Google Drive (Video & PDF) / Link PDF trực tiếp / Video MP4
 function parseVideoSource(rawUrl) {
   const url = String(rawUrl || '').trim();
   if (!url) return { type: 'none', embedUrl: '' };
@@ -601,8 +610,8 @@ function parseVideoSource(rawUrl) {
     };
   }
 
-  // 2. Google Drive (drive.google.com/file/d/ID/... hoặc drive.google.com/open?id=ID)
-  const gdMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
+  // 2. Google Drive (Cả Video lẫn PDF/Docs đều dùng /preview)
+  const gdMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=|document\/d\/)([a-zA-Z0-9_-]+)/);
   if (gdMatch) {
     return {
       type: 'drive',
@@ -610,8 +619,30 @@ function parseVideoSource(rawUrl) {
     };
   }
 
-  // 3. Video trực tiếp (.mp4, .m3u8, Firebase Storage...)
+  // 3. Link PDF trực tiếp (.pdf)
+  if (/\.pdf(\?.*)?$/i.test(url)) {
+    return {
+      type: 'pdf',
+      embedUrl: url
+    };
+  }
+
+  // 4. Video trực tiếp (.mp4, .m3u8, Firebase Storage...)
   return { type: 'direct', embedUrl: url };
+}
+
+function setDocMode(enabled) {
+  const stage = document.getElementById('videoStage');
+  const btn = document.getElementById('toggleDocHeightBtn');
+  stage.classList.toggle('doc-mode', Boolean(enabled));
+  if (btn) {
+    btn.textContent = enabled ? '↔️ Thu gọn khung 16:9' : '↕️ Mở rộng khung đọc đề';
+  }
+}
+
+function toggleDocMode() {
+  const stage = document.getElementById('videoStage');
+  setDocMode(!stage.classList.contains('doc-mode'));
 }
 
 function toggleTheme() {
@@ -819,6 +850,7 @@ function resetPlayers() {
 
   shieldEl.classList.add('hidden');
   driveShieldEl.classList.add('hidden');
+  setDocMode(false);
 }
 
 function renderLesson() {
@@ -841,10 +873,10 @@ function renderLesson() {
   const videos = lesson.videos || [];
   if (curPartIdx >= videos.length) curPartIdx = 0;
 
-  // Multi-video parts
+  // Multi-video / doc parts
   document.getElementById('partsStrip').innerHTML = videos.map((v, i) =>
     `<button class="part-chip ${i === curPartIdx ? 'active' : ''}" onclick="selectPart(${i})">${i + 1}. ${v.title}${v.duration ? ' (' + v.duration + ')' : ''}</button>`
-  ).join('') || '<span style="font-size:12.5px;color:var(--muted);">Chưa có video</span>';
+  ).join('') || '<span style="font-size:12.5px;color:var(--muted);">Chưa có nội dung</span>';
 
   // Notes
   document.getElementById('lessonNoteView').textContent = lesson.note || 'Chưa có ghi chú cho bài học này.';
@@ -881,17 +913,17 @@ function renderLesson() {
 
     let html = '';
     if (vidFiles.length) {
-      html += `<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;">📎 Tài liệu của video đang xem (${curVid.title})</div>`;
+      html += `<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;">📎 Tài liệu của phần đang xem (${curVid.title})</div>`;
       html += vidFiles.map((f, i) => row(f, i)).join('');
     }
     if (commonFiles.length) {
       html += `<div style="font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 8px;">📁 Tài liệu chung của bài học</div>`;
       html += commonFiles.map((f, i) => row(f, vidFiles.length + i)).join('');
     }
-    filesList.innerHTML = html || '<div style="font-size:13px;color:var(--muted);text-align:center;padding:24px;">Video này chưa có tệp tài liệu đính kèm.</div>';
+    filesList.innerHTML = html || '<div style="font-size:13px;color:var(--muted);text-align:center;padding:24px;">Phần này chưa có tệp tài liệu tải về.</div>';
   }
 
-  // Video player (YouTube / Google Drive / Direct MP4)
+  // Video / Document Player (YouTube / Google Drive Video & PDF / Direct MP4 & PDF)
   resetPlayers();
   const videoEl = document.getElementById('videoPlayer');
   const embedEl = document.getElementById('embedPlayer');
@@ -905,15 +937,16 @@ function renderLesson() {
     overlay.classList.remove('hidden');
     document.getElementById('overlayTag').textContent = '🔒 NỘI DUNG HẠNG PRO';
     document.getElementById('overlayTitle').textContent = lesson.title;
-    document.getElementById('overlayDesc').textContent = 'Tài khoản của bạn đang ở hạng Thường. Hãy nâng cấp lên hạng PRO để mở khóa toàn bộ video bài giảng và tài liệu.';
+    document.getElementById('overlayDesc').textContent = 'Tài khoản của bạn đang ở hạng Thường. Hãy nâng cấp lên hạng PRO để mở khóa toàn bộ video bài giảng, đề luyện tập và tài liệu.';
     document.getElementById('overlayActions').innerHTML = `<button class="btn btn-pro" onclick="openUpgradeModal()">⭐ Nâng cấp hạng PRO ngay</button>`;
     document.getElementById('tsBox').classList.add('hidden');
     return;
   }
 
-  const parsed = parseVideoSource(videos[curPartIdx]?.url || '');
+  const curItem = videos[curPartIdx] || {};
+  const parsed = parseVideoSource(curItem.url || '');
   currentSourceType = parsed.type;
-  const isEmbed = parsed.type === 'youtube' || parsed.type === 'drive';
+  const isEmbed = parsed.type === 'youtube' || parsed.type === 'drive' || parsed.type === 'pdf';
 
   directControls.classList.toggle('hidden', isEmbed);
   embedHint.classList.toggle('hidden', !isEmbed);
@@ -926,8 +959,8 @@ function renderLesson() {
   if (parsed.type === 'none') {
     overlay.classList.remove('hidden');
     document.getElementById('overlayTag').textContent = proLesson ? '⭐ ĐÃ MỞ KHÓA PRO' : '✅ BÀI HỌC MIỄN PHÍ';
-    document.getElementById('overlayTitle').textContent = videos[curPartIdx]?.title || lesson.title;
-    document.getElementById('overlayDesc').textContent = 'Video này chưa được gắn đường dẫn phát. Giảng viên sẽ cập nhật sớm.';
+    document.getElementById('overlayTitle').textContent = curItem.title || lesson.title;
+    document.getElementById('overlayDesc').textContent = 'Phần này chưa được gắn đường dẫn phát. Giảng viên sẽ cập nhật sớm.';
     document.getElementById('overlayActions').innerHTML = '';
   } else if (isEmbed) {
     overlay.classList.add('hidden');
@@ -935,6 +968,11 @@ function renderLesson() {
     embedEl.classList.remove('hidden');
     if (parsed.type === 'drive') {
       document.getElementById('drivePopoutShield').classList.remove('hidden');
+    }
+    // Tự động mở rộng khung đọc cao 72vh nếu là link .pdf hoặc tên phần/bài có chữ "đề"
+    const looksLikeDoc = parsed.type === 'pdf' || /\b(đề|de\s*bai|phiếu|tài\s*liệu|pdf)\b/i.test(`${curItem.title || ''} ${lesson.title || ''}`);
+    if (looksLikeDoc) {
+      setDocMode(true);
     }
   } else {
     overlay.classList.add('hidden');
