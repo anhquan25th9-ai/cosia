@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Khoa truy cap truc tiep tu trinh duyet vao toan bo database.
+    // Moi thao tac doc/ghi du lieu, dang nhap, nang cap Pro, dong bo khoa hoc
+    // deu di qua Vercel Serverless API (/api/*) bang Firebase Admin SDK.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
