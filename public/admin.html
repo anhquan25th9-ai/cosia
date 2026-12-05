@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CASIO Studio — Trang Quản Trị (Admin)</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --accent: #0ea5e9;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: transparent; transition: all .15s; }
+.hidden { display: none !important; }
+
+/* LOGIN GATE */
+.login-gate {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: radial-gradient(circle at top right, #dbeafe, #f1f5f9 60%);
+}
+.login-card {
+  width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px -15px rgba(15,23,42,.12);
+}
+.login-logo { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+.logo-box { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; display: grid; place-items: center; font-weight: 900; }
+
+/* LAYOUT */
+.admin-shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  background: #0f172a; color: #e2e8f0; padding: 20px 14px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.sb-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: #fff; padding: 0 8px 18px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 14px; }
+.nav-item {
+  width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-item.active { background: var(--primary); color: #fff; }
+.sb-footer { border-top: 1px solid rgba(255,255,255,.1); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+
+.main-area { padding: 24px 28px; overflow-y: auto; }
+.page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.page-head h2 { font-size: 22px; font-weight: 800; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stat-val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--text); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); }
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #fff; border-color: transparent; }
+.btn-primary:hover { filter: brightness(1.08); color: #fff; }
+.btn-soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.btn-danger { background: rgba(239,68,68,.12); color: var(--danger); border-color: transparent; }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.form-control { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th, .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.data-table th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+.badge { display: inline-flex; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.badge-free { background: rgba(16,185,129,.14); color: #059669; }
+.badge-vip { background: rgba(245,158,11,.16); color: #d97706; }
+.badge-danger { background: rgba(239,68,68,.14); color: var(--danger); }
+.badge-blue { background: var(--primary-soft); color: var(--primary); }
+
+.toast-wrap { position: fixed; top: 16px; right: 16px; z-index: 150; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .admin-shell { grid-template-columns: 1fr; }
+  .stats-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- FULL-SCREEN ADMIN LOGIN GATE -->
+<section class="login-gate" id="loginGate">
+  <div class="login-card">
+    <div class="login-logo"><div class="logo-box">fx</div><span>CASIO Admin</span></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Khu vực quản trị riêng biệt dành cho giáo viên / chủ khóa học.</p>
+    <div class="form-group">
+      <label>Mật khẩu quản trị (Mặc định: <code>admin123</code>)</label>
+      <input type="password" class="form-control" id="adminPassInput" placeholder="Nhập mật khẩu Admin..." onkeydown="if(event.key==='Enter')loginAdmin()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="loginAdmin()">Đăng nhập Admin Panel</button>
+    <div style="text-align:center;margin-top:14px;">
+      <a href="/" style="font-size:12.5px;color:var(--primary);font-weight:600;">← Quay lại trang Học viên</a>
+    </div>
+  </div>
+</section>
+
+<!-- FULL-PAGE ADMIN DASHBOARD -->
+<div class="admin-shell hidden" id="adminShell">
+  <aside class="sidebar">
+    <div>
+      <div class="sb-brand"><div class="logo-box" style="width:32px;height:32px;font-size:13px;">fx</div><span>CASIO Admin</span></div>
+      <button class="nav-item active" data-tab="keys" onclick="switchTab('keys')">🔑 Quản lý Key</button>
+      <button class="nav-item" data-tab="upload" onclick="switchTab('upload')">📂 Upload thư mục Video</button>
+      <button class="nav-item" data-tab="cms" onclick="switchTab('cms')">📚 Quản lý Bài giảng</button>
+      <button class="nav-item" data-tab="promo" onclick="switchTab('promo')">🎟️ Voucher & Thông báo</button>
+      <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">💳 Đơn hàng & Bảo mật</button>
+      <button class="nav-item" data-tab="config" onclick="switchTab('config')">⚙️ Hệ thống & Vercel</button>
+    </div>
+    <div class="sb-footer">
+      <a href="/" target="_blank" class="nav-item" style="background:rgba(59,130,246,.18);color:#93c5fd;">↗ Mở trang Học viên</a>
+      <button class="nav-item" style="color:#fca5a5;" onclick="logoutAdmin()">🚪 Đăng xuất</button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <div class="page-head">
+      <h2 id="pageTitle">Quản lý Access Key</h2>
+      <span class="badge badge-blue" id="modeIndicator">Chế độ: Lưu cục bộ (Demo)</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Tổng số Key</div><div class="stat-val" id="stKeys">0</div></div>
+      <div class="stat-card"><div class="stat-label">Tổng Chủ đề / Bài</div><div class="stat-val" id="stLessons">0</div></div>
+      <div class="stat-card"><div class="stat-label">Đơn đã thanh toán</div><div class="stat-val" id="stOrders">0</div></div>
+      <div class="stat-card"><div class="stat-label">Cảnh báo bảo mật</div><div class="stat-val" id="stLogs">0</div></div>
+    </div>
+
+    <!-- TAB 1: KEYS -->
+    <section id="pane-keys">
+      <div class="card">
+        <div class="grid-3" style="margin-bottom:12px;">
+          <input class="form-control" id="newKeyOwner" placeholder="Tên học viên">
+          <input class="form-control" id="newKeyDays" type="number" value="180" placeholder="Số ngày">
+          <select class="form-control" id="newKeyScope">
+            <option value="all">Full khóa học</option>
+            <option value="topics">Chỉ Chủ đề 1</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="adminCreateKey(1)">+ Tạo 1 Key</button>
+          <button class="btn btn-soft" onclick="adminCreateKey(5)">+ Tạo nhanh 5 Key</button>
+          <button class="btn" onclick="exportKeysCSV()">📤 Xuất CSV</button>
+        </div>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Mã Key</th><th>Học viên</th><th>Phạm vi</th><th>Hết hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="adminKeysTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: UPLOAD -->
+    <section id="pane-upload" class="hidden">
+      <div class="card" style="text-align:center;border:2px dashed var(--primary);background:var(--primary-soft);padding:32px;">
+        <h3 style="margin-bottom:8px;">Tự động quét thư mục Video/ từ máy tính</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Tự phân loại Chủ đề theo thư mục con, gom nhiều Video cùng bài và gắn danh sách Tài liệu tải xuống.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <label class="btn btn-primary">📂 Chọn thư mục Video<input type="file" webkitdirectory directory multiple hidden onchange="handleFolderUpload(this.files)"></label>
+          <label class="btn">📄 Nhập course_manifest.json<input type="file" accept=".json" hidden onchange="handleManifestImport(this.files[0])"></label>
+        </div>
+        <div id="uploadQueueInfo" style="margin-top:14px;font-size:13px;font-weight:700;color:var(--primary);"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CMS -->
+    <section id="pane-cms" class="hidden">
+      <div class="card">
+        <div class="grid-2">
+          <input class="form-control" id="cmsTopicTitle" placeholder="Tên chủ đề mới (VD: Chủ đề 4: Số phức)">
+          <button class="btn btn-primary" onclick="adminAddTopic()">+ Thêm Chủ đề mới</button>
+        </div>
+      </div>
+      <div id="adminCmsList"></div>
+    </section>
+
+    <!-- TAB 4: PROMO & WELCOME -->
+    <section id="pane-promo" class="hidden">
+      <div class="card">
+        <h4 style="margin-bottom:10px;">🎟️ Quản lý mã giảm giá (Voucher)</h4>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <input class="form-control" id="vCode" placeholder="Mã (VD: CASIO30)" style="text-transform:uppercase;">
+          <select class="form-control" id="vType"><option value="percent">Giảm %</option><option value="fixed">Giảm tiền (VNĐ)</option></select>
+          <input class="form-control" id="vVal" type="number" placeholder="Giá trị">
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-bottom:12px;" onclick="adminAddVoucher()">+ Lưu Voucher</button>
+        <div id="adminVoucherList"></div>
+      </div>
+      <div class="card">
+        <h4 style="margin-bottom:10px;">📢 Thông báo chào mừng học viên mới</h4>
+        <div class="form-group"><label>Tiêu đề</label><input class="form-control" id="cfgWelcomeTitle"></div>
+        <div class="form-group"><label>Nội dung</label><textarea class="form-control" id="cfgWelcomeBody" rows="3"></textarea></div>
+        <div class="form-group"><label>Mã nổi bật</label><input class="form-control" id="cfgWelcomeCode"></div>
+        <button class="btn btn-primary" onclick="saveWelcomeCfg()">Lưu thông báo</button>
+      </div>
+    </section>
+
+    <!-- TAB 5: ORDERS & SECURITY -->
+    <section id="pane-orders" class="hidden">
+      <div class="card" style="overflow-x:auto;">
+        <h4 style="margin-bottom:10px;">💳 Danh sách đơn hàng VietQR</h4>
+        <table class="data-table">
+          <thead><tr><th>Mã đơn</th><th>Học viên</th><th>Số tiền</th><th>Trạng thái</th><th>Key đã cấp</th><th>Thao tác</th></tr></thead>
+          <tbody id="adminOrdersTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h4 style="margin-bottom:10px;">🛡️ Nhật ký cảnh báo bảo mật</h4>
+        <div id="adminSecLogs" style="font-size:12.5px;color:var(--muted);line-height:1.7;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SYSTEM CONFIG -->
+    <section id="pane-config" class="hidden">
+      <div class="card">
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
+            <input type="checkbox" id="cfgUseApi"> Bật chế độ Backend Vercel (<code>/api/verify-key</code> & <code>/api/get-media</code>)
+          </label>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label>Mã ngân hàng VietQR (MB, VCB...)</label><input class="form-control" id="cfgBankId"></div>
+          <div class="form-group"><label>Số tài khoản</label><input class="form-control" id="cfgBankAcc"></div>
+          <div class="form-group"><label>Chủ tài khoản</label><input class="form-control" id="cfgBankName"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Link Zalo Admin</label><input class="form-control" id="cfgZalo"></div>
+          <div class="form-group"><label>Link Facebook Admin</label><input class="form-control" id="cfgFb"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Đổi mật khẩu Admin</label><input class="form-control" id="cfgAdminPass" type="password" placeholder="Để trống nếu giữ nguyên"></div>
+          <div class="form-group"><label>Telegram Chat ID</label><input class="form-control" id="cfgTgChat"></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSystemCfg()">💾 Lưu cấu hình hệ thống</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY = 'casio_studio_lms_v5';
+const DEFAULT_STATE = {
+  config: { useApi:false, bankId:'MB', bankAcc:'0987654321', bankName:'CASIO STUDIO', zalo:'https://zalo.me/', fb:'https://m.me/', tgToken:'', tgChat:'', adminPass:'admin123', welcomeTitle:'🎉 Chào mừng đến với CASIO Studio THPT', welcomeBody:'Học thử miễn phí các bài đầu tiên, thực hành ngay trên máy tính fx-580VN X giả lập bên cạnh video.', welcomeCode:'CASIO50' },
+  vouchers: [{ code:'CASIO50', type:'percent', value:50 }, { code:'GIAM50K', type:'fixed', value:50000 }],
+  keys: [{ code:'CASIO-DEMO-2026', owner:'Học viên Demo', scope:'all', topicIds:[], status:'active', expiresAt:Date.now()+180*86400000, devices:[] }],
+  orders: [], secLogs: [], topics: []
+};
+
+let state = loadState();
+function loadState() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return structuredClone(DEFAULT_STATE); const p = JSON.parse(raw); return { ...structuredClone(DEFAULT_STATE), ...p, config: { ...DEFAULT_STATE.config, ...(p.config||{}) } }; }
+  catch { return structuredClone(DEFAULT_STATE); }
+}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} updateStats(); }
+function toast(m) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = m; document.getElementById('toastWrap').appendChild(el); setTimeout(() => el.remove(), 3000); }
+function fmtVND(n) { return Number(n||0).toLocaleString('vi-VN') + 'đ'; }
+
+function loginAdmin() {
+  if (document.getElementById('adminPassInput').value === state.config.adminPass) {
+    sessionStorage.setItem('casio_admin_auth', '1');
+    showDashboard();
+  } else toast('❌ Sai mật khẩu Admin');
+}
+function logoutAdmin() { sessionStorage.removeItem('casio_admin_auth'); location.reload(); }
+function showDashboard() {
+  document.getElementById('loginGate').classList.add('hidden');
+  document.getElementById('adminShell').classList.remove('hidden');
+  updateStats(); switchTab('keys');
+}
+function updateStats() {
+  document.getElementById('stKeys').textContent = state.keys.length;
+  const totalL = state.topics.reduce((s, t) => s + (t.lessons||[]).length, 0);
+  document.getElementById('stLessons').textContent = `${state.topics.length} / ${totalL}`;
+  document.getElementById('stOrders').textContent = state.orders.filter(o => o.status === 'paid').length;
+  document.getElementById('stLogs').textContent = state.secLogs.length;
+  document.getElementById('modeIndicator').textContent = state.config.useApi ? 'Chế độ: Backend Vercel (/api)' : 'Chế độ: Lưu cục bộ (Demo)';
+}
+
+const TITLES = { keys:'Quản lý Access Key', upload:'Upload thư mục Video', cms:'Quản lý Chủ đề & Bài giảng', promo:'Voucher & Thông báo chào mừng', orders:'Đơn hàng VietQR & Bảo mật', config:'Cấu hình Hệ thống & Vercel' };
+function switchTab(tab) {
+  ['keys','upload','cms','promo','orders','config'].forEach(t => document.getElementById('pane-'+t).classList.toggle('hidden', t !== tab));
+  document.querySelectorAll('.nav-item[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('pageTitle').textContent = TITLES[tab];
+  if (tab==='keys') renderKeys();
+  if (tab==='cms') renderCms();
+  if (tab==='promo') renderPromo();
+  if (tab==='orders') renderOrders();
+  if (tab==='config') loadCfg();
+}
+
+function renderKeys() {
+  document.getElementById('adminKeysTbody').innerHTML = state.keys.map((k, i) => `
+    <tr>
+      <td><code style="font-weight:700;">${k.code}</code></td><td>${k.owner||'-'}</td>
+      <td>${k.scope==='topics'?'Chủ đề lẻ':'Full VIP'}</td>
+      <td>${k.expiresAt?new Date(k.expiresAt).toLocaleDateString('vi-VN'):'Vĩnh viễn'}</td>
+      <td><span class="badge ${k.status==='locked'?'badge-danger':'badge-free'}">${k.status==='locked'?'Đã khóa':'Hoạt động'}</span></td>
+      <td>
+        <button class="btn btn-sm" onclick="copyKeyLink('${k.code}')">🔗 Link</button>
+        <button class="btn btn-sm" onclick="state.keys[${i}].expiresAt=(state.keys[${i}].expiresAt||Date.now())+30*86400000;saveState();renderKeys();">+30d</button>
+        <button class="btn btn-sm btn-danger" onclick="state.keys[${i}].status=state.keys[${i}].status==='locked'?'active':'locked';saveState();renderKeys();">${k.status==='locked'?'Mở':'Khóa'}</button>
+      </td>
+    </tr>`).join('');
+}
+function adminCreateKey(count) {
+  const owner = document.getElementById('newKeyOwner').value || 'Học viên VIP';
+  const days = Number(document.getElementById('newKeyDays').value || 180);
+  const scope = document.getElementById('newKeyScope').value;
+  for (let i = 0; i < count; i++) {
+    const code = 'CASIO-' + Math.random().toString(36).slice(2,6).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
+    state.keys.unshift({ code, owner: count>1?`${owner} #${i+1}`:owner, scope, topicIds: scope==='topics'?[state.topics[0]?.id]:[], status:'active', expiresAt:Date.now()+days*86400000, devices:[] });
+  }
+  saveState(); renderKeys(); toast(`Đã tạo ${count} Key mới!`);
+}
+function copyKeyLink(code) { navigator.clipboard?.writeText(`${location.origin}/?key=${code}`); toast('Đã copy link đăng nhập nhanh!'); }
+function exportKeysCSV() {
+  const csv = 'Code,Owner,Scope,Status\n' + state.keys.map(k => `${k.code},"${k.owner}",${k.scope},${k.status}`).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download = 'casio_keys.csv'; a.click();
+}
+
+function handleFolderUpload(fileList) {
+  const files = Array.from(fileList || []); if (!files.length) return;
+  const topicMap = {};
+  files.forEach(file => {
+    const parts = (file.webkitRelativePath || file.name).split('/');
+    const topicName = parts.length >= 3 ? parts[1] : (parts.length === 2 ? parts[0] : 'Thư mục Video');
+    const fname = parts[parts.length - 1], ext = fname.split('.').pop().toLowerCase();
+    const base = fname.replace(/\.[^/.]+$/, '').replace(/\s*[\(\[\-_]?\s*(phần|phan|part|p)\s*\d+\s*[\)\]]?$/i, '').trim();
+    if (!topicMap[topicName]) topicMap[topicName] = {};
+    if (!topicMap[topicName][base]) topicMap[topicName][base] = { id:'up_'+Math.random().toString(36).slice(2,8), title:base, isFree:false, videos:[], files:[], note:'', timestamps:[] };
+    const url = URL.createObjectURL(file);
+    if (['mp4','webm','mov'].includes(ext)) topicMap[topicName][base].videos.push({ title:fname.replace(/\.[^/.]+$/,''), url, duration:'' });
+    else if (['pdf','docx','doc','xlsx','zip','rar','pptx'].includes(ext)) topicMap[topicName][base].files.push({ name:fname, size:Math.max(1,Math.round(file.size/1024))+' KB', type:ext.toUpperCase(), url });
+  });
+  state.topics = Object.entries(topicMap).map(([title, lMap], idx) => { const ls = Object.values(lMap); if (idx===0 && ls[0]) ls[0].isFree = true; return { id:'upt_'+idx+'_'+Date.now(), title, price:149000, lessons:ls }; });
+  saveState(); document.getElementById('uploadQueueInfo').textContent = `✅ Đã nạp ${state.topics.length} Chủ đề!`; toast('Đã nạp xong thư mục Video!');
+}
+function handleManifestImport(file) {
+  if (!file) return; const r = new FileReader();
+  r.onload = () => { try { const arr = JSON.parse(r.result); if (Array.isArray(arr)) { state.topics = arr; saveState(); toast('✅ Đã nhập course_manifest.json!'); } } catch { toast('❌ File JSON lỗi.'); } };
+  r.readAsText(file);
+}
+
+function adminAddTopic() {
+  const t = document.getElementById('cmsTopicTitle').value.trim(); if (!t) return;
+  state.topics.push({ id:'t_'+Date.now(), title:t, price:149000, lessons:[{ id:'l_'+Date.now(), title:'Bài 1: Mở đầu', isFree:false, videos:[{ title:'Phần 1', url:'' }], files:[], note:'', timestamps:[] }] });
+  document.getElementById('cmsTopicTitle').value = ''; saveState(); renderCms();
+}
+function renderCms() {
+  document.getElementById('adminCmsList').innerHTML = state.topics.map((t, ti) => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>${t.title}</strong>
+        <button class="btn btn-sm btn-danger" onclick="state.topics.splice(${ti},1);saveState();renderCms();">Xóa chủ đề</button>
+      </div>
+      ${(t.lessons||[]).map((l, li) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:13px;">
+          <span>${l.title}</span>
+          <button class="btn btn-sm ${l.isFree?'btn-soft':'btn-primary'}" onclick="state.topics[${ti}].lessons[${li}].isFree=!state.topics[${ti}].lessons[${li}].isFree;saveState();renderCms();">${l.isFree?'Đang MIỄN PHÍ':'Đang VIP'}</button>
+        </div>`).join('')}
+    </div>`).join('') || '<div class="card" style="color:var(--muted);">Chưa có chủ đề nào.</div>';
+}
+
+function renderPromo() {
+  document.getElementById('adminVoucherList').innerHTML = state.vouchers.map((v, i) => `<span class="badge badge-blue" style="margin:0 6px 6px 0;padding:6px 10px;">${v.code} (${v.type==='percent'?'-'+v.value+'%':'-'+fmtVND(v.value)}) <button onclick="state.vouchers.splice(${i},1);saveState();renderPromo();" style="margin-left:6px;color:var(--danger);">✕</button></span>`).join('');
+  document.getElementById('cfgWelcomeTitle').value = state.config.welcomeTitle;
+  document.getElementById('cfgWelcomeBody').value = state.config.welcomeBody;
+  document.getElementById('cfgWelcomeCode').value = state.config.welcomeCode;
+}
+function adminAddVoucher() {
+  const code = document.getElementById('vCode').value.trim().toUpperCase(), type = document.getElementById('vType').value, value = Number(document.getElementById('vVal').value);
+  if (!code || !value) return; state.vouchers.push({ code, type, value }); saveState(); renderPromo(); toast('Đã thêm Voucher ' + code);
+}
+function saveWelcomeCfg() {
+  state.config.welcomeTitle = document.getElementById('cfgWelcomeTitle').value;
+  state.config.welcomeBody = document.getElementById('cfgWelcomeBody').value;
+  state.config.welcomeCode = document.getElementById('cfgWelcomeCode').value;
+  saveState(); toast('Đã lưu thông báo chào mừng!');
+}
+
+function renderOrders() {
+  document.getElementById('adminOrdersTbody').innerHTML = state.orders.map((o, i) => `
+    <tr>
+      <td><code>${o.orderCode}</code></td><td>${o.buyerName}</td><td>${fmtVND(o.finalAmount)}</td>
+      <td><span class="badge ${o.status==='paid'?'badge-free':'badge-vip'}">${o.status==='paid'?'Đã thanh toán':'Chờ tiền'}</span></td>
+      <td><code>${o.issuedKey||'-'}</code></td>
+      <td>${o.status!=='paid'?`<button class="btn btn-sm btn-primary" onclick="approveOrder(${i})">Duyệt & Cấp Key</button>`:'—'}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có đơn hàng nào.</td></tr>';
+  document.getElementById('adminSecLogs').innerHTML = state.secLogs.map(l => `<div>[${l.time}] <strong>${l.key}</strong> (${l.device}): ${l.event}</div>`).join('') || 'Chưa có cảnh báo vi phạm nào.';
+}
+function approveOrder(i) {
+  const o = state.orders[i]; if (!o || o.status === 'paid') return;
+  const newKey = 'CASIO-' + Math.random().toString(36).slice(2,6).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
+  state.keys.unshift({ code:newKey, owner:o.buyerName, scope:o.scope, topicIds:o.topicIds||[], status:'active', expiresAt:Date.now()+180*86400000, devices:[] });
+  o.status = 'paid'; o.issuedKey = newKey; saveState(); renderOrders(); toast('Đã duyệt đơn & cấp Key: ' + newKey);
+}
+
+function loadCfg() {
+  document.getElementById('cfgUseApi').checked = !!state.config.useApi;
+  document.getElementById('cfgBankId').value = state.config.bankId;
+  document.getElementById('cfgBankAcc').value = state.config.bankAcc;
+  document.getElementById('cfgBankName').value = state.config.bankName;
+  document.getElementById('cfgZalo').value = state.config.zalo;
+  document.getElementById('cfgFb').value = state.config.fb;
+  document.getElementById('cfgTgChat').value = state.config.tgChat;
+}
+function saveSystemCfg() {
+  state.config.useApi = document.getElementById('cfgUseApi').checked;
+  state.config.bankId = document.getElementById('cfgBankId').value.trim();
+  state.config.bankAcc = document.getElementById('cfgBankAcc').value.trim();
+  state.config.bankName = document.getElementById('cfgBankName').value.trim();
+  state.config.zalo = document.getElementById('cfgZalo').value.trim();
+  state.config.fb = document.getElementById('cfgFb').value.trim();
+  state.config.tgChat = document.getElementById('cfgTgChat').value.trim();
+  const np = document.getElementById('cfgAdminPass').value.trim();
+  if (np) state.config.adminPass = np;
+  saveState(); toast('💾 Đã lưu cấu hình hệ thống!');
+}
+
+if (sessionStorage.getItem('casio_admin_auth') === '1') showDashboard();
+</script>
+</body>
+</html>
