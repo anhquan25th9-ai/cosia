@@ -152,7 +152,7 @@
       </div>
     </div>
     <div class="user-bar">
-      <div class="user-pill">
+      <div class="user-pill" onclick="openProfileModal()" style="cursor:pointer;" title="Xem hồ sơ & Đổi mật khẩu">
         <div class="avatar" id="userAvatar">U</div>
         <span id="userDisplayName">Học viên</span>
         <span class="badge badge-std" id="userTierBadge">Hạng Thường</span>
@@ -497,6 +497,40 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=20261206h"></script>
+<!-- PROFILE & CHANGE PASSWORD MODAL -->
+<div class="modal-backdrop hidden" id="profileModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <h3>👤 Hồ sơ tài khoản</h3>
+      <button class="btn btn-sm" onclick="closeModal('profileModal')">✕</button>
+    </div>
+
+    <div style="padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:16px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Tên:</span><strong id="profFullName">—</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Tài khoản:</span><strong id="profUsername" style="font-family:var(--mono);">—</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Hạng hiện tại:</span><strong id="profTier">—</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Hạn PRO:</span><strong id="profExpiry">—</strong></div>
+      <div id="profTopicsWrap" class="hidden" style="padding-top:8px;border-top:1px dashed var(--border);">
+        <div style="color:var(--muted);font-size:12px;margin-bottom:6px;">Chuyên đề lẻ đã mở khóa:</div>
+        <div id="profTopicsList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+    </div>
+
+    <form onsubmit="handleChangePassword(event)" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:13.5px;font-weight:800;">🔑 Đổi mật khẩu</div>
+      <div class="pass-wrap">
+        <input class="form-control" id="oldPassInput" type="password" placeholder="Mật khẩu hiện tại" required autocomplete="current-password">
+        <button type="button" class="pass-eye" onclick="togglePasswordVis('oldPassInput', this)">👁️</button>
+      </div>
+      <div class="pass-wrap">
+        <input class="form-control" id="newPassInput" type="password" placeholder="Mật khẩu mới (tối thiểu 4 ký tự)" required autocomplete="new-password">
+        <button type="button" class="pass-eye" onclick="togglePasswordVis('newPassInput', this)">👁️</button>
+      </div>
+      <button class="btn btn-primary" type="submit" id="btnChangePass" style="width:100%;padding:11px;">💾 Lưu mật khẩu mới</button>
+    </form>
+  </div>
+</div>
+
+<script src="/js/app.js?v=20261206i"></script>
 </body>
 </html>

@@ -1573,3 +1573,64 @@ function continueLearningFromHub() {
   renderLesson();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+
+// ================= STUDENT PROFILE & SELF-SERVICE PASSWORD CHANGE =================
+function openProfileModal() {
+  if (!currentUser) return;
+  const isPro = currentUser.tier === 'pro';
+  document.getElementById('profFullName').textContent = currentUser.fullName || currentUser.username;
+  document.getElementById('profUsername').textContent = currentUser.username;
+  document.getElementById('profTier').textContent = isPro ? '⭐ Full PRO' : 'Hạng Thường';
+
+  const expEl = document.getElementById('profExpiry');
+  if (isPro && currentUser.proExpiresAt) {
+    const daysLeft = Math.max(0, Math.ceil((currentUser.proExpiresAt - Date.now()) / 86400000));
+    expEl.textContent = `${new Date(currentUser.proExpiresAt).toLocaleDateString('vi-VN')} (còn ${daysLeft} ngày)`;
+  } else {
+    expEl.textContent = isPro ? 'Không giới hạn' : 'Chưa kích hoạt';
+  }
+
+  const unlocked = Array.isArray(currentUser.unlockedTopics) ? currentUser.unlockedTopics : [];
+  const wrap = document.getElementById('profTopicsWrap');
+  const listEl = document.getElementById('profTopicsList');
+  if (unlocked.length) {
+    listEl.innerHTML = unlocked.map(tid => {
+      const t = (appData.topics || []).find(x => x.id === tid);
+      return `<span class="badge badge-free">${t ? t.title : tid}</span>`;
+    }).join('');
+    wrap.classList.remove('hidden');
+  } else {
+    wrap.classList.add('hidden');
+  }
+
+  document.getElementById('oldPassInput').value = '';
+  document.getElementById('newPassInput').value = '';
+  openModal('profileModal');
+}
+
+async function handleChangePassword(e) {
+  e.preventDefault();
+  const oldPassword = document.getElementById('oldPassInput').value;
+  const newPassword = document.getElementById('newPassInput').value;
+  if (newPassword.length < 4) return toast('⚠️ Mật khẩu mới phải từ 4 ký tự trở lên.');
+  const btn = document.getElementById('btnChangePass');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang cập nhật...';
+  try {
+    const r = await fetch('/api/auth?action=change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
+      body: JSON.stringify({ oldPassword, newPassword })
+    });
+    const j = await r.json();
+    if (!j.ok) return toast('❌ ' + (j.error || 'Đổi mật khẩu thất bại.'));
+    toast('✅ Đã đổi mật khẩu thành công!');
+    closeModal('profileModal');
+  } catch {
+    toast('❌ Không kết nối được máy chủ.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Lưu mật khẩu mới';
+  }
+}

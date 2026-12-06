@@ -1,7 +1,7 @@
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 const {
-  isFirebaseConfigured, getFirebase, signToken, requireAdmin, setCors, getAppDoc
+  isFirebaseConfigured, getFirebase, hashPassword, signToken, requireAdmin, setCors, getAppDoc
 } = require('./_lib');
 
 module.exports = async (req, res) => {
@@ -146,12 +146,20 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === 'POST' && action === 'update-user') {
-      const { username, tier, addDays, status, toggleTopicId, resetDevices } = req.body || {};
+      const { username, tier, addDays, status, toggleTopicId, resetDevices, newPassword } = req.body || {};
       const ref = db.collection('users').doc(String(username));
       const snap = await ref.get();
       if (!snap.exists) return res.status(404).json({ ok: false, error: 'Không tìm thấy học viên.' });
       const u = snap.data();
       const updates = {};
+
+      if (newPassword !== undefined) {
+        if (String(newPassword).length < 4) {
+          return res.status(400).json({ ok: false, error: 'Mật khẩu mới tối thiểu 4 ký tự.' });
+        }
+        updates.passwordHash = hashPassword(newPassword);
+        updates.activeSessionId = '';
+      }
 
       if (tier === 'pro') {
         const days = Number(addDays || 180);

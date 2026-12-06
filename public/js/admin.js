@@ -80,6 +80,24 @@ async function reloadAll() {
   document.getElementById('stProUsers').textContent = usersList.filter(u => u.tier === 'pro').length;
   document.getElementById('stPendingOrders').textContent = ordersList.filter(o => o.status !== 'paid').length;
 
+  const nowDate = new Date();
+  const todayStr = nowDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const monthPrefix = todayStr.slice(0, 7);
+  let revToday = 0, revMonth = 0;
+  ordersList.forEach(o => {
+    if (o.status !== 'paid') return;
+    const amt = Number(o.paidAmount || o.finalAmount || 0);
+    const ts = o.paidAt || o.createdAt;
+    if (!ts) return;
+    const dStr = new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+    if (dStr === todayStr) revToday += amt;
+    if (dStr.startsWith(monthPrefix)) revMonth += amt;
+  });
+  const elToday = document.getElementById('stRevToday');
+  const elMonth = document.getElementById('stRevMonth');
+  if (elToday) elToday.textContent = fmtVND(revToday);
+  if (elMonth) elMonth.textContent = fmtVND(revMonth);
+
   renderCms(); renderUsers(); renderOrders(); renderKeys(); renderPromo(); loadConfigForm();
 }
 
@@ -474,6 +492,7 @@ function renderUsers() {
       <td style="display:flex;gap:5px;flex-wrap:wrap;">
         <button class="btn btn-sm btn-pro" onclick="updateUser('${u.username}','pro',180)">+180d PRO</button>
         <button class="btn btn-sm btn-soft" onclick="openUserTopicsModal('${u.username}')">🔓 Chuyên đề</button>
+        <button class="btn btn-sm" onclick="resetUserPassword('${u.username}')">🔑 Đổi MK</button>
         <button class="btn btn-sm" onclick="openIpHistoryModal('${u.username}')">🌐 Nhật ký IP</button>
         <button class="btn btn-sm btn-danger" onclick="updateUser('${u.username}',null,0,'${u.status === 'locked' ? 'active' : 'locked'}')">${u.status === 'locked' ? 'Mở khóa' : 'Khóa'}</button>
       </td>
@@ -514,6 +533,21 @@ async function resetUserDevices(username) {
   await reloadAll();
   openIpHistoryModal(username);
   toast('✅ Đã reset số lần đổi thiết bị của ' + username);
+}
+
+async function resetUserPassword(username) {
+  const newPass = prompt(`Nhập mật khẩu mới cho học viên "${username}" (tối thiểu 4 ký tự):`);
+  if (!newPass) return;
+  if (newPass.trim().length < 4) return toast('⚠️ Mật khẩu tối thiểu 4 ký tự.');
+  if (!cloudMode) return toast('⚠️ Chỉ hỗ trợ ở chế độ Cloud Firebase.');
+  const r = await fetch('/api/admin?action=update-user', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ username, newPassword: newPass.trim() })
+  });
+  const j = await r.json();
+  if (!j.ok) return toast('❌ ' + (j.error || 'Đổi mật khẩu thất bại.'));
+  toast(`🔑 Đã đặt lại mật khẩu mới cho ${username}!`);
 }
 
 function openUserTopicsModal(username) {

@@ -198,6 +198,23 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
+    // CHANGE PASSWORD (SELF-SERVICE)
+    if (req.method === 'POST' && action === 'change-password') {
+      const check = await verifyActiveUser(req, db);
+      if (check.error) {
+        return res.status(check.status).json({ ok: false, kicked: Boolean(check.kicked), error: check.error });
+      }
+      const { oldPassword, newPassword } = req.body || {};
+      if (!oldPassword || !newPassword || String(newPassword).length < 4) {
+        return res.status(400).json({ ok: false, error: 'Mật khẩu mới phải từ 4 ký tự trở lên.' });
+      }
+      if (!verifyPassword(oldPassword, check.user.passwordHash)) {
+        return res.status(400).json({ ok: false, error: 'Mật khẩu hiện tại không đúng.' });
+      }
+      await check.ref.update({ passwordHash: hashPassword(newPassword) });
+      return res.status(200).json({ ok: true, message: 'Đã đổi mật khẩu thành công!' });
+    }
+
     // BAN USER ON REPEATED DEVTOOLS / F12
     if (req.method === 'POST' && action === 'ban-self') {
       const auth = requireUser(req);
