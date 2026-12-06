@@ -765,3 +765,10 @@ html[data-ui="glass3d"] .pkg-card.active {
 .toast-cd-svg rect {
   fill: none; stroke: #34d399; stroke-width: 2.5; rx: 14; ry: 14;
 }
+
+html[data-ui="glass3d"] input:-webkit-autofill,
+html[data-ui="glass3d"] input:-webkit-autofill:hover,
+html[data-ui="glass3d"] input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #0d1425 inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}

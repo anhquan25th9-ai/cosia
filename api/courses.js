@@ -29,17 +29,22 @@ module.exports = async (req, res) => {
       const isFullPro = u.tier === 'pro' && (!u.proExpiresAt || u.proExpiresAt > Date.now());
       const unlockedTopics = Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [];
 
-      const safeTopics = (appData.topics || []).map(t => {
+      const toArr = (x) => (Array.isArray(x) ? x : (x ? [x] : []));
+      const safeTopics = toArr(appData.topics).map(t => {
         const hasTopicAccess = isFullPro || unlockedTopics.includes(t.id);
         return {
           ...t,
-          lessons: (t.lessons || []).map(l => {
+          lessons: toArr(t.lessons).map(l => {
             const isProLesson = (l.tier === 'pro' || l.isFree === false);
-            if (!isProLesson || hasTopicAccess) return l;
+            const normVideos = toArr(l.videos).map(v => ({ ...v, files: toArr(v.files) }));
+            const normFiles = toArr(l.files);
+            if (!isProLesson || hasTopicAccess) {
+              return { ...l, videos: normVideos, files: normFiles };
+            }
             return {
               ...l,
               locked: true,
-              videos: (l.videos || []).map(v => {
+              videos: normVideos.map(v => {
                 if (v.tier === 'free') return { ...v, locked: false };
                 return {
                   title: v.title,
@@ -47,10 +52,10 @@ module.exports = async (req, res) => {
                   tier: v.tier || 'pro',
                   locked: true,
                   url: '',
-                  files: (v.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
+                  files: v.files.map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
                 };
               }),
-              files: (l.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
+              files: normFiles.map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
             };
           })
         };
