@@ -565,6 +565,8 @@ async function checkServerStatus() {
       appData.config.uiTheme = j.uiTheme;
       applyUiTheme(j.uiTheme);
     }
+    if (j.zalo) appData.config.zalo = j.zalo;
+    if (j.fb) appData.config.fb = j.fb;
   } catch { cloudMode = false; }
 
   const notice = document.getElementById('cloudNotice');

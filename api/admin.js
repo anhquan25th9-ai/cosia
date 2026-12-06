@@ -14,12 +14,16 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     let uiTheme = 'classic';
     let holidayMode = false;
+    let zalo = '';
+    let fb = '';
     if (isFirebaseConfigured()) {
       try {
         const { db } = getFirebase();
         const appData = await getAppDoc(db);
         uiTheme = (appData.config && appData.config.uiTheme) || 'classic';
         holidayMode = Boolean(appData.config && appData.config.holidayMode);
+        zalo = (appData.config && appData.config.zalo) || '';
+        fb = (appData.config && appData.config.fb) || '';
       } catch (_) {}
     }
     return res.status(200).json({
@@ -27,7 +31,9 @@ module.exports = async (req, res) => {
       cloudMode: isFirebaseConfigured(),
       hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET),
       uiTheme,
-      holidayMode
+      holidayMode,
+      zalo,
+      fb
     });
   }
 
