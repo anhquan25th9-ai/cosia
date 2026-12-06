@@ -457,9 +457,9 @@ function switchTab(tab) {
 
 async function saveCoursesToCloud() {
   const holEl = document.getElementById('cfgHolidayMode');
-  if (holEl && appData.config) {
-    appData.config.holidayMode = Boolean(holEl.checked);
-  }
+if (holEl && appData.config) {
+  appData.config.holidayMode = Boolean(holEl.checked);
+}
 
   if (cloudMode) {
     const r = await fetch('/api/courses', {
