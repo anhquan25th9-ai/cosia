@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const crypto = require('crypto');
 const {
   isFirebaseConfigured, getFirebase, signToken, requireAdmin, setCors, getAppDoc
 } = require('./_lib');
@@ -46,6 +47,7 @@ module.exports = async (req, res) => {
 
   try {
     // QUÉT THƯ MỤC GOOGLE DRIVE BẰNG 1 LINK
+    // QUÉT THƯ MỤC GOOGLE DRIVE BẰNG 1 LINK (XIN TOKEN ĐÚNG SCOPE DRIVE.READONLY)
     if (req.method === 'POST' && action === 'scan-drive-folder') {
       const folderUrl = String((req.body && req.body.folderUrl) || '').trim();
       const match = folderUrl.match(/(?:folders\/|[?&]id=)([a-zA-Z0-9_-]{15,})/) || (/^[a-zA-Z0-9_-]{15,}$/.test(folderUrl) ? [null, folderUrl] : null);
@@ -53,18 +55,42 @@ module.exports = async (req, res) => {
         return res.status(400).json({ ok: false, error: 'Link hoặc ID thư mục Google Drive không hợp lệ.' });
       }
       const folderId = match[1];
-      const tokenObj = await admin.app().options.credential.getAccessToken();
+
+      // Tự ký JWT bằng Service Account để xin quyền drive.readonly
+      const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+      const privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+      const now = Math.floor(Date.now() / 1000);
+      const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+      const claim = Buffer.from(JSON.stringify({
+        iss: clientEmail,
+        scope: 'https://www.googleapis.com/auth/drive.readonly',
+        aud: 'https://oauth2.googleapis.com/token',
+        iat: now,
+        exp: now + 3600
+      })).toString('base64url');
+      const signature = crypto.createSign('RSA-SHA256').update(`${header}.${claim}`).sign(privateKey, 'base64url');
+
+      const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${header}.${claim}.${signature}`
+      });
+      const tokenData = await tokenRes.json();
+      if (!tokenRes.ok || !tokenData.access_token) {
+        return res.status(400).json({ ok: false, error: 'Không lấy được token Google Drive: ' + (tokenData.error_description || tokenData.error || 'Lỗi xác thực') });
+      }
+
       const q = encodeURIComponent(`'${folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'`);
       const apiUrl = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true`;
 
       const driveRes = await fetch(apiUrl, {
-        headers: { Authorization: `Bearer ${tokenObj.access_token}` }
+        headers: { Authorization: `Bearer ${tokenData.access_token}` }
       });
       const driveData = await driveRes.json();
 
       if (!driveRes.ok) {
         const msg = driveData?.error?.message || 'Không truy cập được Drive API.';
-        return res.status(400).json({ ok: false, error: `Lỗi Google Drive: ${msg} (Hãy bật Google Drive API trên Google Cloud & share thư mục).` });
+        return res.status(400).json({ ok: false, error: `Lỗi Google Drive: ${msg}` });
       }
 
       const files = (driveData.files || [])
