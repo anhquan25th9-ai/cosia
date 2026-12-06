@@ -9,7 +9,8 @@ module.exports = async (req, res) => {
 
   const action = (req.query.action || (req.body && req.body.action) || '').toLowerCase();
 
-  if (req.method === 'GET' && action === 'status') {
+ if (req.method === 'GET' && action === 'status') {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     let holidayMode = false;
     try {
       if (isFirebaseConfigured()) {
