@@ -701,15 +701,20 @@ function renderLesson() {
   document.getElementById('crumbLesson').textContent = lesson.title;
 
   const proLesson = isLessonPro(lesson);
-  const cb = document.getElementById('crumbTier');
-  cb.textContent = proLesson ? '⭐ HẠNG PRO' : 'MIỄN PHÍ';
-  cb.className = 'badge ' + (proLesson ? 'badge-pro' : 'badge-free');
-
   const lessonAllowed = canAccess(lesson, topic.id);
   const videos = lesson.videos || [];
   if (curPartIdx >= videos.length) curPartIdx = 0;
   const curPartObj = videos[curPartIdx] || {};
   const allowed = lessonAllowed || curPartObj.tier === 'free';
+
+  const cb = document.getElementById('crumbTier');
+  if (!lessonAllowed && curPartObj.tier === 'free') {
+    cb.textContent = '✅ HỌC THỬ FREE';
+    cb.className = 'badge badge-free';
+  } else {
+    cb.textContent = proLesson ? '⭐ HẠNG PRO' : 'MIỄN PHÍ';
+    cb.className = 'badge ' + (proLesson ? 'badge-pro' : 'badge-free');
+  }
 
   document.getElementById('partsStrip').innerHTML = videos.map((v, i) => {
     const partFree = !lessonAllowed && v.tier === 'free';
@@ -862,18 +867,32 @@ function renderTopics() {
       </button>
       <div>${lessons.map(l => {
         const pro = isLessonPro(l);
-        const locked = pro && !topicOpen;
+        const hasFreeVideo = Array.isArray(l.videos) && l.videos.some(v => v.tier === 'free');
+        const locked = pro && !topicOpen && !hasFreeVideo;
         const done = doneSet.has(l.id);
+        const badgeCls = (!pro || (hasFreeVideo && !topicOpen)) ? 'badge-free' : 'badge-pro';
+        const badgeTxt = !pro ? 'FREE' : (hasFreeVideo && !topicOpen ? 'HỌC THỬ' : 'PRO');
         return `<button class="lesson-item ${l.id === curLessonId ? 'active' : ''}" onclick="selectLesson('${t.id}','${l.id}')">
           <span>${done ? '✓ ' : (locked ? '🔒 ' : '')}${l.title}</span>
-          <span class="badge ${pro ? 'badge-pro' : 'badge-free'}">${pro ? 'PRO' : 'FREE'}</span>
+          <span class="badge ${badgeCls}">${badgeTxt}</span>
         </button>`;
       }).join('')}</div>
     </div>`;
   }).join('') || '<div style="text-align:center;color:var(--muted);padding:20px;">Chưa có chủ đề nào.</div>';
 }
 
-function selectLesson(tId, lId) { curTopicId = tId; curLessonId = lId; curPartIdx = 0; renderLesson(); }
+function selectLesson(tId, lId) {
+  curTopicId = tId;
+  curLessonId = lId;
+  curPartIdx = 0;
+  const topic = (appData.topics || []).find(t => t.id === tId);
+  const lesson = topic && (topic.lessons || []).find(l => l.id === lId);
+  if (lesson && !canAccess(lesson, tId) && Array.isArray(lesson.videos)) {
+    const freeIdx = lesson.videos.findIndex(v => v.tier === 'free');
+    if (freeIdx >= 0) curPartIdx = freeIdx;
+  }
+  renderLesson();
+}
 function selectPart(i) { curPartIdx = i; renderLesson(); }
 function togglePlay() { if (currentSourceType !== 'direct') return; const v = document.getElementById('videoPlayer'); if (!v.src && !hlsInstance) return; v.paused ? v.play() : v.pause(); }
 function seekBy(s) { if (currentSourceType !== 'direct') return; const v = document.getElementById('videoPlayer'); v.currentTime = Math.max(0, (v.currentTime || 0) + s); }
