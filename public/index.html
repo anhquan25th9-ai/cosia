@@ -29,7 +29,6 @@
   --success: #10b981;
   --danger: #ef4444;
   --gold-border: transparent;
-  --spotlight: transparent;
   --radius: 16px;
   --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -892,35 +891,36 @@ function openModal(id) { document.getElementById(id).classList.remove('hidden');
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 // ================= HOLIDAY THEME ENGINE (ZERO-LAG 30FPS SPRITE SNOW) =================
+function syncHolidayFromConfig() {
+  const cfg = appData.config || {};
+  if (typeof cfg.holidayMode === 'boolean') {
+    holidayEnabled = cfg.holidayMode;
+    localStorage.setItem('cosia_holiday_cached', holidayEnabled ? '1' : '0');
+  } else {
+    holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+  }
+  snowActive = localStorage.getItem('cosia_snow_off') !== '1';
+  applyHolidayTheme();
+}
+
 function applyHolidayTheme() {
   const aurora = document.getElementById('holidayAurora');
   const snowBtn = document.getElementById('snowToggleBtn');
-  const themeBtn = document.getElementById('themeBtn');
 
   if (holidayEnabled) {
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.setAttribute('data-holiday', 'on');
-    aurora.classList.remove('hidden');
-    snowBtn.classList.remove('hidden');
-    snowBtn.classList.toggle('btn-soft', snowActive);
-    snowBtn.textContent = snowActive ? '❄️ Tuyết: Bật' : '❄️ Tuyết: Tắt';
-    themeBtn.classList.add('hidden');
+    if (aurora) aurora.classList.remove('hidden');
+    if (snowBtn) {
+      snowBtn.classList.remove('hidden');
+      snowBtn.classList.toggle('btn-soft', snowActive);
+      snowBtn.textContent = snowActive ? '❄️ Tuyết: Bật' : '❄️ Tuyết: Tắt';
+    }
   } else {
     document.documentElement.removeAttribute('data-holiday');
-    aurora.classList.add('hidden');
-    snowBtn.classList.add('hidden');
-    themeBtn.classList.remove('hidden');
-    if (localStorage.getItem('edupro_theme') === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
+    if (aurora) aurora.classList.add('hidden');
+    if (snowBtn) snowBtn.classList.add('hidden');
   }
-}
-
-function syncHolidayFromConfig() {
-  holidayEnabled = Boolean(appData.config?.holidayMode);
-  localStorage.setItem('cosia_holiday_cached', holidayEnabled ? '1' : '0');
-  snowActive = localStorage.getItem('cosia_snow_off') !== '1';
-  applyHolidayTheme();
 }
 
 function toggleSnow() {
@@ -1291,10 +1291,10 @@ async function checkServerStatus() {
     const r = await fetch('/api/admin?action=status');
     const j = await r.json();
     cloudMode = Boolean(j.cloudMode);
-    if (j.holidayMode === true) {
-      appData.config.holidayMode = true;
-      syncHolidayFromConfig();
-    }
+    if (typeof j.holidayMode === 'boolean') {
+  appData.config.holidayMode = j.holidayMode;
+  syncHolidayFromConfig();
+}
   } catch { cloudMode = false; }
 
   const notice = document.getElementById('cloudNotice');
