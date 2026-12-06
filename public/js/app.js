@@ -17,11 +17,60 @@ let hubFilterMode = 'all';
 let snowActive = localStorage.getItem('cosia_snow_off') !== '1';
 let sparkles = [];
 
-function toast(msg) {
+function toast(msg, durationMs = 3400) {
   const el = document.createElement('div');
-  el.className = 'toast'; el.textContent = msg;
+  el.className = 'toast';
+  el.textContent = msg;
   document.getElementById('toastWrap').appendChild(el);
-  setTimeout(() => el.remove(), 3400);
+
+  requestAnimationFrame(() => {
+    const rect = el.getBoundingClientRect();
+    const w = Math.ceil(rect.width);
+    const h = Math.ceil(rect.height);
+    if (w > 0 && h > 0) {
+      const perim = 2 * (w + h);
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'toast-cd-svg');
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      const r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', '1.25');
+      r.setAttribute('y', '1.25');
+      r.setAttribute('width', String(Math.max(1, w - 2.5)));
+      r.setAttribute('height', String(Math.max(1, h - 2.5)));
+      r.style.strokeDasharray = String(perim);
+      r.style.strokeDashoffset = '0';
+      r.style.transition = `stroke-dashoffset ${durationMs}ms linear`;
+      svg.appendChild(r);
+      el.appendChild(svg);
+      requestAnimationFrame(() => { r.style.strokeDashoffset = String(perim); });
+    }
+  });
+
+  setTimeout(() => el.remove(), durationMs + 120);
+}
+
+function togglePasswordVis(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁️';
+}
+
+function previewCleanUsername(val) {
+  const clean = String(val || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .toLowerCase().replace(/[^a-z0-9_.-]/g, '');
+  const hint = document.getElementById('cleanUserHint');
+  if (!hint) return;
+  if (val.trim() && clean !== val) {
+    hint.textContent = '→ Tài khoản sẽ lưu là: ' + (clean || '(chưa hợp lệ)');
+    hint.classList.remove('hidden');
+  } else {
+    hint.classList.add('hidden');
+  }
 }
 function fmtVND(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -534,6 +583,11 @@ async function handleLogin(e) {
   document.getElementById('authErr').classList.add('hidden');
   const username = document.getElementById('loginUser').value.trim().toLowerCase();
   const password = document.getElementById('loginPass').value;
+  if (document.getElementById('rememberUserChk')?.checked) {
+    localStorage.setItem('cosia_saved_user', username);
+  } else {
+    localStorage.removeItem('cosia_saved_user');
+  }
 
   if (cloudMode) {
     try {
@@ -546,16 +600,18 @@ async function handleLogin(e) {
       authToken = j.token; currentUser = j.user;
       localStorage.setItem('edupro_user_token', authToken);
       sessionStorage.removeItem('cosia_welcome_shown');
+      toast('✅ Đăng nhập thành công! Chào mừng trở lại');
       await refreshSessionAndCourses(true);
     } catch { showAuthErr('Không kết nối được máy chủ.'); }
   } else {
     const st = getLocalStore();
     const u = st.users.find(x => x.username === username && x.password === password);
-    if (!u) return showAuthErr('Sai tên đăng nhập hoặc mật khẩu (Demo: demo / 1234).');
+    if (!u) return showAuthErr('Sai tài khoản hoặc mật khẩu.');
     if (u.status === 'locked') return showAuthErr('Tài khoản này đã bị khóa.');
     currentUser = u;
     localStorage.setItem('edupro_local_user', username);
     sessionStorage.removeItem('cosia_welcome_shown');
+    toast('✅ Đăng nhập thành công! Chào mừng trở lại');
     await enterApp(true);
   }
 }
@@ -564,9 +620,13 @@ async function handleRegister(e) {
   e.preventDefault();
   document.getElementById('authErr').classList.add('hidden');
   const fullName = document.getElementById('regFullName').value.trim();
-  const username = document.getElementById('regUser').value.trim().toLowerCase();
+  const username = document.getElementById('regUser').value.trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .toLowerCase().replace(/[^a-z0-9_.-]/g, '');
   const contact = document.getElementById('regContact').value.trim();
   const password = document.getElementById('regPass').value;
+  localStorage.setItem('cosia_saved_user', username);
 
   if (cloudMode) {
     try {
@@ -1338,6 +1398,10 @@ setInterval(() => {
 
 // INIT
 (async () => {
+  const savedUser = localStorage.getItem('cosia_saved_user');
+  if (savedUser && document.getElementById('loginUser')) {
+    document.getElementById('loginUser').value = savedUser;
+  }
   applyHolidayTheme();
 
   if (localStorage.getItem('edupro_theme') === 'dark' && !holidayEnabled) {
