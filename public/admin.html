@@ -149,7 +149,7 @@ a { text-decoration: none; color: inherit; }
       <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">💳 Đơn nâng cấp VietQR</button>
       <button class="nav-item" data-tab="keys" onclick="switchTab('keys')">🔑 Mã kích hoạt PRO</button>
       <button class="nav-item" data-tab="promo" onclick="switchTab('promo')">🎟️ Voucher & Thông báo</button>
-      <button class="nav-item" data-tab="config" onclick="switchTab('config')">⚙️ Cấu hình thanh toán</button>
+      <button class="nav-item" data-tab="config" onclick="switchTab('config')">⚙️ Cấu hình & Lễ hội</button>
     </div>
     <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:12px;display:flex;flex-direction:column;gap:6px;">
       <a href="/" target="_blank" class="nav-item" style="background:rgba(59,130,246,.2);color:#93c5fd;">↗ Mở trang Học viên</a>
@@ -271,9 +271,21 @@ a { text-decoration: none; color: inherit; }
         <div id="voucherList"></div>
       </div>
     </section>
-
-    <!-- TAB 6: SYSTEM CONFIG -->
+    <!-- TAB 6: SYSTEM CONFIG & HOLIDAY TOGGLE -->
     <section id="pane-config" class="hidden">
+      <div class="card" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(14,165,233,.04));margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:15px;">🎄 Giao diện Giáng sinh (Midnight Velvet & Champagne Gold)</strong>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Áp dụng đồng bộ cho cả màn hình Đăng nhập và Trang học chính. Tự động đồng bộ ngay khi bật/tắt.</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;cursor:pointer;padding:9px 15px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
+            <input type="checkbox" id="cfgHolidayMode" onchange="saveConfig()" style="width:17px;height:17px;accent-color:#ea580c;">
+            <span>Bật giao diện Giáng sinh</span>
+          </label>
+        </div>
+      </div>
+
       <div class="card">
         <div class="grid-3">
           <div class="form-group"><label>Tên hệ thống</label><input class="form-control" id="cfgSiteName"></div>
@@ -466,7 +478,7 @@ async function reloadAll() {
   const sb = document.getElementById('syncBanner');
   if (cloudMode) {
     sb.className = 'sync-banner live';
-    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Hỗ trợ bán lẻ từng Chủ đề, bù trừ 50% lên Full PRO, giám sát IP & thanh toán VietQR tự động.</span>`;
+    sb.innerHTML = `<span>🟢 <strong>Đã kết nối Cloud Firebase</strong> — Hỗ trợ bán lẻ từng Chủ đề, bù trừ 50% lên Full PRO, giám sát IP & giao diện Lễ hội.</span>`;
   } else {
     sb.className = 'sync-banner local';
     sb.innerHTML = `<span>🟡 <strong>Đang ở chế độ Local (chưa đồng bộ sang máy khác)</strong> — Điền 3 biến Firebase trên Vercel rồi Redeploy để bật Cloud Sync thật.</span>`;
@@ -487,7 +499,7 @@ const TITLES = {
   orders: 'Đơn hàng nâng cấp PRO & Chuyên đề lẻ',
   keys: 'Mã kích hoạt hạng PRO',
   promo: 'Voucher & Thông báo đăng nhập',
-  config: 'Cấu hình thanh toán & Hệ thống'
+  config: 'Cấu hình hệ thống & Giao diện Lễ hội'
 };
 function switchTab(tab) {
   ['courses', 'users', 'orders', 'keys', 'promo', 'config'].forEach(t => document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab));
@@ -496,8 +508,9 @@ function switchTab(tab) {
 }
 
 async function saveCoursesToCloud() {
-  if (appData.config && 'holidayMode' in appData.config) {
-    delete appData.config.holidayMode;
+  const holEl = document.getElementById('cfgHolidayMode');
+  if (holEl && appData.config) {
+    appData.config.holidayMode = Boolean(holEl.checked);
   }
 
   if (cloudMode) {
@@ -1055,6 +1068,9 @@ function addVoucher() {
 
 function loadConfigForm() {
   const c = appData.config || {};
+  const holEl = document.getElementById('cfgHolidayMode');
+  if (holEl) holEl.checked = Boolean(c.holidayMode);
+
   document.getElementById('cfgSiteName').value = c.siteName || 'COSIA PRO';
   document.getElementById('cfgProPrice').value = c.proPrice || 75000;
   document.getElementById('cfgOriginalProPrice').value = c.originalProPrice || 0;
@@ -1068,8 +1084,9 @@ function loadConfigForm() {
 }
 
 function saveConfig() {
-  const nextCfg = {
+  appData.config = {
     ...appData.config,
+    holidayMode: Boolean(document.getElementById('cfgHolidayMode')?.checked),
     siteName: document.getElementById('cfgSiteName').value.trim() || 'COSIA PRO',
     proPrice: Number(document.getElementById('cfgProPrice').value || 75000),
     originalProPrice: Number(document.getElementById('cfgOriginalProPrice').value || 0),
@@ -1081,8 +1098,6 @@ function saveConfig() {
     zalo: document.getElementById('cfgZalo').value.trim(),
     fb: document.getElementById('cfgFb').value.trim()
   };
-  delete nextCfg.holidayMode;
-  appData.config = nextCfg;
   saveCoursesToCloud();
 }
 
