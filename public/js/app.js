@@ -687,10 +687,22 @@ async function enterApp(showAnnouncement = false) {
   document.getElementById('mainApp').classList.remove('hidden');
   updateUserHeader();
 
-  if (!curTopicId && appData.topics.length && appData.topics[0].lessons?.length) {
-    curTopicId = appData.topics[0].id;
-    curLessonId = appData.topics[0].lessons[0].id;
-    curPartIdx = 0;
+  if (!curTopicId && appData.topics.length) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('cosia_last_' + (currentUser?.username || 'guest')) || 'null');
+      const foundT = saved && appData.topics.find(t => t.id === saved.tId);
+      const foundL = foundT && (foundT.lessons || []).find(l => l.id === saved.lId);
+      if (foundT && foundL) {
+        curTopicId = foundT.id;
+        curLessonId = foundL.id;
+        curPartIdx = 0;
+      }
+    } catch {}
+    if (!curTopicId && appData.topics[0].lessons?.length) {
+      curTopicId = appData.topics[0].id;
+      curLessonId = appData.topics[0].lessons[0].id;
+      curPartIdx = 0;
+    }
   }
   if (uiTheme === 'glass3d') {
     showNetflixHub();
@@ -792,6 +804,9 @@ function renderLesson() {
     return;
   }
   curTopicId = topic.id; curLessonId = lesson.id;
+  try {
+    localStorage.setItem('cosia_last_' + (currentUser?.username || 'guest'), JSON.stringify({ tId: topic.id, lId: lesson.id }));
+  } catch {}
   document.getElementById('crumbTopic').textContent = topic.title;
   document.getElementById('crumbLesson').textContent = lesson.title;
 
@@ -960,7 +975,7 @@ function renderTopics() {
           <span class="badge badge-std">${lessons.length} bài</span>
         </div>
       </button>
-      <div>${lessons.map(l => {
+      <div class="${(!q && t.id !== curTopicId) ? 'hidden' : ''}">${lessons.map(l => {
         const pro = isLessonPro(l);
         const hasFreeVideo = Array.isArray(l.videos) && l.videos.some(v => v.tier === 'free');
         const locked = pro && !topicOpen && !hasFreeVideo;
@@ -1342,9 +1357,10 @@ async function redeemProKey() {
     const j = await r.json();
     if (!j.ok) return toast('❌ ' + (j.error || 'Mã không hợp lệ.'));
     currentUser = j.user;
+    closeModal('upgradeModal');
+    showRiceSuccessPopup('Gói Full PRO toàn khóa', key, 0);
     triggerGoldenBurst();
     toast('🍚 Góp gạo thành công! ' + (j.message || 'Đã lên hạng PRO!'));
-    closeModal('upgradeModal');
     await enterApp(false);
   } else {
     const st = getLocalStore();

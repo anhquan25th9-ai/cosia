@@ -230,35 +230,39 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
-    // REDEEM PRO KEY
+    // REDEEM PRO KEY (TRANSACTION-SAFE)
     if (req.method === 'POST' && action === 'redeem') {
-      const auth = requireUser(req);
-      if (!auth) return res.status(401).json({ ok: false, error: 'Vui lòng đăng nhập trước.' });
+      const check = await verifyActiveUser(req, db);
+      if (check.error) return res.status(check.status).json({ ok: false, kicked: Boolean(check.kicked), error: check.error });
       const keyCode = String((req.body && req.body.key) || '').trim().toUpperCase();
       if (!keyCode) return res.status(400).json({ ok: false, error: 'Vui lòng nhập mã kích hoạt Pro.' });
 
-      const keyRef = db.collection('keys').doc(keyCode);
-      const keySnap = await keyRef.get();
-      if (!keySnap.exists) return res.status(404).json({ ok: false, error: 'Mã kích hoạt không tồn tại.' });
-      const keyData = keySnap.data();
-      if (keyData.status === 'locked') return res.status(403).json({ ok: false, error: 'Mã này đã bị khóa.' });
-      if (keyData.usedBy && keyData.usedBy !== auth.username) {
-        return res.status(403).json({ ok: false, error: 'Mã kích hoạt này đã được tài khoản khác sử dụng.' });
-      }
-
       const appData = await getAppDoc(db);
-      const days = Number(keyData.days || appData.config.proDays || 180);
-      const userRef = db.collection('users').doc(auth.username);
-      const userSnap = await userRef.get();
-      const userDoc = userSnap.data();
-      const baseTime = (userDoc.proExpiresAt && userDoc.proExpiresAt > Date.now()) ? userDoc.proExpiresAt : Date.now();
-      const newExpiry = baseTime + days * 86400000;
+      const keyRef = db.collection('keys').doc(keyCode);
+      const userRef = check.ref;
+      const now = Date.now();
 
-      await userRef.update({ tier: 'pro', proExpiresAt: newExpiry });
-      await keyRef.update({ status: 'used', usedBy: auth.username, usedAt: Date.now() });
+      const txRes = await db.runTransaction(async (tx) => {
+        const keySnap = await tx.get(keyRef);
+        if (!keySnap.exists) return { err: 'Mã kích hoạt không tồn tại.', code: 404 };
+        const keyData = keySnap.data();
+        if (keyData.status === 'locked') return { err: 'Mã này đã bị khóa.', code: 403 };
+        if (keyData.status === 'used' || keyData.usedBy) {
+          return { err: 'Mã kích hoạt này đã được sử dụng.', code: 403 };
+        }
+        const userSnap = await tx.get(userRef);
+        const userDoc = userSnap.data();
+        const days = Number(keyData.days || appData.config.proDays || 180);
+        const baseTime = (userDoc.proExpiresAt && userDoc.proExpiresAt > now) ? userDoc.proExpiresAt : now;
+        const newExpiry = baseTime + days * 86400000;
 
-      const updated = { ...userDoc, tier: 'pro', proExpiresAt: newExpiry };
-      return res.status(200).json({ ok: true, user: sanitizeUser(updated), message: `Đã nâng cấp hạng PRO (+${days} ngày)!` });
+        tx.update(userRef, { tier: 'pro', proExpiresAt: newExpiry });
+        tx.update(keyRef, { status: 'used', usedBy: check.auth.username, usedAt: now });
+        return { ok: true, days, updated: { ...userDoc, tier: 'pro', proExpiresAt: newExpiry } };
+      });
+
+      if (txRes.err) return res.status(txRes.code).json({ ok: false, error: txRes.err });
+      return res.status(200).json({ ok: true, user: sanitizeUser(txRes.updated), message: `Đã nâng cấp hạng PRO (+${txRes.days} ngày)!` });
     }
 
     return res.status(400).json({ ok: false, error: 'Action không hợp lệ.' });
