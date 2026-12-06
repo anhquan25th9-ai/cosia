@@ -254,19 +254,23 @@ a { text-decoration: none; color: inherit; }
         <button class="btn btn-primary btn-sm" onclick="saveWelcomeAnnouncement()">💾 Lưu thông báo đăng nhập</button>
       </div>
 
-      <div class="grid-2" style="margin-bottom:10px;">
-  <input class="form-control" id="vCode" placeholder="Mã (VD: NEWUSER)" style="text-transform:uppercase;">
-  <select class="form-control" id="vScope">
-    <option value="ANY">🌐 Áp dụng cho tất cả gói</option>
-    <option value="ALL">⭐ Chỉ gói Full PRO toàn khóa</option>
-  </select>
-</div>
-<div class="grid-2" style="margin-bottom:10px;">
-  <select class="form-control" id="vType"><option value="percent">Giảm %</option><option value="fixed">Giảm tiền (VNĐ)</option></select>
-  <input class="form-control" id="vVal" type="number" placeholder="Giá trị giảm">
-</div>
+      <div class="card">
+        <h4 style="margin-bottom:10px;">🎟️ Mã giảm giá (Voucher)</h4>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input class="form-control" id="vCode" placeholder="Mã (VD: NEWUSER)" style="text-transform:uppercase;">
+          <select class="form-control" id="vScope">
+            <option value="ANY">🌐 Áp dụng cho tất cả gói</option>
+            <option value="ALL">⭐ Chỉ gói Full PRO toàn khóa</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <select class="form-control" id="vType"><option value="percent">Giảm %</option><option value="fixed">Giảm tiền (VNĐ)</option></select>
+          <input class="form-control" id="vVal" type="number" placeholder="Giá trị giảm">
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-bottom:12px;" onclick="addVoucher()">+ Thêm Voucher & Lưu</button>
+        <div id="voucherList"></div>
+      </div>
     </section>
-
     <!-- TAB 6: SYSTEM CONFIG & HOLIDAY TOGGLE -->
     <section id="pane-config" class="hidden">
       <div class="card" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(14,165,233,.04));margin-bottom:16px;">
