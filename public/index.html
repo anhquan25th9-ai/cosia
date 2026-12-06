@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COSIA PRO — Luyện Thi Bấm Máy CASIO Chuyên Sâu</title>
+<title>COSIA PRO </title>
 <style>
 :root {
   --bg: #fffdf5;
@@ -17,7 +17,6 @@
   --mint: #4ade80;
   --coral: #fb7185;
   --cyan: #38bdf8;
-  --violet: #c084fc;
   --border-w: 2.5px;
   --shadow-sm: 3px 3px 0 #0f172a;
   --shadow-md: 5px 5px 0 #0f172a;
@@ -64,20 +63,12 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 1px 1px 0 var(--ink);
 }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-.btn-primary {
-  background: var(--primary); color: var(--ink);
-}
+.btn-primary { background: var(--primary); color: var(--ink); }
 .btn-primary:hover { background: var(--primary-hover); }
-.btn-pro {
-  background: var(--coral); color: var(--ink);
-}
+.btn-pro { background: var(--coral); color: var(--ink); }
 .btn-pro:hover { filter: brightness(1.05); }
-.btn-soft {
-  background: var(--cyan); color: var(--ink);
-}
-.btn-emerald {
-  background: var(--mint); color: var(--ink);
-}
+.btn-soft { background: var(--cyan); color: var(--ink); }
+.btn-emerald { background: var(--mint); color: var(--ink); }
 .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; box-shadow: 2px 2px 0 var(--ink); }
 .btn-sm:active { transform: translate(1.5px, 1.5px); box-shadow: 0.5px 0.5px 0 var(--ink); }
 
@@ -351,6 +342,7 @@ a { color: inherit; text-decoration: none; }
     <div class="tb-right">
       <div class="progress-pill" title="Tiến độ hoàn thành"><span style="color:#059669;">●</span> <span id="progressText">0/0</span></div>
       <button class="btn btn-sm btn-pro" id="upgradeTopBtn" onclick="openUpgradeModal('ALL')">⭐ Nâng cấp PRO</button>
+      <button class="btn btn-sm" onclick="refreshSessionAndCourses(false);toast('🔄 Đã đồng bộ danh sách bài học!');">🔄 Đồng bộ</button>
       <button class="btn btn-sm" onclick="openWelcomeModal()">📢 Thông báo</button>
       <button class="btn btn-sm" onclick="handleLogout()">Thoát</button>
     </div>
@@ -681,7 +673,7 @@ function handleLogout() {
 async function refreshSessionAndCourses(showWelcome = false) {
   try {
     const [cRes, mRes] = await Promise.all([
-      fetch('/api/courses'),
+      fetch('/api/courses?t=' + Date.now(), { cache: 'no-store' }),
       authToken ? fetch('/api/auth?action=me', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
@@ -691,11 +683,16 @@ async function refreshSessionAndCourses(showWelcome = false) {
     const cJson = await cRes.json();
     if (cJson.ok) {
       cloudMode = Boolean(cJson.cloudMode);
+      const src = cJson.appData || cJson.data || cJson;
       appData = {
-        config: cJson.config || {},
-        vouchers: cJson.vouchers || [],
-        topics: cJson.topics || []
+        config: src.config || {},
+        vouchers: Array.isArray(src.vouchers) ? src.vouchers : [],
+        topics: Array.isArray(src.topics) ? src.topics : []
       };
+      if (!cloudMode && !appData.topics.length) {
+        const st = getLocalStore();
+        appData = { config: st.config, vouchers: st.vouchers, topics: st.topics };
+      }
     }
     if (mRes) {
       const mJson = await mRes.json();
@@ -718,8 +715,16 @@ async function refreshSessionAndCourses(showWelcome = false) {
 
   updateUserBadge();
   renderSidebar();
-  if ((appData.topics || []).length && (appData.topics[activeTopicIdx]?.lessons || []).length) {
-    selectLesson(activeTopicIdx, activeLessonIdx, activeVideoIdx);
+
+  if ((appData.topics || []).length) {
+    if (!appData.topics[activeTopicIdx] || !(appData.topics[activeTopicIdx].lessons || []).length) {
+      activeTopicIdx = 0;
+      activeLessonIdx = 0;
+      activeVideoIdx = 0;
+    }
+    if ((appData.topics[activeTopicIdx]?.lessons || []).length) {
+      selectLesson(activeTopicIdx, activeLessonIdx, activeVideoIdx);
+    }
   }
   if (showWelcome && appData.config?.welcomeBody) {
     openWelcomeModal();
@@ -735,8 +740,11 @@ async function enterApp(showWelcome = false) {
 function isFullPro() {
   return currentUser && currentUser.tier === 'pro' && (!currentUser.proExpiresAt || currentUser.proExpiresAt > Date.now());
 }
+function isLessonFree(lesson) {
+  return lesson.tier === 'free' || lesson.isFree === true;
+}
 function hasLessonAccess(topic, lesson) {
-  if (lesson.tier === 'free' || lesson.isFree === true) return true;
+  if (isLessonFree(lesson)) return true;
   if (isFullPro()) return true;
   const unlocked = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics : [];
   return unlocked.includes(topic.id);
@@ -803,13 +811,14 @@ function renderSidebar() {
               const active = (ti === activeTopicIdx && li === activeLessonIdx);
               const unlockedLesson = hasLessonAccess(t, l);
               const isDone = doneSet.has(l.id);
+              const freeTag = isLessonFree(l);
               return `
                 <button class="lesson-item ${active ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="selectLesson(${ti},${li},0);document.getElementById('sidebar').classList.remove('open');">
                   <span style="display:flex;gap:7px;align-items:flex-start;">
                     <span class="l-check">${isDone ? '✔' : (unlockedLesson ? '▶' : '🔒')}</span>
                     <span>${l.title}</span>
                   </span>
-                  <span class="badge ${l.tier === 'free' ? 'badge-free' : 'badge-pro'}" style="flex-shrink:0;">${l.tier === 'free' ? 'Free' : 'PRO'}</span>
+                  <span class="badge ${freeTag ? 'badge-free' : 'badge-pro'}" style="flex-shrink:0;">${freeTag ? 'Free' : 'PRO'}</span>
                 </button>
               `;
             }).join('')}
@@ -849,14 +858,17 @@ function selectLesson(ti, li, vi = 0) {
   const lesson = topic?.lessons?.[li];
   if (!topic || !lesson) return;
 
-  const videos = (lesson.videos && lesson.videos.length) ? lesson.videos : [{ title: 'Nội dung bài học', url: '', files: [] }];
+  const videos = (lesson.videos && lesson.videos.length)
+    ? lesson.videos
+    : [{ title: 'Nội dung bài học', url: lesson.videoUrl || '', files: [] }];
   const currentVid = videos[vi] || videos[0];
   const allowed = hasLessonAccess(topic, lesson);
+  const freeTag = isLessonFree(lesson);
 
   document.getElementById('lessonTopicTag').textContent = topic.title;
   const tierTag = document.getElementById('lessonTierTag');
-  tierTag.className = `badge ${lesson.tier === 'free' ? 'badge-free' : 'badge-pro'}`;
-  tierTag.textContent = lesson.tier === 'free' ? 'Miễn phí' : '⭐ Hạng PRO';
+  tierTag.className = `badge ${freeTag ? 'badge-free' : 'badge-pro'}`;
+  tierTag.textContent = freeTag ? 'Miễn phí' : '⭐ Hạng PRO';
   document.getElementById('lessonTitle').textContent = lesson.title;
 
   const doneSet = getDoneSet();
@@ -1217,10 +1229,11 @@ function contactAdmin(type) {
 // AUTO RESTORE SESSION
 (async function boot() {
   try {
-    const r = await fetch('/api/courses');
+    const r = await fetch('/api/courses?t=' + Date.now(), { cache: 'no-store' });
     const j = await r.json();
-    if (j.ok && j.config?.siteName) {
-      document.getElementById('authSiteName').textContent = j.config.siteName;
+    const src = j.appData || j.data || j;
+    if (j.ok && src?.config?.siteName) {
+      document.getElementById('authSiteName').textContent = src.config.siteName;
     }
   } catch {}
 
