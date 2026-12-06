@@ -33,6 +33,7 @@ module.exports = async (req, res) => {
         basePrice = Number(topic.price);
         packageLabel = topic.title;
       } else {
+        // Bù trừ tiền các chuyên đề lẻ đã thanh toán, giới hạn trần tối đa 50% giá Full PRO
         let rawPaidTopics = 0;
         const ordersSnap = await db.collection('orders').where('username', '==', userAuth.username).get();
         ordersSnap.forEach(d => {
