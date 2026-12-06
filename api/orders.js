@@ -1,5 +1,5 @@
 const {
-  isFirebaseConfigured, getFirebase, requireUser, setCors, getAppDoc, sendTelegram
+  isFirebaseConfigured, getFirebase, verifyActiveUser, setCors, getAppDoc, sendTelegram
 } = require('./_lib');
 
 module.exports = async (req, res) => {
@@ -10,15 +10,17 @@ module.exports = async (req, res) => {
   }
 
   const { db } = getFirebase();
-  const userAuth = requireUser(req);
-  if (!userAuth) return res.status(401).json({ ok: false, error: 'Vui lòng đăng nhập.' });
+  const check = await verifyActiveUser(req, db);
+  if (check.error) {
+    return res.status(check.status).json({ ok: false, kicked: Boolean(check.kicked), error: check.error });
+  }
+  const userAuth = check.auth;
+  const userDoc = check.user;
 
   try {
     if (req.method === 'POST') {
       const { voucherCode, targetTopicId } = req.body || {};
       const appData = await getAppDoc(db);
-      const userSnap = await db.collection('users').doc(userAuth.username).get();
-      const userDoc = userSnap.data();
 
       const target = String(targetTopicId || 'ALL').trim();
       let basePrice = Number(appData.config.proPrice || 75000);

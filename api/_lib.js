@@ -47,8 +47,9 @@ function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(hashBuf, keyBuf);
 }
 
-function signToken(payload) {
-  const data = Buffer.from(JSON.stringify({ ...payload, iat: Date.now() })).toString('base64url');
+function signToken(payload, ttlMs = 7 * 24 * 60 * 60 * 1000) {
+  const now = Date.now();
+  const data = Buffer.from(JSON.stringify({ ...payload, iat: now, exp: now + ttlMs })).toString('base64url');
   const sig = crypto.createHmac('sha256', AUTH_SECRET).update(data).digest('base64url');
   return `${data}.${sig}`;
 }
@@ -57,9 +58,13 @@ function verifyToken(token) {
   if (!token || !token.includes('.')) return null;
   const [data, sig] = token.split('.');
   const expected = crypto.createHmac('sha256', AUTH_SECRET).update(data).digest('base64url');
-  if (sig !== expected) return null;
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
   try {
-    return JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    if (parsed.exp && Date.now() > parsed.exp) return null;
+    return parsed;
   } catch {
     return null;
   }
@@ -79,6 +84,22 @@ function requireAdmin(req) {
 function requireUser(req) {
   const payload = verifyToken(getBearerToken(req));
   return payload && payload.role === 'user' ? payload : null;
+}
+
+async function verifyActiveUser(req, db) {
+  const auth = requireUser(req);
+  if (!auth) return { error: 'Vui lòng đăng nhập.', status: 401 };
+  const ref = db.collection('users').doc(auth.username);
+  const snap = await ref.get();
+  if (!snap.exists) return { error: 'Tài khoản không tồn tại.', status: 401 };
+  const user = snap.data();
+  if (user.status === 'locked') {
+    return { error: 'Tài khoản đã bị khóa.', status: 403, kicked: true };
+  }
+  if (user.activeSessionId && user.activeSessionId !== auth.sessionId) {
+    return { error: 'Tài khoản vừa đăng nhập ở thiết bị khác.', status: 409, kicked: true };
+  }
+  return { auth, user, ref };
 }
 
 function setCors(res) {
@@ -206,6 +227,7 @@ module.exports = {
   getBearerToken,
   requireAdmin,
   requireUser,
+  verifyActiveUser,
   setCors,
   sendTelegram,
   defaultState,

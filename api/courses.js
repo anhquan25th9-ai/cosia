@@ -1,5 +1,5 @@
 const {
-  isFirebaseConfigured, getFirebase, requireUser, requireAdmin, setCors, getAppDoc
+  isFirebaseConfigured, getFirebase, verifyActiveUser, requireAdmin, setCors, getAppDoc
 } = require('./_lib');
 
 module.exports = async (req, res) => {
@@ -20,14 +20,11 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, cloudMode: true, ...appData });
       }
 
-      const userAuth = requireUser(req);
-      if (!userAuth) {
-        return res.status(401).json({ ok: false, error: 'Vui lòng đăng nhập để xem khóa học.' });
+      const check = await verifyActiveUser(req, db);
+      if (check.error) {
+        return res.status(check.status).json({ ok: false, kicked: Boolean(check.kicked), error: check.error });
       }
-
-      const userSnap = await db.collection('users').doc(userAuth.username).get();
-      if (!userSnap.exists) return res.status(401).json({ ok: false, error: 'Tài khoản không tồn tại.' });
-      const u = userSnap.data();
+      const u = check.user;
       const isFullPro = u.tier === 'pro' && (!u.proExpiresAt || u.proExpiresAt > Date.now());
       const unlockedTopics = Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [];
 

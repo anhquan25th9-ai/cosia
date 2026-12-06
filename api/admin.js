@@ -154,7 +154,8 @@ module.exports = async (req, res) => {
 
       if (resetDevices) {
         updates.dailyDeviceSwitches = 0;
-        updates.activeDeviceId = '';
+        updates.lastDeviceId = '';
+        updates.activeSessionId = '';
       }
 
       if (status) {
