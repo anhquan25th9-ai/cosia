@@ -97,17 +97,21 @@ function switchTab(tab) {
   document.getElementById('pageTitle').textContent = TITLES[tab];
 }
 
-async function saveCoursesToCloud() {
+async function saveCoursesToCloud(scope = 'all') {
   const holEl = document.getElementById('cfgHolidayMode');
-  if (holEl && appData.config) {
+  if (holEl && appData.config && (scope === 'all' || scope === 'config')) {
     appData.config.holidayMode = Boolean(holEl.checked);
   }
 
   if (cloudMode) {
+    const payload = {};
+    if (scope === 'all' || scope === 'topics') payload.topics = appData.topics;
+    if (scope === 'all' || scope === 'config') payload.config = appData.config;
+    if (scope === 'all' || scope === 'vouchers') payload.vouchers = appData.vouchers;
     const r = await fetch('/api/courses', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
-      body: JSON.stringify({ topics: appData.topics, config: appData.config, vouchers: appData.vouchers })
+      body: JSON.stringify(payload)
     });
     const j = await r.json();
     if (!j.ok) return toast('❌ Lỗi lưu Cloud: ' + j.error);
@@ -643,7 +647,7 @@ function saveWelcomeAnnouncement() {
     welcomeBody: document.getElementById('cfgWelcomeBody').value.trim(),
     welcomeCode: document.getElementById('cfgWelcomeCode').value.trim().toUpperCase()
   };
-  saveCoursesToCloud();
+  saveCoursesToCloud('config');
 }
 
 function addVoucher() {
@@ -656,7 +660,7 @@ function addVoucher() {
   document.getElementById('vCode').value = '';
   document.getElementById('vVal').value = '';
   renderPromo();
-  saveCoursesToCloud();
+  saveCoursesToCloud('vouchers');
 }
 
 function loadConfigForm() {
@@ -694,7 +698,7 @@ function saveConfig() {
     zalo: document.getElementById('cfgZalo').value.trim(),
     fb: document.getElementById('cfgFb').value.trim()
   };
-  saveCoursesToCloud();
+  saveCoursesToCloud('config');
 }
 
 function removeCustomTheme() {
@@ -702,7 +706,7 @@ function removeCustomTheme() {
   const uiEl = document.getElementById('cfgUiTheme');
   if (uiEl) uiEl.value = 'classic';
   appData.config = { ...appData.config, uiTheme: 'classic' };
-  saveCoursesToCloud();
+  saveCoursesToCloud('config');
   toast('🗑️ Đã gỡ giao diện mới — web đã quay về bản Classic gốc!');
 }
 
