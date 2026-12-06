@@ -12,20 +12,10 @@ module.exports = async (req, res) => {
 
   if (req.method === 'GET' && action === 'status') {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    let holidayMode = false;
-    try {
-      if (isFirebaseConfigured()) {
-        const { db } = getFirebase();
-        const appData = await getAppDoc(db);
-        holidayMode = Boolean(appData?.config?.holidayMode);
-      }
-    } catch (_) {}
-
     return res.status(200).json({
       ok: true,
       cloudMode: isFirebaseConfigured(),
-      hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET),
-      holidayMode
+      hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET)
     });
   }
 
@@ -34,7 +24,12 @@ module.exports = async (req, res) => {
     const expected = process.env.ADMIN_PASSWORD || 'admin123';
     if (pass !== expected) return res.status(401).json({ ok: false, error: 'Sai mật khẩu quản trị.' });
     const token = signToken({ role: 'admin' });
-    return res.status(200).json({ ok: true, token, cloudMode: isFirebaseConfigured(), hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET) });
+    return res.status(200).json({
+      ok: true,
+      token,
+      cloudMode: isFirebaseConfigured(),
+      hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET)
+    });
   }
 
   const adminAuth = requireAdmin(req);
@@ -46,8 +41,7 @@ module.exports = async (req, res) => {
   const { db, bucket } = getFirebase();
 
   try {
-    // QUÉT THƯ MỤC GOOGLE DRIVE BẰNG 1 LINK
-    // QUÉT THƯ MỤC GOOGLE DRIVE BẰNG 1 LINK (XIN TOKEN ĐÚNG SCOPE DRIVE.READONLY)
+    // QUÉT THƯ MỤC GOOGLE DRIVE BẰNG 1 LINK (JWT SCOPE DRIVE.READONLY)
     if (req.method === 'POST' && action === 'scan-drive-folder') {
       const folderUrl = String((req.body && req.body.folderUrl) || '').trim();
       const match = folderUrl.match(/(?:folders\/|[?&]id=)([a-zA-Z0-9_-]{15,})/) || (/^[a-zA-Z0-9_-]{15,}$/.test(folderUrl) ? [null, folderUrl] : null);
@@ -56,7 +50,6 @@ module.exports = async (req, res) => {
       }
       const folderId = match[1];
 
-      // Tự ký JWT bằng Service Account để xin quyền drive.readonly
       const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
       const privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
       const now = Math.floor(Date.now() / 1000);
@@ -161,10 +154,10 @@ module.exports = async (req, res) => {
 
       if (resetDevices) {
         updates.dailyDeviceSwitches = 0;
-        updates.lastDeviceId = '';
+        updates.activeDeviceId = '';
       }
 
-      if (status === 'active' || status === 'locked') {
+      if (status) {
         updates.status = status;
         if (status === 'active') updates.banReason = '';
       }
@@ -175,72 +168,60 @@ module.exports = async (req, res) => {
 
     if (req.method === 'POST' && action === 'approve-order') {
       const { orderCode } = req.body || {};
-      const orderRef = db.collection('orders').doc(String(orderCode));
-      const orderSnap = await orderRef.get();
-      if (!orderSnap.exists) return res.status(404).json({ ok: false, error: 'Không thấy đơn.' });
-      const order = orderSnap.data();
-      if (order.status === 'paid') return res.status(200).json({ ok: true });
+      const oRef = db.collection('orders').doc(String(orderCode).toUpperCase());
+      const oSnap = await oRef.get();
+      if (!oSnap.exists) return res.status(404).json({ ok: false, error: 'Không tìm thấy đơn hàng.' });
+      const order = oSnap.data();
 
-      const now = Date.now();
-      const days = Number(order.days || 180);
-      const targetTopicId = order.targetTopicId || 'ALL';
-      const userRef = db.collection('users').doc(order.username);
-      const userSnap = await userRef.get();
-      if (userSnap.exists) {
-        const u = userSnap.data();
-        if (targetTopicId === 'ALL') {
-          const base = (u.proExpiresAt && u.proExpiresAt > now) ? u.proExpiresAt : now;
-          await userRef.update({ tier: 'pro', proExpiresAt: base + days * 86400000 });
-        } else {
-          await userRef.update({
-            unlockedTopics: admin.firestore.FieldValue.arrayUnion(targetTopicId)
-          });
+      if (order.status !== 'paid') {
+        await oRef.update({ status: 'paid', paidAt: Date.now(), paidAmount: Number(order.finalAmount || 0) });
+        const uRef = db.collection('users').doc(order.username);
+        const uSnap = await uRef.get();
+        if (uSnap.exists) {
+          const u = uSnap.data();
+          if (order.targetTopicId && order.targetTopicId !== 'ALL') {
+            const unlocked = Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [];
+            if (!unlocked.includes(order.targetTopicId)) unlocked.push(order.targetTopicId);
+            await uRef.update({ unlockedTopics: unlocked });
+          } else {
+            const base = (u.proExpiresAt && u.proExpiresAt > Date.now()) ? u.proExpiresAt : Date.now();
+            await uRef.update({ tier: 'pro', proExpiresAt: base + Number(order.days || 180) * 86400000 });
+          }
         }
       }
-      await orderRef.update({ status: 'paid', paidAt: now, paidAmount: order.finalAmount });
       return res.status(200).json({ ok: true });
     }
 
     if (req.method === 'POST' && action === 'create-keys') {
-      const count = Math.min(20, Math.max(1, Number(req.body.count || 1)));
-      const days = Number(req.body.days || 180);
-      const note = String(req.body.note || '').trim();
+      const count = Math.min(50, Math.max(1, Number((req.body && req.body.count) || 1)));
+      const days = Number((req.body && req.body.days) || 180);
+      const note = String((req.body && req.body.note) || '').trim();
       const created = [];
+      const batch = db.batch();
       for (let i = 0; i < count; i++) {
-        const code = 'PRO-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-        const doc = { code, days, note, status: 'active', usedBy: '', createdAt: Date.now() };
-        await db.collection('keys').doc(code).set(doc);
+        const seg = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+        const code = `PRO-${seg()}-${seg()}`;
+        const doc = { code, days, note, status: 'active', usedBy: null, createdAt: Date.now() };
+        batch.set(db.collection('keys').doc(code), doc);
         created.push(doc);
       }
+      await batch.commit();
       return res.status(200).json({ ok: true, keys: created });
     }
 
-    if (req.method === 'POST' && action === 'toggle-key') {
-      const { code } = req.body || {};
-      const ref = db.collection('keys').doc(String(code));
-      const snap = await ref.get();
-      if (!snap.exists) return res.status(404).json({ ok: false, error: 'Không thấy key.' });
-      const next = snap.data().status === 'locked' ? 'active' : 'locked';
-      await ref.update({ status: next });
-      return res.status(200).json({ ok: true, status: next });
-    }
-
     if (req.method === 'POST' && action === 'upload-url') {
-      if (!bucket) {
-        return res.status(400).json({ ok: false, error: 'Chưa điền biến FIREBASE_STORAGE_BUCKET trên Vercel.' });
-      }
+      if (!bucket) return res.status(400).json({ ok: false, error: 'Chưa cấu hình FIREBASE_STORAGE_BUCKET.' });
       const { fileName, contentType, folder } = req.body || {};
-      const safeName = String(fileName || 'file').replace(/[^a-zA-Z0-9._-]/g, '_');
-      const path = `${folder || 'media'}/${Date.now()}_${safeName}`;
-      const file = bucket.file(path);
+      const safeName = `${folder || 'uploads'}/${Date.now()}_${String(fileName || 'file').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const file = bucket.file(safeName);
       const [uploadUrl] = await file.getSignedUrl({
         version: 'v4',
         action: 'write',
         expires: Date.now() + 15 * 60 * 1000,
         contentType: contentType || 'application/octet-stream'
       });
-      const publicUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(path)}?alt=media`;
-      return res.status(200).json({ ok: true, uploadUrl, publicUrl, path });
+      const publicUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(safeName)}?alt=media`;
+      return res.status(200).json({ ok: true, uploadUrl, publicUrl });
     }
 
     return res.status(400).json({ ok: false, error: 'Action không hợp lệ.' });
