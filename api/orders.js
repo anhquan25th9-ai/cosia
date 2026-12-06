@@ -50,8 +50,18 @@ module.exports = async (req, res) => {
       let appliedVoucher = null;
       if (voucherCode) {
         const cleanCode = String(voucherCode).trim().toUpperCase();
-        const found = (appData.vouchers || []).find(v => v.code === cleanCode);
-        if (found) {
+        if (cleanCode) {
+          const found = (appData.vouchers || []).find(v => v.code === cleanCode);
+          if (!found) {
+            return res.status(400).json({ ok: false, error: 'Mã giảm giá không hợp lệ.' });
+          }
+          const scope = found.scope || 'ANY';
+          if (scope !== 'ANY' && scope !== target) {
+            const targetName = scope === 'ALL'
+              ? 'Gói Full PRO toàn khóa'
+              : ((appData.topics || []).find(t => t.id === scope)?.title || 'chuyên đề chỉ định');
+            return res.status(400).json({ ok: false, error: `Mã ${found.code} chỉ áp dụng cho: ${targetName}.` });
+          }
           appliedVoucher = found.code;
           if (found.type === 'percent') finalAmount = Math.max(0, Math.round(finalAmount * (100 - found.value) / 100));
           else finalAmount = Math.max(0, finalAmount - Number(found.value));
@@ -81,6 +91,7 @@ module.exports = async (req, res) => {
         `• Tài khoản: <b>${orderDoc.username}</b> (${orderDoc.fullName})\n` +
         `• Gói: <b>${packageLabel}</b>\n` +
         (creditDeducted > 0 ? `• Đã bù trừ chuyên đề lẻ (tối đa 50%): <b>-${creditDeducted.toLocaleString('vi-VN')}đ</b>\n` : '') +
+        (appliedVoucher ? `• Voucher: <code>${appliedVoucher}</code>\n` : '') +
         `• Thanh toán: <b>${finalAmount.toLocaleString('vi-VN')}đ</b>`
       );
 
