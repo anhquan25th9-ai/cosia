@@ -341,6 +341,44 @@ a { text-decoration: none; color: inherit; }
   </div>
 </div>
 
+<!-- BULK PDF ATTACH MODAL -->
+<div class="modal-backdrop hidden" id="bulkPdfModal">
+  <div class="modal" style="max-width:720px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:17px;">📄 Gắn hàng loạt file PDF vào bài học</h3>
+      <button class="btn btn-sm" onclick="document.getElementById('bulkPdfModal').classList.add('hidden')">✕</button>
+    </div>
+
+    <div style="padding:12px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;margin-bottom:12px;">
+      <label style="display:block;font-size:12.5px;font-weight:700;color:#1d4ed8;margin-bottom:6px;">📁 Quét thư mục Google Drive chứa các file PDF</label>
+      <div style="display:flex;gap:8px;">
+        <input class="form-control" id="pdfFolderInput" placeholder="Dán link Folder Drive chứa file PDF..." style="background:#fff;">
+        <button class="btn btn-primary" style="flex-shrink:0;" id="btnScanPdfDrive" onclick="scanPdfDriveFolder()">🔍 Quét PDF</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Vị trí gắn trong bài học</label>
+      <select class="form-control" id="bulkPdfTargetMode">
+        <option value="download">📥 Mục Tài liệu tải về của bài học (tab Tài liệu)</option>
+        <option value="part">🎬 Thêm thành 1 phần xem đề trực tiếp trong bài học</option>
+      </select>
+    </div>
+
+    <div id="pdfMapTableWrap" style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;">
+      <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px;">Dán link thư mục Drive và bấm <strong>Quét PDF</strong> để hiện danh sách chọn bài học.</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span id="pdfSelectedCount" style="font-size:12.5px;color:var(--muted);font-weight:600;">Đã chọn bài cho 0 file</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="document.getElementById('bulkPdfModal').classList.add('hidden')">Hủy</button>
+        <button class="btn btn-primary" onclick="applyBulkPdfAttach()">💾 Gắn vào bài học & Lưu Cloud</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- GRANT SINGLE TOPIC MODAL FOR USER -->
 <div class="modal-backdrop hidden" id="userTopicsModal">
   <div class="modal" style="max-width:460px;">
@@ -371,6 +409,8 @@ let cloudMode = false, hasStorage = false;
 let appData = { config: {}, vouchers: [], topics: [] };
 let usersList = [], ordersList = [], keysList = [];
 let bulkTargetTopicIdx = 0;
+let pdfBulkTopicIdx = 0;
+let scannedPdfItems = [];
 
 function toast(msg) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
@@ -464,9 +504,9 @@ function switchTab(tab) {
 
 async function saveCoursesToCloud() {
   const holEl = document.getElementById('cfgHolidayMode');
-if (holEl && appData.config) {
-  appData.config.holidayMode = Boolean(holEl.checked);
-}
+  if (holEl && appData.config) {
+    appData.config.holidayMode = Boolean(holEl.checked);
+  }
 
   if (cloudMode) {
     const r = await fetch('/api/courses', {
@@ -569,6 +609,121 @@ async function scanDriveFolder() {
     btn.textContent = '🔍 Quét thư mục';
   }
 }
+
+function openBulkPdfModal(ti) {
+  pdfBulkTopicIdx = ti;
+  scannedPdfItems = [];
+  document.getElementById('pdfFolderInput').value = '';
+  document.getElementById('pdfSelectedCount').textContent = 'Đã chọn bài cho 0 file';
+  document.getElementById('pdfMapTableWrap').innerHTML =
+    '<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px;">Dán link thư mục Drive và bấm <strong>Quét PDF</strong> để hiện danh sách chọn bài học.</div>';
+  document.getElementById('bulkPdfModal').classList.remove('hidden');
+}
+
+async function scanPdfDriveFolder() {
+  const folderUrl = document.getElementById('pdfFolderInput').value.trim();
+  if (!folderUrl) return toast('Vui lòng dán link thư mục Google Drive.');
+  if (!cloudMode || !adminToken) return toast('⚠️ Cần kết nối Cloud Firebase.');
+
+  const btn = document.getElementById('btnScanPdfDrive');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang quét...';
+  try {
+    const r = await fetch('/api/admin?action=scan-drive-folder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+      body: JSON.stringify({ folderUrl })
+    });
+    const j = await r.json();
+    if (!j.ok) return toast('❌ ' + (j.error || 'Lỗi quét thư mục.'));
+
+    const pdfs = (j.files || []).filter(f =>
+      f.mimeType === 'application/pdf' || /\.pdf$/i.test(f.title) || f.mimeType?.includes('document')
+    );
+    const list = pdfs.length ? pdfs : (j.files || []);
+    if (!list.length) return toast('⚠️ Không tìm thấy file nào trong thư mục này.');
+
+    scannedPdfItems = list.map(f => ({
+      name: f.title.endsWith('.pdf') ? f.title : `${f.title}.pdf`,
+      title: f.title,
+      url: f.url,
+      lessonIdx: ''
+    }));
+    renderPdfMapTable();
+    toast(`✅ Đã lấy ${scannedPdfItems.length} file! Hãy chọn bài học tương ứng bên dưới.`);
+  } catch {
+    toast('❌ Lỗi kết nối máy chủ.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔍 Quét PDF';
+  }
+}
+
+function renderPdfMapTable() {
+  const lessons = appData.topics[pdfBulkTopicIdx]?.lessons || [];
+  const optionsHtml = lessons.map((l, idx) => `<option value="${idx}">${idx + 1}. ${l.title}</option>`).join('');
+
+  document.getElementById('pdfMapTableWrap').innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:48%;">File PDF trên Drive</th>
+          <th style="width:52%;">Gắn vào bài học</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${scannedPdfItems.map((item, idx) => `
+          <tr>
+            <td style="font-weight:600;font-size:12.5px;word-break:break-word;">📄 ${item.name}</td>
+            <td>
+              <select class="form-control" style="padding:6px 10px;font-size:12.5px;" onchange="setPdfLessonChoice(${idx}, this.value)">
+                <option value="">-- Không gắn (bỏ qua) --</option>
+                ${optionsHtml}
+              </select>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  updatePdfSelectedCount();
+}
+
+function setPdfLessonChoice(idx, val) {
+  scannedPdfItems[idx].lessonIdx = val;
+  updatePdfSelectedCount();
+}
+
+function updatePdfSelectedCount() {
+  const count = scannedPdfItems.filter(x => x.lessonIdx !== '').length;
+  document.getElementById('pdfSelectedCount').textContent = `Đã chọn bài cho ${count}/${scannedPdfItems.length} file`;
+}
+
+async function applyBulkPdfAttach() {
+  const chosen = scannedPdfItems.filter(x => x.lessonIdx !== '');
+  if (!chosen.length) return toast('Bạn chưa chọn bài học cho file nào.');
+
+  const mode = document.getElementById('bulkPdfTargetMode').value;
+  const lessons = appData.topics[pdfBulkTopicIdx]?.lessons || [];
+
+  chosen.forEach(item => {
+    const lesson = lessons[Number(item.lessonIdx)];
+    if (!lesson) return;
+    if (mode === 'part') {
+      lesson.videos = lesson.videos || [];
+      lesson.videos.push({ title: `Đề/Tài liệu: ${item.title}`, url: item.url, duration: '', files: [] });
+    } else {
+      lesson.files = lesson.files || [];
+      lesson.files.push({ name: item.name, size: 'PDF Drive', type: 'PDF', url: item.url });
+    }
+  });
+
+  document.getElementById('bulkPdfModal').classList.add('hidden');
+  renderCms();
+  await saveCoursesToCloud();
+  toast(`✅ Đã gắn ${chosen.length} file PDF vào các bài học đã chọn!`);
+}
+
 function runBulkImport() {
   const raw = document.getElementById('bulkText').value.trim();
   if (!raw) return toast('Vui lòng dán ít nhất 1 dòng bài học.');
@@ -654,6 +809,7 @@ function renderCms() {
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-sm" onclick="editTopicPrice(${ti})">💰 Giá lẻ</button>
           <button class="btn btn-sm btn-primary" onclick="openBulkModal(${ti})">⚡ Nhập hàng loạt</button>
+          <button class="btn btn-sm btn-soft" onclick="openBulkPdfModal(${ti})">📄 Gắn hàng loạt PDF</button>
           <button class="btn btn-sm btn-soft" onclick="addLesson(${ti})">+ Thêm bài học</button>
           <button class="btn btn-sm btn-danger" onclick="if(confirm('Xóa chủ đề này?')){appData.topics.splice(${ti},1);renderCms();saveCoursesToCloud();}">Xóa chủ đề</button>
         </div>
