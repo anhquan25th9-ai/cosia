@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
 
   const action = (req.query.action || (req.body && req.body.action) || '').toLowerCase();
 
- if (req.method === 'GET' && action === 'status') {
+  if (req.method === 'GET' && action === 'status') {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     let holidayMode = false;
     try {
@@ -45,6 +45,40 @@ module.exports = async (req, res) => {
   const { db, bucket } = getFirebase();
 
   try {
+    // QUÉT THƯ MỤC GOOGLE DRIVE BẰNG 1 LINK
+    if (req.method === 'POST' && action === 'scan-drive-folder') {
+      const folderUrl = String((req.body && req.body.folderUrl) || '').trim();
+      const match = folderUrl.match(/(?:folders\/|[?&]id=)([a-zA-Z0-9_-]{15,})/) || (/^[a-zA-Z0-9_-]{15,}$/.test(folderUrl) ? [null, folderUrl] : null);
+      if (!match) {
+        return res.status(400).json({ ok: false, error: 'Link hoặc ID thư mục Google Drive không hợp lệ.' });
+      }
+      const folderId = match[1];
+      const tokenObj = await admin.app().options.credential.getAccessToken();
+      const q = encodeURIComponent(`'${folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'`);
+      const apiUrl = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+
+      const driveRes = await fetch(apiUrl, {
+        headers: { Authorization: `Bearer ${tokenObj.access_token}` }
+      });
+      const driveData = await driveRes.json();
+
+      if (!driveRes.ok) {
+        const msg = driveData?.error?.message || 'Không truy cập được Drive API.';
+        return res.status(400).json({ ok: false, error: `Lỗi Google Drive: ${msg} (Hãy bật Google Drive API trên Google Cloud & share thư mục).` });
+      }
+
+      const files = (driveData.files || [])
+        .sort((a, b) => a.name.localeCompare(b.name, 'vi', { numeric: true, sensitivity: 'base' }))
+        .map(f => ({
+          id: f.id,
+          title: f.name.replace(/\.[^/.]+$/, '').trim(),
+          url: `https://drive.google.com/file/d/${f.id}/view`,
+          mimeType: f.mimeType
+        }));
+
+      return res.status(200).json({ ok: true, files });
+    }
+
     if (req.method === 'GET' && action === 'dashboard') {
       const [appData, usersSnap, ordersSnap, keysSnap] = await Promise.all([
         getAppDoc(db),
