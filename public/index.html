@@ -16,7 +16,7 @@
     document.documentElement.setAttribute('data-ui', 'glass3d');
   }
 </script>
-<link rel="stylesheet" href="/css/main.css?v=20261206n">
+<link rel="stylesheet" href="/css/main.css?v=20261206q">
 </head>
 <body>
 
@@ -127,6 +127,7 @@
       <button class="btn btn-sm btn-primary" id="guestLoginBtn" onclick="openAuthModal('login')">Đăng nhập</button>
       <button class="btn btn-sm btn-pro" id="upgradeBtn" onclick="openUpgradeModal('ALL')">⭐ Mở PRO</button>
       <button class="btn btn-sm hidden" id="snowToggleBtn" onclick="toggleSnow()" title="Bật/Tắt tuyết rơi">❄️ Tuyết</button>
+      <button class="btn btn-sm hidden" id="qaNotifBtn" onclick="openQaNotifModal()" title="Admin vừa trả lời câu hỏi của bạn" style="position:relative;">💬<span id="qaNotifBadge" class="qa-dot-badge">0</span></button>
       <button class="btn btn-sm" onclick="openWelcomeModal(true)" title="Thông báo từ hệ thống">🔔</button>
       <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">🌙</button>
       <button class="btn btn-sm hidden" id="logoutBtn" onclick="handleLogout()">Thoát</button>
@@ -250,6 +251,7 @@
         <button class="tab-btn active" data-tab="topics" onclick="switchTab('topics')">📚 Bài học</button>
         <button class="tab-btn" data-tab="docs" onclick="switchTab('docs')">📥 Tài liệu</button>
         <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">📝 Ghi chú</button>
+        <button class="tab-btn" data-tab="qa" onclick="switchTab('qa')">💬 Hỏi đáp</button>
       </div>
 
       <div class="progress-wrap">
@@ -287,6 +289,27 @@
         </div>
         <textarea class="notebook-area" id="personalNote" placeholder="Ghi chú của riêng bạn cho bài học này..."></textarea>
       </div>
+
+      <div class="tab-body hidden" id="pane-qa">
+        <div id="qaAskBox" class="hidden" style="margin-bottom:14px;padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">⭐ Đặt câu hỏi cho Admin (Đặc quyền Full PRO)</div>
+          <textarea class="form-control" id="qaInputText" rows="3" maxlength="600" placeholder="Nhập câu hỏi hoặc bước bấm máy bạn đang vướng..."></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <label class="btn btn-sm btn-soft" style="cursor:pointer;">📷 Ảnh<input type="file" accept="image/*" hidden onchange="pickStudentQaImg(this.files[0]);this.value='';"></label>
+              <span id="qaImgPreviewWrap" class="hidden" style="display:inline-flex;align-items:center;gap:4px;">
+                <img id="qaImgPreview" style="height:28px;border-radius:6px;border:1px solid var(--border);">
+                <button class="btn btn-sm btn-danger" style="padding:2px 6px;" onclick="clearStudentQaImg()">✕</button>
+              </span>
+            </div>
+            <button class="btn btn-sm btn-primary" id="btnSendQa" onclick="submitStudentQa()">📤 Gửi câu hỏi</button>
+          </div>
+        </div>
+        <div id="qaProNotice" class="hidden" style="margin-bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.28);font-size:12px;line-height:1.45;">
+          🔒 <strong>Đặt câu hỏi là đặc quyền riêng của Full PRO.</strong> Bạn vẫn xem được đầy đủ giải đáp của chuyên đề này bên dưới.
+        </div>
+        <div id="qaList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
     </aside>
   </main>
 
@@ -294,6 +317,7 @@
     <button class="active" data-mtab="topics" onclick="switchTab('topics')">📚 Bài học</button>
     <button data-mtab="docs" onclick="switchTab('docs')">📥 Tài liệu</button>
     <button data-mtab="notes" onclick="switchTab('notes')">📝 Ghi chú</button>
+    <button data-mtab="qa" onclick="switchTab('qa')">💬 Hỏi đáp</button>
   </nav>
 </div>
 
@@ -499,6 +523,22 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=20261206p"></script>
+<!-- QA REPLY NOTIFICATIONS MODAL -->
+<div class="modal-backdrop hidden" id="qaNotifModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3>💬 Admin vừa trả lời câu hỏi của bạn</h3>
+      <button class="btn btn-sm" onclick="closeModal('qaNotifModal')">✕</button>
+    </div>
+    <div id="qaNotifList" style="display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- IMAGE LIGHTBOX -->
+<div class="modal-backdrop hidden" id="imgLightbox" onclick="closeModal('imgLightbox')" style="z-index:10050;">
+  <img id="imgLightboxSrc" style="max-width:92vw;max-height:88vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.8);">
+</div>
+
+<script src="/js/app.js?v=20261206q"></script>
 </body>
 </html>

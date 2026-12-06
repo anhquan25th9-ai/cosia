@@ -812,9 +812,10 @@ function updateUserHeader() {
 }
 
 function switchTab(tab) {
-  ['topics', 'docs', 'notes'].forEach(t => document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab));
+  ['topics', 'docs', 'notes', 'qa'].forEach(t => document.getElementById('pane-' + t)?.classList.toggle('hidden', t !== tab));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.mobile-nav button').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
+  if (tab === 'qa') loadTopicQa();
 }
 
 function getCurrentObjects() {
@@ -1862,3 +1863,229 @@ document.addEventListener('visibilitychange', async () => {
     }
   } catch {}
 });
+
+
+// ================= STUDENT Q&A (PRO ASK + TOPIC-CLASSIFIED VIEW + UNREAD NOTIF) =================
+let studentQaImg = '';
+let cachedUnreadQa = [];
+
+function compressStudentImage(file, maxW = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Không đọc được ảnh.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File ảnh không hợp lệ.'));
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function openImgLightbox(src) {
+  const el = document.getElementById('imgLightboxSrc');
+  if (el) el.src = src;
+  openModal('imgLightbox');
+}
+
+async function pickStudentQaImg(file) {
+  if (!file) return;
+  try {
+    toast('⏳ Đang nén ảnh...');
+    studentQaImg = await compressStudentImage(file, 900, 0.72);
+    document.getElementById('qaImgPreview').src = studentQaImg;
+    document.getElementById('qaImgPreviewWrap').classList.remove('hidden');
+    toast('✅ Đã đính kèm ảnh!');
+  } catch (e) {
+    toast('❌ ' + (e.message || 'Lỗi chọn ảnh.'));
+  }
+}
+
+function clearStudentQaImg() {
+  studentQaImg = '';
+  document.getElementById('qaImgPreviewWrap')?.classList.add('hidden');
+}
+
+function updateQaNotifBadge(unreadItems) {
+  cachedUnreadQa = Array.isArray(unreadItems) ? unreadItems : [];
+  const btn = document.getElementById('qaNotifBtn');
+  const badge = document.getElementById('qaNotifBadge');
+  if (!btn || !badge) return;
+  if (cachedUnreadQa.length > 0 && currentUser) {
+    badge.textContent = String(cachedUnreadQa.length);
+    btn.classList.remove('hidden');
+  } else {
+    btn.classList.add('hidden');
+  }
+}
+
+async function checkQaUnread() {
+  if (!cloudMode || !authToken || !currentUser) return updateQaNotifBadge([]);
+  try {
+    const r = await fetch('/api/qa?t=' + Date.now(), {
+      headers: { Authorization: 'Bearer ' + authToken },
+      cache: 'no-store'
+    });
+    const j = await r.json();
+    if (j.ok) updateQaNotifBadge(j.unreadItems || []);
+  } catch {}
+}
+
+async function loadTopicQa() {
+  const listEl = document.getElementById('qaList');
+  const askBox = document.getElementById('qaAskBox');
+  const proNotice = document.getElementById('qaProNotice');
+  if (!listEl) return;
+
+  if (!cloudMode) {
+    askBox?.classList.add('hidden');
+    proNotice?.classList.add('hidden');
+    listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">Chế độ Cloud Firebase mới hỗ trợ Hỏi đáp.</div>';
+    return;
+  }
+
+  listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:12.5px;">⏳ Đang tải hỏi đáp chuyên đề...</div>';
+  try {
+    const hdrs = authToken ? { Authorization: 'Bearer ' + authToken } : {};
+    const url = '/api/qa?topicId=' + encodeURIComponent(curTopicId || '') + '&t=' + Date.now();
+    const r = await fetch(url, { headers: hdrs, cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok) {
+      listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px;font-size:12.5px;">${j.error || 'Không tải được hỏi đáp.'}</div>`;
+      return;
+    }
+
+    updateQaNotifBadge(j.unreadItems || []);
+    const canAsk = Boolean(j.canAsk);
+    const canView = Boolean(j.canViewTopic);
+    askBox?.classList.toggle('hidden', !canAsk);
+    proNotice?.classList.toggle('hidden', canAsk || !canView);
+
+    if (!canView && (!j.items || !j.items.length)) {
+      const cur = getCurrentObjects();
+      const tPrice = Number(cur.topic?.price || 0);
+      listEl.innerHTML = `<div style="text-align:center;padding:26px 14px;border:1px dashed var(--border);border-radius:14px;">
+        <div style="font-size:28px;margin-bottom:8px;">🔒</div>
+        <div style="font-size:14px;font-weight:800;margin-bottom:6px;">Kho Hỏi đáp &amp; Giải đáp Chuyên đề</div>
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+          Mua lẻ chuyên đề này${tPrice ? ' (' + fmtVND(tPrice) + ')' : ''} để <b>xem toàn bộ giải đáp</b>, hoặc nâng cấp <b>Full PRO</b> để được <b>đặt câu hỏi trực tiếp cho Admin</b>!
+        </p>
+        <button class="btn btn-sm btn-pro" onclick="openUpgradeModal('${curTopicId || 'ALL'}')">⭐ Mở khóa ngay</button>
+      </div>`;
+      return;
+    }
+
+    const items = Array.isArray(j.items) ? j.items : [];
+    if (!items.length) {
+      listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">Chưa có câu hỏi nào được giải đáp trong chuyên đề này.</div>';
+      return;
+    }
+
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    listEl.innerHTML = items.map(q => {
+      const isAns = q.status === 'answered';
+      return `<div class="qa-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div>
+            ${q.pinned ? '<span class="badge badge-pro" style="margin-right:4px;">📌 Ghim</span>' : ''}
+            <strong style="font-size:12.5px;">${esc(q.fullName)}</strong>
+            <span style="font-size:11px;color:var(--muted);margin-left:4px;">• ${q.createdAt ? new Date(q.createdAt).toLocaleDateString('vi-VN') : ''}</span>
+          </div>
+          <span class="badge ${isAns ? 'badge-free' : 'badge-std'}">${isAns ? 'Đã giải đáp' : '⏳ Chờ Admin'}</span>
+        </div>
+        ${q.lessonTitle ? `<div style="font-size:11px;color:var(--muted);">Bài: ${esc(q.lessonTitle)}</div>` : ''}
+        <div style="white-space:pre-wrap;line-height:1.5;">${esc(q.questionText)}</div>
+        ${q.questionImage ? `<div><img class="qa-img-thumb" src="${q.questionImage}" onclick="openImgLightbox(this.src)" alt="Ảnh câu hỏi"></div>` : ''}
+        ${isAns ? `<div class="qa-reply-box">
+          <div style="font-weight:800;color:#10b981;margin-bottom:4px;">👑 Admin giải đáp:</div>
+          <div style="white-space:pre-wrap;">${esc(q.replyText)}</div>
+          ${q.replyImage ? `<div style="margin-top:8px;"><img class="qa-img-thumb" src="${q.replyImage}" onclick="openImgLightbox(this.src)" alt="Ảnh lời giải"></div>` : ''}
+        </div>` : ''}
+      </div>`;
+    }).join('');
+  } catch {
+    listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:12.5px;">Lỗi kết nối máy chủ.</div>';
+  }
+}
+
+async function submitStudentQa() {
+  const txtEl = document.getElementById('qaInputText');
+  const questionText = (txtEl?.value || '').trim();
+  if (!questionText) return toast('⚠️ Vui lòng nhập nội dung câu hỏi.');
+  const btn = document.getElementById('btnSendQa');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang gửi...';
+  try {
+    const cur = getCurrentObjects();
+    const r = await fetch('/api/qa?action=ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
+      body: JSON.stringify({
+        topicId: cur.topic?.id || curTopicId || '',
+        topicTitle: cur.topic?.title || '',
+        lessonId: cur.lesson?.id || curLessonId || '',
+        lessonTitle: cur.lesson?.title || '',
+        questionText,
+        questionImage: studentQaImg || ''
+      })
+    });
+    const j = await r.json();
+    if (!j.ok) return toast('❌ ' + (j.error || 'Không gửi được câu hỏi.'));
+    txtEl.value = '';
+    clearStudentQaImg();
+    toast('✅ Đã gửi câu hỏi cho Admin! Khi có giải đáp sẽ hiện thông báo.');
+    await loadTopicQa();
+  } catch {
+    toast('❌ Lỗi kết nối máy chủ.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📤 Gửi câu hỏi';
+  }
+}
+
+function openQaNotifModal() {
+  const box = document.getElementById('qaNotifList');
+  if (!box) return;
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if (!cachedUnreadQa.length) {
+    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">Bạn đã xem hết các giải đáp mới.</div>';
+  } else {
+    box.innerHTML = cachedUnreadQa.map(q => `
+      <div class="qa-card" style="cursor:pointer;" onclick="jumpToQaReply('${q.assignedTopicId}','${q.lessonId}')">
+        <div style="font-size:11.5px;color:#38bdf8;font-weight:700;">👑 Admin đã trả lời • ${esc(q.lessonTitle || 'Chuyên đề')}</div>
+        <div style="font-size:12.5px;font-weight:700;">"${esc(q.questionText.slice(0, 90))}"</div>
+        <div style="font-size:12px;color:var(--muted);">${esc((q.replyText || 'Có ảnh lời giải đính kèm').slice(0, 120))}</div>
+      </div>
+    `).join('');
+  }
+  openModal('qaNotifModal');
+  if (cachedUnreadQa.length && authToken) {
+    const ids = cachedUnreadQa.map(x => x.id);
+    fetch('/api/qa?action=mark-read', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
+      body: JSON.stringify({ ids })
+    }).catch(() => {});
+    updateQaNotifBadge([]);
+  }
+}
+
+function jumpToQaReply(topicId, lessonId) {
+  closeModal('qaNotifModal');
+  if (topicId) curTopicId = topicId;
+  if (lessonId) curLessonId = lessonId;
+  showPlayerWorkspace();
+  renderLesson();
+  switchTab('qa');
+}
+
+// Check unread Q&A replies shortly after app loads
+setTimeout(() => { checkQaUnread(); }, 1800);

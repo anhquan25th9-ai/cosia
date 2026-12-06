@@ -813,3 +813,28 @@ html[data-ui="glass3d"] input:-webkit-autofill:focus {
   background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.18), transparent 65%);
 }
 .nf-card:hover::after { opacity: 1; }
+
+
+/* Q&A STYLES */
+.qa-dot-badge {
+  position: absolute; top: -5px; right: -5px;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px; background: #ef4444; color: #fff;
+  font-size: 10px; font-weight: 900; display: grid; place-items: center;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.6);
+}
+.qa-card {
+  padding: 12px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 13px; display: flex; flex-direction: column; gap: 8px;
+}
+.qa-reply-box {
+  padding: 10px 12px; border-radius: 11px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 12.5px; line-height: 1.5;
+}
+.qa-img-thumb {
+  max-width: 100%; max-height: 170px; border-radius: 10px;
+  border: 1px solid var(--border); cursor: zoom-in; object-fit: contain;
+}

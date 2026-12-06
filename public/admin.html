@@ -38,6 +38,10 @@
       <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">💳 Đơn nâng cấp VietQR</button>
       <button class="nav-item" data-tab="keys" onclick="switchTab('keys')">🔑 Mã kích hoạt PRO</button>
       <button class="nav-item" data-tab="promo" onclick="switchTab('promo')">🎟️ Voucher & Thông báo</button>
+      <button class="nav-item" data-tab="qa" onclick="switchTab('qa')" style="justify-content:space-between;">
+        <span>💬 Hỏi đáp PRO</span>
+        <span id="qaPendingBadge" class="hidden" style="background:#ef4444;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;">0</span>
+      </button>
       <button class="nav-item" data-tab="config" onclick="switchTab('config')">⚙️ Cấu hình & Lễ hội</button>
     </div>
     <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:12px;display:flex;flex-direction:column;gap:6px;">
@@ -164,6 +168,31 @@
         <div id="voucherList"></div>
       </div>
     </section>
+
+    <!-- TAB QA: HỎI ĐÁP PRO & PHÂN LOẠI CHUYÊN ĐỀ -->
+    <section id="pane-qa" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h4 style="font-size:15px;font-weight:800;">💬 Quản lý Hỏi đáp học viên Full PRO</h4>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Khi trả lời, bạn chọn đúng <b>Chuyên đề phân loại</b> — chỉ học viên Full PRO và khách mua lẻ đúng chuyên đề đó mới xem được giải đáp.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="qaFilterStatus" class="form-control" style="width:auto;" onchange="renderAdminQa()">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="pending">🔴 Chưa trả lời</option>
+              <option value="answered">✅ Đã trả lời</option>
+            </select>
+            <select id="qaFilterTopic" class="form-control" style="width:auto;max-width:220px;" onchange="renderAdminQa()">
+              <option value="all">Tất cả chuyên đề</option>
+            </select>
+            <button class="btn btn-sm" onclick="loadAdminQa()">🔄 Tải lại</button>
+          </div>
+        </div>
+        <div id="adminQaList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </section>
+
     <!-- TAB 6: SYSTEM CONFIG & HOLIDAY TOGGLE -->
     <section id="pane-config" class="hidden">
       <div class="card" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(14,165,233,.04));margin-bottom:16px;">
@@ -316,6 +345,6 @@
   </div>
 </div>
 
-<script src="/js/admin.js?v=20261206p"></script>
+<script src="/js/admin.js?v=20261206q"></script>
 </body>
 </html>

@@ -102,6 +102,7 @@ async function reloadAll() {
   if (elMonth) elMonth.textContent = fmtVND(revMonth);
 
   renderCms(); renderUsers(); renderOrders(); renderKeys(); renderPromo(); loadConfigForm();
+  loadAdminQa();
 }
 
 const TITLES = {
@@ -110,12 +111,14 @@ const TITLES = {
   orders: 'Đơn hàng nâng cấp PRO & Chuyên đề lẻ',
   keys: 'Mã kích hoạt hạng PRO',
   promo: 'Voucher & Thông báo đăng nhập',
+  qa: 'Hỏi đáp học viên PRO & Phân loại Chuyên đề',
   config: 'Cấu hình hệ thống & Giao diện Lễ hội'
 };
 function switchTab(tab) {
-  ['courses', 'users', 'orders', 'keys', 'promo', 'config'].forEach(t => document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab));
+  ['courses', 'users', 'orders', 'keys', 'promo', 'qa', 'config'].forEach(t => document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab));
   document.querySelectorAll('.nav-item[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.getElementById('pageTitle').textContent = TITLES[tab];
+  if (tab === 'qa') loadAdminQa();
 }
 
 async function saveCoursesToCloud(scope = 'all') {
@@ -783,4 +786,181 @@ function toggleVideoTier(ti, li, vi) {
   }
   renderCms();
   saveCoursesToCloud('topics');
+}
+
+
+// ================= ADMIN Q&A MANAGEMENT =================
+let adminQaItems = [];
+const adminReplyImages = {};
+
+function compressImageFile(file, maxW = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Không đọc được ảnh.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File ảnh không hợp lệ.'));
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = cv.toDataURL('image/jpeg', quality);
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function loadAdminQa() {
+  if (!cloudMode || !adminToken) return;
+  try {
+    const r = await fetch('/api/qa?t=' + Date.now(), {
+      headers: { Authorization: 'Bearer ' + adminToken },
+      cache: 'no-store'
+    });
+    const j = await r.json();
+    if (j.ok) {
+      adminQaItems = Array.isArray(j.items) ? j.items : [];
+      const pending = adminQaItems.filter(q => q.status !== 'answered').length;
+      const badge = document.getElementById('qaPendingBadge');
+      if (badge) {
+        badge.textContent = String(pending);
+        badge.classList.toggle('hidden', pending === 0);
+      }
+      renderAdminQa();
+    }
+  } catch {}
+}
+
+function renderAdminQa() {
+  const topicSel = document.getElementById('qaFilterTopic');
+  if (topicSel) {
+    const prev = topicSel.value || 'all';
+    topicSel.innerHTML = `<option value="all">Tất cả chuyên đề</option>` +
+      (appData.topics || []).map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+    topicSel.value = prev;
+  }
+
+  const stFilter = document.getElementById('qaFilterStatus')?.value || 'all';
+  const tpFilter = document.getElementById('qaFilterTopic')?.value || 'all';
+
+  const list = adminQaItems
+    .filter(q => stFilter === 'all' || (stFilter === 'pending' ? q.status !== 'answered' : q.status === 'answered'))
+    .filter(q => tpFilter === 'all' || (q.assignedTopicId || q.topicId) === tpFilter)
+    .sort((a, b) => (a.status === 'pending' ? -1 : 1) - (b.status === 'pending' ? -1 : 1) || (b.createdAt || 0) - (a.createdAt || 0));
+
+  const container = document.getElementById('adminQaList');
+  if (!container) return;
+
+  if (!list.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:26px;font-size:13px;">Chưa có câu hỏi nào phù hợp bộ lọc.</div>';
+    return;
+  }
+
+  const topicOpts = (selectedId) => (appData.topics || []).map(t =>
+    `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>${t.title}</option>`
+  ).join('');
+
+  container.innerHTML = list.map(q => {
+    const isAns = q.status === 'answered';
+    const curAssigned = q.assignedTopicId || q.topicId || ((appData.topics && appData.topics[0]) ? appData.topics[0].id : '');
+    const previewImg = adminReplyImages[q.id] || q.replyImage || '';
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<div style="border:1px solid ${isAns ? 'var(--border)' : '#f59e0b'};background:var(--surface-2);border-radius:14px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+        <div>
+          <span class="badge ${isAns ? 'badge-free' : 'badge-pro'}">${isAns ? '✅ Đã trả lời' : '🔴 Chưa trả lời'}</span>
+          ${q.pinned ? '<span class="badge badge-blue" style="margin-left:4px;">📌 Đã ghim</span>' : ''}
+          <strong style="margin-left:6px;font-size:13.5px;">${esc(q.fullName)}</strong>
+          <code style="font-size:11.5px;color:var(--muted);">@${esc(q.username)}</code>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Hỏi ở bài: <strong>${esc(q.lessonTitle || q.topicTitle || '—')}</strong> • ${q.createdAt ? new Date(q.createdAt).toLocaleString('vi-VN') : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" onclick="togglePinQa('${q.id}')">${q.pinned ? 'Bỏ ghim' : '📌 Ghim'}</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteQa('${q.id}')">🗑️ Xóa</button>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;margin-bottom:10px;">${esc(q.questionText)}</div>
+      ${q.questionImage ? `<div style="margin-bottom:10px;"><a href="${q.questionImage}" target="_blank"><img src="${q.questionImage}" style="max-height:180px;border-radius:10px;border:1px solid var(--border);"></a></div>` : ''}
+
+      <div style="display:grid;grid-template-columns:1fr;gap:8px;padding-top:10px;border-top:1px dashed var(--border);">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label style="font-size:12px;font-weight:700;white-space:nowrap;">📂 Phân loại vào Chuyên đề (chỉ khách mua chuyên đề này & PRO xem):</label>
+          <select id="qaTopic_${q.id}" class="form-control" style="flex:1;min-width:220px;">${topicOpts(curAssigned)}</select>
+        </div>
+        <textarea id="qaReply_${q.id}" class="form-control" rows="3" placeholder="Nhập câu trả lời của Admin...">${esc(q.replyText || '')}</textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label class="btn btn-sm btn-soft" style="cursor:pointer;">📷 Đính kèm ảnh lời giải<input type="file" accept="image/*" hidden onchange="pickAdminReplyImg('${q.id}', this.files[0]);this.value='';"></label>
+            ${previewImg ? `<img src="${previewImg}" style="height:40px;border-radius:6px;border:1px solid var(--border);"> <button class="btn btn-sm btn-danger" onclick="clearAdminReplyImg('${q.id}')">Bỏ ảnh</button>` : ''}
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="submitAdminReply('${q.id}')">📤 ${isAns ? 'Cập nhật trả lời & phân loại' : 'Gửi trả lời & Phân loại'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function pickAdminReplyImg(qid, file) {
+  if (!file) return;
+  try {
+    toast('⏳ Đang nén ảnh...');
+    adminReplyImages[qid] = await compressImageFile(file, 900, 0.72);
+    renderAdminQa();
+    toast('✅ Đã đính kèm ảnh lời giải!');
+  } catch (e) {
+    toast('❌ ' + (e.message || 'Lỗi chọn ảnh'));
+  }
+}
+
+function clearAdminReplyImg(qid) {
+  adminReplyImages[qid] = '';
+  const q = adminQaItems.find(x => x.id === qid);
+  if (q) q.replyImage = '';
+  renderAdminQa();
+}
+
+async function submitAdminReply(qid) {
+  const replyText = (document.getElementById('qaReply_' + qid)?.value || '').trim();
+  const assignedTopicId = document.getElementById('qaTopic_' + qid)?.value || '';
+  const q = adminQaItems.find(x => x.id === qid);
+  const replyImage = adminReplyImages[qid] !== undefined ? adminReplyImages[qid] : (q?.replyImage || '');
+  if (!replyText && !replyImage) return toast('⚠️ Vui lòng nhập nội dung trả lời hoặc đính kèm ảnh.');
+
+  const r = await fetch('/api/qa?action=reply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ id: qid, replyText, replyImage, assignedTopicId })
+  });
+  const j = await r.json();
+  if (!j.ok) return toast('❌ ' + (j.error || 'Gửi trả lời thất bại.'));
+  delete adminReplyImages[qid];
+  toast('✅ Đã trả lời & phân loại vào chuyên đề thành công!');
+  await loadAdminQa();
+}
+
+async function togglePinQa(qid) {
+  const r = await fetch('/api/qa?action=toggle-pin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ id: qid })
+  });
+  const j = await r.json();
+  if (j.ok) await loadAdminQa();
+}
+
+async function deleteQa(qid) {
+  if (!confirm('Xóa vĩnh viễn câu hỏi này?')) return;
+  const r = await fetch('/api/qa?action=delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+    body: JSON.stringify({ id: qid })
+  });
+  const j = await r.json();
+  if (j.ok) { toast('🗑️ Đã xóa câu hỏi.'); await loadAdminQa(); }
 }
