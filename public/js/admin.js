@@ -629,9 +629,10 @@ function renderPromo() {
   }
 
   document.getElementById('voucherList').innerHTML = (appData.vouchers || []).map((v, i) => `
-    <span class="badge badge-blue" style="margin:0 6px 6px 0;padding:6px 10px;">
-      ${v.code} (${v.type === 'percent' ? '-' + v.value + '%' : '-' + fmtVND(v.value)}) • <strong>${getVoucherScopeLabel(v.scope)}</strong>
-      <button onclick="appData.vouchers.splice(${i},1);renderPromo();saveCoursesToCloud();" style="margin-left:6px;color:var(--danger);">✕</button>
+    <span class="badge ${v.showInWelcome ? 'badge-green' : 'badge-blue'}" style="margin:0 6px 6px 0;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;">
+      <span><strong>${v.code}</strong> (${v.type === 'percent' ? '-' + v.value + '%' : '-' + fmtVND(v.value)}) • ${getVoucherScopeLabel(v.scope)}</span>
+      <button onclick="appData.vouchers[${i}].showInWelcome=!appData.vouchers[${i}].showInWelcome;renderPromo();saveCoursesToCloud();" style="padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:${v.showInWelcome ? '#10b981' : 'rgba(15,23,42,.08)'};color:${v.showInWelcome ? '#fff' : 'inherit'};">${v.showInWelcome ? '📢 Đang hiện TB' : '🔇 Ẩn ở TB'}</button>
+      <button onclick="appData.vouchers.splice(${i},1);renderPromo();saveCoursesToCloud();" style="color:var(--danger);font-weight:800;">✕</button>
     </span>`).join('');
 }
 

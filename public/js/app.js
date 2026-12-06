@@ -332,12 +332,33 @@ function openWelcomeModal(force = false) {
   document.getElementById('welcomeBodyText').textContent =
     c.welcomeBody || 'Tài khoản hạng Thường được xem miễn phí các bài học thử. Bạn có thể mua lẻ từng chuyên đề hoặc nâng cấp Full PRO để mở khóa toàn bộ video bấm máy CASIO, đề luyện tập và đáp án chi tiết.';
 
-  const code = String(c.welcomeCode || '').trim();
+  const pinnedVouchers = (appData.vouchers || []).filter(v => v.showInWelcome);
+  const fallbackCode = String(c.welcomeCode || '').trim().toUpperCase();
+  const displayList = pinnedVouchers.length
+    ? pinnedVouchers
+    : (fallbackCode ? [((appData.vouchers || []).find(v => v.code === fallbackCode) || { code: fallbackCode })] : []);
+
   const codeWrap = document.getElementById('welcomeCodeWrap');
-  if (code && !isPro) {
-    document.getElementById('welcomeCodeText').textContent = code;
+  if (displayList.length && !isPro) {
+    codeWrap.innerHTML = displayList.map(v => {
+      const valTxt = v.value
+        ? (v.type === 'percent' ? `Giảm ${v.value}%` : `Giảm ${fmtVND(v.value)}`)
+        : 'Mã ưu đãi đặc biệt';
+      const scopeTxt = !v.scope || v.scope === 'ANY'
+        ? 'Mọi gói'
+        : (v.scope === 'ALL' ? 'Full PRO' : ((appData.topics || []).find(t => t.id === v.scope)?.title || 'Chuyên đề lẻ'));
+      const targetPkg = (!v.scope || v.scope === 'ANY') ? 'ALL' : v.scope;
+      return `<div class="welcome-promo-box" style="margin-bottom:0;">
+        <div>
+          <div style="font-size:11.5px;color:var(--muted);font-weight:600;">🎁 ${valTxt} • ${scopeTxt}</div>
+          <strong style="font-size:16px;color:var(--primary);font-family:var(--mono);letter-spacing:.04em;">${v.code}</strong>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="copyWelcomeCode('${v.code}','${targetPkg}')">📋 Dùng ngay</button>
+      </div>`;
+    }).join('');
     codeWrap.classList.remove('hidden');
   } else {
+    codeWrap.innerHTML = '';
     codeWrap.classList.add('hidden');
   }
 
@@ -353,12 +374,12 @@ function closeWelcomeModal() {
   closeModal('welcomeModal');
 }
 
-function copyWelcomeCode() {
-  const code = document.getElementById('welcomeCodeText').textContent.trim();
+function copyWelcomeCode(codeArg, targetPkg = 'ALL') {
+  const code = String(codeArg || '').trim();
   if (!code) return;
   navigator.clipboard?.writeText(code);
   closeWelcomeModal();
-  openUpgradeModal('ALL');
+  openUpgradeModal(targetPkg || 'ALL');
   document.getElementById('voucherInput').value = code;
   previewVoucher();
   toast(`✅ Đã áp dụng mã ${code}!`);
