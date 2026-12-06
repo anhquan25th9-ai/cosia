@@ -1034,7 +1034,7 @@ function triggerGoldenBurst() {
   requestAnimationFrame(loop);
 })();
 
-// ================= DEVICE ID & F12 KEYBOARD PROTECTION (3 STRIKES) =================
+// ================= DEVICE ID & ANTI-INSPECT / RIGHT-CLICK PROTECTION =================
 function getDeviceId() {
   let id = localStorage.getItem('cosia_device_id');
   if (!id) {
@@ -1051,9 +1051,12 @@ function isAdminBrowser() {
 async function handleF12Violation(reason) {
   if (isAdminBrowser() || isBanning || !currentUser) return;
   const now = Date.now();
-  if (now - lastStrikeTime < 1500) return;
+  if (now - lastStrikeTime < 1800) return;
   lastStrikeTime = now;
   f12StrikeCount += 1;
+
+  // Ngắt ngay luồng video/iframe ngay từ lần vi phạm đầu tiên để chống lấy link
+  if (typeof resetPlayers === 'function') resetPlayers();
 
   if (f12StrikeCount >= 3) {
     isBanning = true;
@@ -1073,21 +1076,50 @@ async function handleF12Violation(reason) {
     }
     setTimeout(() => { handleLogout(); isBanning = false; f12StrikeCount = 0; }, 1200);
   } else {
-    toast(`⚠️ Cảnh báo (${f12StrikeCount}/3): Không mở F12 / DevTools! Đủ 3 lần tài khoản sẽ bị khóa tự động.`);
+    toast(`⚠️ Cảnh báo (${f12StrikeCount}/3): Nghiêm cấm chuột phải Inspect / DevTools! Đủ 3 lần tài khoản sẽ tự khóa.`);
   }
 }
 
+// 1. Chặn menu chuột phải trên toàn bộ trang (trừ Admin)
+document.addEventListener('contextmenu', (e) => {
+  if (isAdminBrowser()) return;
+  e.preventDefault();
+});
+
+// 2. Chặn toàn bộ phím tắt DevTools & Xem nguồn trang
 document.addEventListener('keydown', (e) => {
   if (isAdminBrowser()) return;
   if (
     e.key === 'F12' ||
     (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'K'].includes(e.key.toUpperCase())) ||
-    (e.ctrlKey && e.key.toUpperCase() === 'U')
+    (e.ctrlKey && ['U', 'S'].includes(e.key.toUpperCase()))
   ) {
     e.preventDefault();
     handleF12Violation('Bấm phím tắt F12 / DevTools');
   }
 });
+
+// 3. Tự động phát hiện khi học viên mở Inspect qua menu trình duyệt hoặc chuột phải
+setInterval(() => {
+  if (isAdminBrowser() || !currentUser || isBanning) return;
+
+  const isDesktop = window.innerWidth >= 960;
+  const widthDiff = window.outerWidth - window.innerWidth > 170;
+  const heightDiff = window.outerHeight - window.innerHeight > 170;
+
+  let consoleOpened = false;
+  const bait = new Image();
+  Object.defineProperty(bait, 'id', {
+    get() {
+      consoleOpened = true;
+    }
+  });
+  console.debug(bait);
+
+  if ((isDesktop && (widthDiff || heightDiff)) || consoleOpened) {
+    handleF12Violation('Mở DevTools Inspect qua trình duyệt');
+  }
+}, 2000);
 
 // ================= LESSON COMPLETION PROGRESS =================
 function getCompletedLessons() {
