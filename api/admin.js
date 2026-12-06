@@ -10,24 +10,22 @@ module.exports = async (req, res) => {
   const action = (req.query.action || (req.body && req.body.action) || '').toLowerCase();
 
   if (req.method === 'GET' && action === 'status') {
-  let holidayMode = false;
-  try {
-    if (isFirebaseConfigured()) {
-      const db = getFirestore(); // hoặc hàm lấy db/courseData đang dùng ở đầu file api/admin.js
-      const snap = await db.collection('config').doc('main').get(); // đổi tên collection/doc nếu dự án bạn đặt tên khác
-      if (snap.exists) {
-        holidayMode = Boolean(snap.data()?.holidayMode);
+    let holidayMode = false;
+    try {
+      if (isFirebaseConfigured()) {
+        const { db } = getFirebase();
+        const appData = await getAppDoc(db);
+        holidayMode = Boolean(appData?.config?.holidayMode);
       }
-    }
-  } catch (_) {}
+    } catch (_) {}
 
-  return res.status(200).json({
-    ok: true,
-    cloudMode: isFirebaseConfigured(),
-    hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET),
-    holidayMode
-  });
-}
+    return res.status(200).json({
+      ok: true,
+      cloudMode: isFirebaseConfigured(),
+      hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET),
+      holidayMode
+    });
+  }
 
   if (req.method === 'POST' && action === 'login') {
     const pass = String((req.body && req.body.password) || '');
