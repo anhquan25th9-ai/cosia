@@ -14,6 +14,7 @@ module.exports = async (req, res) => {
 
   try {
     if (req.method === 'GET') {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
       const appData = await getAppDoc(db);
       const adminAuth = requireAdmin(req);
       if (adminAuth) {
