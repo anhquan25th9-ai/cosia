@@ -38,12 +38,17 @@ module.exports = async (req, res) => {
             return {
               ...l,
               locked: true,
-              videos: (l.videos || []).map(v => ({
-                title: v.title,
-                duration: v.duration || '',
-                url: '',
-                files: (v.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
-              })),
+              videos: (l.videos || []).map(v => {
+                if (v.tier === 'free') return { ...v, locked: false };
+                return {
+                  title: v.title,
+                  duration: v.duration || '',
+                  tier: v.tier || 'pro',
+                  locked: true,
+                  url: '',
+                  files: (v.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
+                };
+              }),
               files: (l.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, url: '' }))
             };
           })

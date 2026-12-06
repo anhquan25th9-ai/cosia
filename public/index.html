@@ -1600,13 +1600,18 @@ function renderLesson() {
   cb.textContent = proLesson ? '⭐ HẠNG PRO' : 'MIỄN PHÍ';
   cb.className = 'badge ' + (proLesson ? 'badge-pro' : 'badge-free');
 
-  const allowed = canAccess(lesson, topic.id);
+  const lessonAllowed = canAccess(lesson, topic.id);
   const videos = lesson.videos || [];
   if (curPartIdx >= videos.length) curPartIdx = 0;
+  const curPartObj = videos[curPartIdx] || {};
+  const allowed = lessonAllowed || curPartObj.tier === 'free';
 
-  document.getElementById('partsStrip').innerHTML = videos.map((v, i) =>
-    `<button class="part-chip ${i === curPartIdx ? 'active' : ''}" onclick="selectPart(${i})">${i + 1}. ${v.title}${v.duration ? ' (' + v.duration + ')' : ''}</button>`
-  ).join('') || '<span style="font-size:12.5px;color:var(--muted);">Chưa có nội dung</span>';
+  document.getElementById('partsStrip').innerHTML = videos.map((v, i) => {
+    const partFree = !lessonAllowed && v.tier === 'free';
+    const partLocked = !lessonAllowed && v.tier !== 'free';
+    const tag = partFree ? ' · FREE' : (partLocked ? ' 🔒' : '');
+    return `<button class="part-chip ${i === curPartIdx ? 'active' : ''}" onclick="selectPart(${i})">${i + 1}. ${v.title}${v.duration ? ' (' + v.duration + ')' : ''}${tag}</button>`;
+  }).join('') || '<span style="font-size:12.5px;color:var(--muted);">Chưa có nội dung</span>';
 
   document.getElementById('lessonNoteView').textContent = lesson.note || 'Chưa có ghi chú cho bài học này.';
   document.getElementById('personalNote').value = localStorage.getItem('edupro_note_' + lesson.id) || '';
