@@ -266,17 +266,16 @@ a { text-decoration: none; color: inherit; }
       </div>
     </section>
 
-    <!-- TAB 6: SYSTEM CONFIG & HOLIDAY MODE -->
     <!-- TAB 6: SYSTEM CONFIG & HOLIDAY TOGGLE -->
     <section id="pane-config" class="hidden">
       <div class="card" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(14,165,233,.04));margin-bottom:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
             <strong style="font-size:15px;">🎄 Giao diện Giáng sinh (Midnight Velvet & Champagne Gold)</strong>
-            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Áp dụng đồng bộ cho cả màn hình Đăng nhập và Trang học chính. Tắt sau Tết chỉ với 1 click.</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Áp dụng đồng bộ cho cả màn hình Đăng nhập và Trang học chính. Tự động đồng bộ ngay khi bật/tắt.</div>
           </div>
           <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;cursor:pointer;padding:9px 15px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
-            <input type="checkbox" id="cfgHolidayMode" style="width:17px;height:17px;accent-color:#ea580c;">
+            <input type="checkbox" id="cfgHolidayMode" onchange="saveConfig()" style="width:17px;height:17px;accent-color:#ea580c;">
             <span>Bật giao diện Giáng sinh</span>
           </label>
         </div>
@@ -457,6 +456,11 @@ function switchTab(tab) {
 }
 
 async function saveCoursesToCloud() {
+  const holEl = document.getElementById('cfgHolidayMode');
+  if (holEl && appData.config) {
+    appData.config.holidayMode = Boolean(holEl.checked);
+  }
+
   if (cloudMode) {
     const r = await fetch('/api/courses', {
       method: 'POST',
