@@ -1001,7 +1001,9 @@ function renderLesson() {
     overlay.classList.add('hidden');
     videoEl.classList.add('hidden');
     document.getElementById('videoShield').classList.add('hidden');
-    embedEl.onload = null;
+    const stageEl = document.getElementById('videoStage');
+    if (stageEl) stageEl.classList.add('is-loading');
+    embedEl.onload = () => { if (stageEl) stageEl.classList.remove('is-loading'); };
     embedEl.src = parsed.embedUrl;
     embedEl.classList.remove('hidden');
     if (parsed.type === 'drive') {
@@ -1716,7 +1718,12 @@ function showNetflixHub() {
   if (uiTheme !== 'glass3d') return;
   if (typeof resetPlayers === 'function') resetPlayers();
   renderNetflixHub();
-  document.getElementById('netflixHub')?.classList.remove('hidden');
+  const hub = document.getElementById('netflixHub');
+  if (hub) {
+    hub.classList.remove('hidden', 'nf-view-anim');
+    void hub.offsetWidth;
+    hub.classList.add('nf-view-anim');
+  }
   document.getElementById('playerWorkspace')?.classList.add('hidden');
   document.getElementById('backToHubBar')?.classList.add('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1724,13 +1731,27 @@ function showNetflixHub() {
 
 function showPlayerWorkspace() {
   document.getElementById('netflixHub')?.classList.add('hidden');
-  document.getElementById('playerWorkspace')?.classList.remove('hidden');
+  const ws = document.getElementById('playerWorkspace');
+  if (ws) {
+    ws.classList.remove('hidden', 'nf-view-anim');
+    void ws.offsetWidth;
+    ws.classList.add('nf-view-anim');
+  }
   const backBar = document.getElementById('backToHubBar');
   if (backBar) backBar.classList.toggle('hidden', uiTheme !== 'glass3d');
   const cur = getCurrentObjects();
   const lbl = document.getElementById('nfRoomTopicLabel');
   if (lbl && cur.topic) lbl.textContent = cur.topic.title;
 }
+
+// #3: Cursor-tracking glow on 13 topic cards
+document.addEventListener('pointermove', (e) => {
+  const card = e.target && e.target.closest ? e.target.closest('.nf-card') : null;
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
 
 function openTopicFromHub(topicId) {
   const t = (appData.topics || []).find(x => x.id === topicId);
