@@ -29,6 +29,7 @@
   --success: #10b981;
   --danger: #ef4444;
   --gold-border: transparent;
+  --spotlight: transparent;
   --radius: 16px;
   --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -80,7 +81,7 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 button { cursor: pointer; border: none; background: transparent; transition: all .18s ease; }
 .hidden { display: none !important; }
 
-/* STATIC LIGHTWEIGHT WINTER AURORA (ZERO GPU LAG) */
+/* STATIC LIGHTWEIGHT WINTER AURORA */
 .holiday-aurora {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
@@ -257,7 +258,6 @@ button { cursor: pointer; border: none; background: transparent; transition: all
   box-shadow: var(--shadow);
   overflow: hidden;
 }
-/* Champagne gold hairline at top of cards in Holiday Edition */
 [data-holiday="on"] .card::after {
   content: ""; position: absolute; top: 0; left: 22px; right: 22px; height: 1px; z-index: 3;
   background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
@@ -358,6 +358,7 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 [data-holiday="on"] .part-chip.active { color: #090d16; }
 .ts-chip { padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary); }
 .ts-chip:hover { background: var(--primary); color: #fff; }
+[data-holiday="on"] .ts-chip:hover { color: #090d16; }
 
 /* RIGHT PANEL (3 CLEAN TABS) */
 .tabs-nav {
@@ -875,7 +876,7 @@ let selectedTargetTopicId = 'ALL';
 let f12StrikeCount = 0, lastStrikeTime = 0, isBanning = false;
 let countdownTimerId = null;
 
-// HOLIDAY STATE (khởi tạo từ cache để màn hình đăng nhập luôn đúng theme)
+// HOLIDAY STATE (khởi tạo từ cache và đồng bộ 2 chiều theo Admin Panel)
 let holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
 let snowActive = localStorage.getItem('cosia_snow_off') !== '1';
 let sparkles = [];
@@ -891,6 +892,32 @@ function openModal(id) { document.getElementById(id).classList.remove('hidden');
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 // ================= HOLIDAY THEME ENGINE (ZERO-LAG 30FPS SPRITE SNOW) =================
+function applyHolidayTheme() {
+  const aurora = document.getElementById('holidayAurora');
+  const snowBtn = document.getElementById('snowToggleBtn');
+  const themeBtn = document.getElementById('themeBtn');
+
+  if (holidayEnabled) {
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.setAttribute('data-holiday', 'on');
+    if (aurora) aurora.classList.remove('hidden');
+    if (snowBtn) {
+      snowBtn.classList.remove('hidden');
+      snowBtn.classList.toggle('btn-soft', snowActive);
+      snowBtn.textContent = snowActive ? '❄️ Tuyết: Bật' : '❄️ Tuyết: Tắt';
+    }
+    if (themeBtn) themeBtn.classList.add('hidden');
+  } else {
+    document.documentElement.removeAttribute('data-holiday');
+    if (aurora) aurora.classList.add('hidden');
+    if (snowBtn) snowBtn.classList.add('hidden');
+    if (themeBtn) themeBtn.classList.remove('hidden');
+    if (localStorage.getItem('edupro_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }
+}
+
 function syncHolidayFromConfig() {
   const cfg = appData.config || {};
   if (typeof cfg.holidayMode === 'boolean') {
@@ -903,26 +930,6 @@ function syncHolidayFromConfig() {
   applyHolidayTheme();
 }
 
-function applyHolidayTheme() {
-  const aurora = document.getElementById('holidayAurora');
-  const snowBtn = document.getElementById('snowToggleBtn');
-
-  if (holidayEnabled) {
-    document.documentElement.removeAttribute('data-theme');
-    document.documentElement.setAttribute('data-holiday', 'on');
-    if (aurora) aurora.classList.remove('hidden');
-    if (snowBtn) {
-      snowBtn.classList.remove('hidden');
-      snowBtn.classList.toggle('btn-soft', snowActive);
-      snowBtn.textContent = snowActive ? '❄️ Tuyết: Bật' : '❄️ Tuyết: Tắt';
-    }
-  } else {
-    document.documentElement.removeAttribute('data-holiday');
-    if (aurora) aurora.classList.add('hidden');
-    if (snowBtn) snowBtn.classList.add('hidden');
-  }
-}
-  
 function toggleSnow() {
   snowActive = !snowActive;
   localStorage.setItem('cosia_snow_off', snowActive ? '0' : '1');
@@ -952,7 +959,6 @@ function triggerGoldenBurst() {
   let mouse = { x: -999, y: -999 };
   const flakes = [];
 
-  // Pre-rendered snow sprite (drawn once -> ultra fast drawImage)
   const sprite = document.createElement('canvas');
   sprite.width = sprite.height = 28;
   const sctx = sprite.getContext('2d');
@@ -982,7 +988,7 @@ function triggerGoldenBurst() {
   function loop(now) {
     requestAnimationFrame(loop);
     if (document.hidden) return;
-    if (now - lastFrame < 32) return; // Cap at ~30fps for zero lag
+    if (now - lastFrame < 32) return;
     lastFrame = now;
 
     const showSnow = holidayEnabled && snowActive;
@@ -1270,7 +1276,7 @@ function getLocalStore() {
     if (raw) return JSON.parse(raw);
   } catch {}
   return {
-    config: { siteName: 'COSIA PRO', holidayMode: true, proPrice: 75000, originalProPrice: 150000, promoMinutes: 30, proDays: 180, bankId: 'MB', bankAcc: '0987654321', bankName: 'DAO ANH QUAN', zalo: 'https://zalo.me/', fb: 'https://m.me/', welcomeCode: 'NEWUSER' },
+    config: { siteName: 'COSIA PRO', holidayMode: false, proPrice: 75000, originalProPrice: 150000, promoMinutes: 30, proDays: 180, bankId: 'MB', bankAcc: '0987654321', bankName: 'DAO ANH QUAN', zalo: 'https://zalo.me/', fb: 'https://m.me/', welcomeCode: 'NEWUSER' },
     vouchers: [{ code: 'NEWUSER', type: 'fixed', value: 25000 }],
     users: [{ username: 'demo', fullName: 'Học viên Demo', password: '1234', tier: 'free', unlockedTopics: [], topicCredit: 0, status: 'active' }],
     keys: [{ code: 'PRO-DEMO-2026', days: 180, status: 'active', usedBy: '' }],
@@ -1292,23 +1298,14 @@ async function checkServerStatus() {
     const j = await r.json();
     cloudMode = Boolean(j.cloudMode);
     if (typeof j.holidayMode === 'boolean') {
-  appData.config.holidayMode = j.holidayMode;
-  syncHolidayFromConfig();
-}
+      appData.config.holidayMode = j.holidayMode;
+      syncHolidayFromConfig();
+    }
   } catch { cloudMode = false; }
 
   const notice = document.getElementById('cloudNotice');
   if (cloudMode) {
     notice.innerHTML = '🟢 <strong>Cloud Sync đang bật</strong> – Tài khoản & bài học đồng bộ trên mọi thiết bị.';
-    // Lấy config công khai để áp theme Holiday ngay cả khi chưa đăng nhập
-    try {
-      const cr = await fetch('/api/courses');
-      const cj = await cr.json();
-      if (cj && cj.config && typeof cj.config.holidayMode === 'boolean') {
-        appData.config = Object.assign({}, appData.config, cj.config);
-        syncHolidayFromConfig();
-      }
-    } catch {}
   } else {
     notice.innerHTML = '🟡 Chế độ Local Demo (tài khoản mẫu: <code>demo</code> / <code>1234</code>). Điền biến Firebase trên Vercel để đồng bộ thật.';
     const st = getLocalStore();
@@ -1391,7 +1388,6 @@ function handleLogout() {
   document.getElementById('mainApp').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
 
-  // Đồng bộ lại theme Holiday cho màn hình đăng nhập
   holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
   applyHolidayTheme();
 }
@@ -1978,7 +1974,6 @@ setInterval(() => {
 
 // INIT
 (async () => {
-  // Áp theme ngay từ cache, trước khi gọi server, để màn hình đăng nhập không bị nháy sang xanh
   applyHolidayTheme();
 
   if (localStorage.getItem('edupro_theme') === 'dark' && !holidayEnabled) {
