@@ -7,6 +7,14 @@
       "destination": "/api/$1"
     },
     {
+      "source": "/css/(.*)",
+      "destination": "/public/css/$1"
+    },
+    {
+      "source": "/js/(.*)",
+      "destination": "/public/js/$1"
+    },
+    {
       "source": "/admin",
       "destination": "/public/admin.html"
     },

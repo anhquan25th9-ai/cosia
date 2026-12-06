@@ -1,6 +1,6 @@
 const {
   isFirebaseConfigured, getFirebase, hashPassword, verifyPassword,
-  signToken, requireUser, setCors, getAppDoc, sendTelegram
+  signToken, requireUser, verifyActiveUser, setCors, getAppDoc, sendTelegram
 } = require('./_lib');
 
 function getClientIp(req) {
@@ -23,6 +23,8 @@ function sanitizeUser(u) {
     proExpiresAt: isPro ? (u.proExpiresAt || null) : null,
     unlockedTopics: Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [],
     topicCredit: Number(u.topicCredit || 0),
+    completedLessons: Array.isArray(u.completedLessons) ? u.completedLessons : [],
+    lessonNotes: (u.lessonNotes && typeof u.lessonNotes === 'object') ? u.lessonNotes : {},
     status: u.status || 'active',
     createdAt: u.createdAt || null
   };
@@ -172,6 +174,28 @@ module.exports = async (req, res) => {
       const effectiveCredit = Math.min(rawPaidTopics, maxCap);
       const clean = sanitizeUser({ ...userDoc, topicCredit: effectiveCredit });
       return res.status(200).json({ ok: true, user: clean });
+    }
+
+    // SAVE LEARNING PROGRESS & PERSONAL NOTES TO CLOUD
+    if (req.method === 'POST' && action === 'save-progress') {
+      const check = await verifyActiveUser(req, db);
+      if (check.error) {
+        return res.status(check.status).json({ ok: false, kicked: Boolean(check.kicked), error: check.error });
+      }
+      const { completedLessons, lessonId, note } = req.body || {};
+      const updates = { progressUpdatedAt: Date.now() };
+      if (Array.isArray(completedLessons)) {
+        updates.completedLessons = completedLessons.map(x => String(x)).slice(0, 500);
+      }
+      if (lessonId !== undefined && typeof note === 'string') {
+        const curNotes = (check.user.lessonNotes && typeof check.user.lessonNotes === 'object') ? { ...check.user.lessonNotes } : {};
+        const cleanId = String(lessonId).slice(0, 80);
+        if (note.trim()) curNotes[cleanId] = note.slice(0, 4000);
+        else delete curNotes[cleanId];
+        updates.lessonNotes = curNotes;
+      }
+      await check.ref.update(updates);
+      return res.status(200).json({ ok: true });
     }
 
     // BAN USER ON REPEATED DEVTOOLS / F12
