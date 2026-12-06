@@ -51,7 +51,10 @@ async function enterDashboard() {
 
 async function reloadAll() {
   if (cloudMode && adminToken) {
-    const r = await fetch('/api/admin?action=dashboard', { headers: { Authorization: 'Bearer ' + adminToken } });
+    const r = await fetch('/api/admin?action=dashboard&t=' + Date.now(), {
+      headers: { Authorization: 'Bearer ' + adminToken },
+      cache: 'no-store'
+    });
     const j = await r.json();
     if (j.ok) {
       cloudMode = true; hasStorage = Boolean(j.hasStorage);
@@ -431,20 +434,22 @@ function renderCms() {
           <button class="btn btn-sm btn-danger" onclick="if(confirm('Xóa chủ đề này?')){appData.topics.splice(${ti},1);renderCms();saveCoursesToCloud();}">Xóa chủ đề</button>
         </div>
       </div>
-      ${(t.lessons || []).map((l, li) => {
-        const isPro = (l.tier === 'pro' || l.isFree === false);
+      ${(Array.isArray(t.lessons) ? t.lessons : (t.lessons ? [t.lessons] : [])).map((l, li) => {
+        const isPro = (l.tier !== 'free');
+        const vids = Array.isArray(l.videos) ? l.videos : (l.videos ? [l.videos] : []);
         return `<div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--surface-2);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <strong style="font-size:13.5px;">${l.title}</strong>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn btn-sm" onclick="addVideo(${ti},${li})">+ Thêm phần Video/Đề</button>
-              <button class="btn btn-sm ${isPro ? 'btn-pro' : 'btn-soft'}" onclick="toggleLessonTier(${ti},${li})">${isPro ? '⭐ Hạng PRO' : '✅ Miễn phí'}</button>
-              <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons.splice(${li},1);renderCms();saveCoursesToCloud();">Xóa bài</button>
+              <button class="btn btn-sm ${isPro ? 'btn-pro' : 'btn-soft'}" onclick="toggleLessonTier(${ti},${li})">${isPro ? '🔒 Đang PRO (Bấm mở FREE)' : '✅ Đang FREE (Bấm khóa PRO)'}</button>
+              <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons.splice(${li},1);renderCms();saveCoursesToCloud('topics');">Xóa bài</button>
             </div>
           </div>
-          ${(l.videos || []).map((v, vi) => {
+          ${vids.map((v, vi) => {
             const vb = detectVideoBadge(v.url);
             const isVidFree = v.tier === 'free';
+            const vFiles = Array.isArray(v.files) ? v.files : (v.files ? [v.files] : []);
             return `<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div style="font-size:13px;font-weight:700;">
@@ -452,15 +457,15 @@ function renderCms() {
                   <span class="badge ${vb.cls}" style="margin-left:6px;">${vb.text}</span>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button class="btn btn-sm ${isVidFree ? 'btn-soft' : ''}" onclick="toggleVideoTier(${ti},${li},${vi})">${isVidFree ? '✅ Học thử FREE' : '🔒 Theo bài (PRO)'}</button>
+                  ${vids.length > 1 ? `<button class="btn btn-sm ${isVidFree ? 'btn-soft' : ''}" onclick="toggleVideoTier(${ti},${li},${vi})">${isVidFree ? '✅ Học thử FREE' : '🔒 Theo bài (PRO)'}</button>` : ''}
                   <button class="btn btn-sm btn-primary" onclick="editVideoUrl(${ti},${li},${vi})">🔗 Dán link YT / Drive / PDF</button>
                   <label class="btn btn-sm btn-soft" style="cursor:pointer;">📎 Up Tài liệu<input type="file" multiple hidden onchange="attachCloudFileToVideo(${ti},${li},${vi},this.files);this.value='';"></label>
                   <button class="btn btn-sm" onclick="attachLinkFileToVideo(${ti},${li},${vi})">🔗 Link Tài liệu</button>
-                  <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons[${li}].videos.splice(${vi},1);renderCms();saveCoursesToCloud();">✕</button>
+                  <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons[${li}].videos.splice(${vi},1);renderCms();saveCoursesToCloud('topics');">✕</button>
                 </div>
               </div>
               <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-                ${(v.files || []).map((f, fi) => `<span class="badge badge-blue" style="padding:4px 9px;">📄 ${f.name} <button onclick="appData.topics[${ti}].lessons[${li}].videos[${vi}].files.splice(${fi},1);renderCms();saveCoursesToCloud();" style="margin-left:5px;color:var(--danger);font-weight:800;">✕</button></span>`).join('') || '<span style="font-size:11.5px;color:var(--muted);">Chưa gắn tài liệu tải về cho phần này</span>'}
+                ${vFiles.map((f, fi) => `<span class="badge badge-blue" style="padding:4px 9px;">📄 ${f.name} <button onclick="appData.topics[${ti}].lessons[${li}].videos[${vi}].files.splice(${fi},1);renderCms();saveCoursesToCloud('topics');" style="margin-left:5px;color:var(--danger);font-weight:800;">✕</button></span>`).join('') || '<span style="font-size:11.5px;color:var(--muted);">Chưa gắn tài liệu tải về cho phần này</span>'}
               </div>
             </div>`;
           }).join('')}
@@ -756,12 +761,12 @@ if (adminToken) {
 function toggleLessonTier(ti, li) {
   const l = appData.topics[ti]?.lessons?.[li];
   if (!l) return;
-  const next = (l.tier === 'pro' || l.isFree === false) ? 'free' : 'pro';
+  const next = l.tier === 'free' ? 'pro' : 'free';
   l.tier = next;
   delete l.isFree;
-  if (Array.isArray(l.videos)) {
-    l.videos.forEach(v => { v.tier = next; });
-  }
+  const vids = Array.isArray(l.videos) ? l.videos : (l.videos ? [l.videos] : []);
+  vids.forEach(v => { v.tier = next; });
+  l.videos = vids;
   renderCms();
   saveCoursesToCloud('topics');
 }

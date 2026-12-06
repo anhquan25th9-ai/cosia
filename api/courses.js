@@ -1,5 +1,5 @@
 const {
-  isFirebaseConfigured, getFirebase, getBearerToken, verifyActiveUser, requireAdmin, setCors, getAppDoc
+  isFirebaseConfigured, getFirebase, getBearerToken, verifyActiveUser, requireAdmin, setCors, normalizeTopics, getAppDoc
 } = require('./_lib');
 
 module.exports = async (req, res) => {
@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
       const updated = {
         config: config ? { ...current.config, ...config } : current.config,
         vouchers: Array.isArray(vouchers) ? vouchers : current.vouchers,
-        topics: Array.isArray(topics) ? topics : current.topics,
+        topics: Array.isArray(topics) ? normalizeTopics(topics) : current.topics,
         updatedAt: Date.now()
       };
       await ref.set(updated, { merge: true });

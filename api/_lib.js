@@ -200,6 +200,35 @@ function defaultState() {
   };
 }
 
+function toArr(x) {
+  return Array.isArray(x) ? x : (x ? [x] : []);
+}
+
+function normalizeTopics(rawTopics) {
+  return toArr(rawTopics).map(t => ({
+    ...t,
+    lessons: toArr(t.lessons).map(l => {
+      const vids = toArr(l.videos).map(v => ({
+        ...v,
+        files: toArr(v.files)
+      }));
+      const lessonTier = (l.tier === 'free' || (l.tier === undefined && l.isFree === true)) ? 'free' : 'pro';
+      if (vids.length === 1) {
+        vids[0].tier = lessonTier;
+      }
+      const cleanLesson = {
+        ...l,
+        tier: lessonTier,
+        videos: vids,
+        files: toArr(l.files),
+        timestamps: toArr(l.timestamps)
+      };
+      delete cleanLesson.isFree;
+      return cleanLesson;
+    })
+  }));
+}
+
 async function getAppDoc(db) {
   const ref = db.collection('app_state').doc('main');
   const snap = await ref.get();
@@ -213,7 +242,7 @@ async function getAppDoc(db) {
   return {
     config: { ...seed.config, ...(data.config || {}) },
     vouchers: Array.isArray(data.vouchers) ? data.vouchers : seed.vouchers,
-    topics: Array.isArray(data.topics) ? data.topics : seed.topics
+    topics: data.topics ? normalizeTopics(data.topics) : seed.topics
   };
 }
 
@@ -231,5 +260,6 @@ module.exports = {
   setCors,
   sendTelegram,
   defaultState,
+  normalizeTopics,
   getAppDoc
 };

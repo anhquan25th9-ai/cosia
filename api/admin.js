@@ -117,6 +117,7 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === 'GET' && action === 'dashboard') {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
       const [appData, usersSnap, ordersSnap, keysSnap] = await Promise.all([
         getAppDoc(db),
         db.collection('users').orderBy('createdAt', 'desc').limit(300).get().catch(() => db.collection('users').get()),

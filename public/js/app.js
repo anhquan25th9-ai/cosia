@@ -708,7 +708,7 @@ function handleLogout() {
 async function enterApp(showAnnouncement = false) {
   if (cloudMode) {
     const hdrs = authToken ? { Authorization: 'Bearer ' + authToken } : {};
-    const r = await fetch('/api/courses', { headers: hdrs });
+    const r = await fetch('/api/courses?t=' + Date.now(), { headers: hdrs, cache: 'no-store' });
     const j = await r.json();
     if (!j.ok) {
       if (r.status === 503) {
@@ -824,7 +824,8 @@ function getCurrentObjects() {
 }
 
 function isLessonPro(lesson) {
-  return lesson && (lesson.tier === 'pro' || lesson.isFree === false);
+  if (!lesson) return true;
+  return lesson.tier !== 'free';
 }
 
 function isLessonHasFree(lesson) {
@@ -1557,9 +1558,9 @@ function renderAppFromState(showAnnouncement = false) {
   cloudMode = true;
   try {
     const hdrs = authToken ? { Authorization: 'Bearer ' + authToken } : {};
-    const reqs = [fetch('/api/courses', { headers: hdrs }).then(r => r.json().then(j => ({ status: r.status, j })))];
+    const reqs = [fetch('/api/courses?t=' + Date.now(), { headers: hdrs, cache: 'no-store' }).then(r => r.json().then(j => ({ status: r.status, j })))];
     if (authToken) {
-      reqs.push(fetch('/api/auth?action=me', { headers: hdrs }).then(r => r.json().then(j => ({ status: r.status, j }))));
+      reqs.push(fetch('/api/auth?action=me&t=' + Date.now(), { headers: hdrs, cache: 'no-store' }).then(r => r.json().then(j => ({ status: r.status, j }))));
     }
     const [coursesRes, meRes] = await Promise.all(reqs);
 
@@ -1842,3 +1843,22 @@ async function handleChangePassword(e) {
     btn.textContent = '💾 Lưu mật khẩu mới';
   }
 }
+
+
+// Auto-sync latest FREE/PRO & topics from Cloud when switching back to student tab
+let _lastTabSyncAt = 0;
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !cloudMode) return;
+  if (Date.now() - _lastTabSyncAt < 3000) return;
+  _lastTabSyncAt = Date.now();
+  try {
+    const hdrs = authToken ? { Authorization: 'Bearer ' + authToken } : {};
+    const r = await fetch('/api/courses?t=' + Date.now(), { headers: hdrs, cache: 'no-store' });
+    const j = await r.json();
+    if (j && j.ok) {
+      appData = { config: j.config || {}, vouchers: j.vouchers || [], topics: j.topics || [] };
+      try { localStorage.setItem('cosia_fast_cache', JSON.stringify({ appData, user: currentUser, ts: Date.now() })); } catch {}
+      renderAppFromState(false);
+    }
+  } catch {}
+});
