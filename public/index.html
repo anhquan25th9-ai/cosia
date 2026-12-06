@@ -2,492 +2,891 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COSIA PRO </title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>COSIA DAQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
+<script>
+  if (localStorage.getItem('cosia_holiday_cached') === '1') {
+    document.documentElement.setAttribute('data-holiday', 'on');
+  }
+</script>
 <style>
 :root {
-  --bg: #fffdf5;
+  --bg: #f4f7fb;
   --surface: #ffffff;
-  --surface-2: #fefce8;
-  --surface-3: #fef08a;
-  --ink: #0f172a;
-  --muted: #475569;
-  --primary: #facc15;
-  --primary-hover: #fde047;
-  --mint: #4ade80;
-  --coral: #fb7185;
-  --cyan: #38bdf8;
-  --border-w: 2.5px;
-  --shadow-sm: 3px 3px 0 #0f172a;
-  --shadow-md: 5px 5px 0 #0f172a;
-  --shadow-lg: 7px 7px 0 #0f172a;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --accent: #0ea5e9;
+  --pro-grad: linear-gradient(135deg, #f59e0b, #ea580c);
+  --success: #10b981;
+  --danger: #ef4444;
+  --gold-border: transparent;
+  --spotlight: transparent;
+  --radius: 16px;
+  --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Cinzel', Georgia, serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: #263248;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.14);
+  --shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* ================= MIDNIGHT VELVET & CHAMPAGNE GOLD (HOLIDAY EDITION) ================= */
+[data-holiday="on"] {
+  --bg: #050914;
+  --surface: #0d1322;
+  --surface-2: #141d33;
+  --border: rgba(250, 204, 21, 0.22);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --primary: #eab308;
+  --primary-hover: #facc15;
+  --primary-soft: rgba(234, 179, 8, 0.14);
+  --accent: #f59e0b;
+  --gold-border: rgba(250, 204, 21, 0.45);
+  --spotlight: rgba(250, 204, 21, 0.09);
+  --shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.65);
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
-  background: var(--bg);
-  background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px);
-  background-size: 20px 20px;
-  color: var(--ink);
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   font-family: var(--font);
-  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
-  user-select: none;
+  transition: background .3s ease, color .25s ease;
 }
-input, textarea, select {
-  font-family: inherit;
-  color: var(--ink);
-  user-select: text;
-}
-button {
-  font-family: inherit;
-  color: var(--ink);
-  cursor: pointer;
-  background: transparent;
-  transition: transform .1s ease, box-shadow .1s ease, background .12s ease;
-}
-a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: transparent; transition: all .18s ease; }
 .hidden { display: none !important; }
 
-/* NEO-BRUTAL BUTTONS */
+/* STATIC LIGHTWEIGHT WINTER AURORA */
+.holiday-aurora {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(6, 95, 70, 0.34), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(30, 58, 138, 0.38), transparent 48%),
+    radial-gradient(circle at 35% 92%, rgba(180, 83, 9, 0.24), transparent 46%);
+}
+
+#holidaySnowCanvas {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  pointer-events: none; z-index: 999;
+}
+
+/* BUTTONS & BADGES */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 800;
-  background: var(--surface); border: var(--border-w) solid var(--ink);
-  box-shadow: var(--shadow-sm); color: var(--ink);
+  padding: 9px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
 }
-.btn:hover { background: var(--surface-2); }
-.btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; border-color: transparent;
+  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
 }
-.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-.btn-primary { background: var(--primary); color: var(--ink); }
-.btn-primary:hover { background: var(--primary-hover); }
-.btn-pro { background: var(--coral); color: var(--ink); }
-.btn-pro:hover { filter: brightness(1.05); }
-.btn-soft { background: var(--cyan); color: var(--ink); }
-.btn-emerald { background: var(--mint); color: var(--ink); }
-.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; box-shadow: 2px 2px 0 var(--ink); }
-.btn-sm:active { transform: translate(1.5px, 1.5px); box-shadow: 0.5px 0.5px 0 var(--ink); }
+[data-holiday="on"] .btn-primary {
+  color: #090d16;
+  font-weight: 700;
+  box-shadow: 0 6px 20px -4px rgba(234, 179, 8, 0.4);
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-pro {
+  background: var(--pro-grad); color: #fff; border-color: transparent;
+  box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.35);
+}
+.btn-pro:hover { filter: brightness(1.06); color: #fff; }
+.btn-soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.btn-danger { background: rgba(239, 68, 68, .12); color: var(--danger); border-color: transparent; }
+.btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
 
-/* NEO-BRUTAL BADGES */
 .badge {
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800;
-  border: 2px solid var(--ink); text-transform: uppercase; letter-spacing: 0.02em;
+  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
 }
-.badge-pro { background: var(--primary); color: var(--ink); }
-.badge-free { background: var(--mint); color: var(--ink); }
-.badge-coral { background: var(--coral); color: var(--ink); }
-.badge-blue { background: var(--cyan); color: var(--ink); }
+.badge-free { background: rgba(16, 185, 129, .14); color: #10b981; }
+.badge-pro { background: linear-gradient(135deg, rgba(245, 158, 11, .2), rgba(234, 88, 12, .2)); color: #f59e0b; }
+.badge-std { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
 
-/* FORMS */
-.form-group { margin-bottom: 13px; }
-.form-group label { display: block; font-size: 12px; font-weight: 800; color: var(--ink); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.03em; }
-.form-control {
-  width: 100%; padding: 10px 12px; border-radius: 10px;
-  border: var(--border-w) solid var(--ink); background: var(--surface);
-  font-size: 13.5px; font-weight: 600; color: var(--ink); outline: none;
-  box-shadow: 2px 2px 0 var(--ink);
+/* ================= AUTH GATE (MANDATORY LOGIN) ================= */
+.auth-screen {
+  position: relative; z-index: 10;
+  min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr;
 }
-.form-control:focus { background: var(--surface-2); box-shadow: var(--shadow-sm); }
+.auth-hero {
+  background: linear-gradient(145deg, #1d4ed8 0%, #2563eb 48%, #0284c7 100%);
+  color: #fff; padding: 48px 56px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+[data-holiday="on"] .auth-hero {
+  background: linear-gradient(145deg, #091022 0%, #121c36 55%, #0a1224 100%);
+  border-right: 1px solid var(--border);
+}
+.auth-hero::after {
+  content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%;
+  background: rgba(255,255,255,0.06); bottom: -140px; right: -100px; pointer-events: none;
+}
+[data-holiday="on"] .auth-hero::after {
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.12), transparent 70%);
+}
+.hero-logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
+.hero-logo-box {
+  width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.2);
+  display: grid; place-items: center; font-weight: 900; font-size: 18px;
+}
+[data-holiday="on"] .hero-logo-box {
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  color: #090d16; font-family: var(--serif);
+  box-shadow: 0 4px 16px rgba(234, 179, 8, 0.35);
+}
+.holiday-sub {
+  display: none; font-family: var(--serif); font-size: 10px; letter-spacing: 0.16em;
+  color: #facc15; font-weight: 700; text-transform: uppercase; margin-top: 2px;
+}
+[data-holiday="on"] .holiday-sub { display: block; }
 
-/* AUTH GATE */
-.auth-gate {
-  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+.hero-copy h1 { font-size: 36px; line-height: 1.2; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.02em; }
+.hero-copy p { font-size: 15px; line-height: 1.65; color: rgba(255,255,255,0.88); max-width: 460px; margin-bottom: 24px; }
+.tier-compare {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 500px;
+}
+.tier-box {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 14px; padding: 14px 16px;
+}
+.tier-box.pro { background: rgba(245,158,11,0.16); border-color: rgba(253,224,71,0.42); }
+.tier-box h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+.tier-box ul { list-style: none; font-size: 12.5px; line-height: 1.65; color: rgba(255,255,255,0.9); }
+
+.auth-panel {
+  display: flex; align-items: center; justify-content: center; padding: 32px 20px;
 }
 .auth-card {
-  width: 100%; max-width: 440px; background: var(--surface);
-  border: 3px solid var(--ink); border-radius: 18px; padding: 28px;
-  box-shadow: var(--shadow-lg);
+  position: relative;
+  width: 100%; max-width: 420px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 20px; padding: 30px;
+  box-shadow: var(--shadow); overflow: hidden;
 }
-.brand-mark {
-  width: 40px; height: 40px; border-radius: 10px;
-  background: var(--primary); border: var(--border-w) solid var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
-  color: var(--ink); font-weight: 900; font-size: 16px;
-  display: grid; place-items: center; font-family: var(--mono);
+[data-holiday="on"] .auth-card::after {
+  content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
 }
 .auth-tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-  background: var(--surface-2); padding: 6px; border-radius: 12px; margin-bottom: 16px;
-  border: var(--border-w) solid var(--ink);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  background: var(--surface-2); padding: 4px; border-radius: 12px; margin-bottom: 20px;
 }
-.auth-tab { padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 800; color: var(--muted); }
-.auth-tab.active {
-  background: var(--primary); color: var(--ink);
-  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+.auth-tab {
+  padding: 9px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--muted);
+}
+.auth-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 8px rgba(15,23,42,.12); }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.form-control {
+  width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface-2); font-size: 14px; outline: none; transition: border .15s;
+}
+.form-control:focus { border-color: var(--primary); background: var(--surface); }
+.auth-err {
+  background: rgba(239, 68, 68, .12); color: var(--danger); font-size: 12.5px;
+  padding: 9px 12px; border-radius: 10px; margin-bottom: 14px; font-weight: 600;
 }
 
-/* TOPBAR */
+/* ================= MAIN APP (AFTER LOGIN) ================= */
+#mainApp { position: relative; z-index: 10; }
 .topbar {
-  position: sticky; top: 0; z-index: 40; height: 62px; padding: 0 18px;
-  background: var(--surface); border-bottom: 3px solid var(--ink);
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  position: sticky; top: 0; z-index: 40;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 22px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
-.tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.tb-title { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
-.tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.progress-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 11px; border-radius: 9px; font-size: 12px; font-weight: 800;
-  background: var(--surface-2); border: 2px solid var(--ink);
-  box-shadow: 2px 2px 0 var(--ink); font-family: var(--mono);
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; flex-shrink: 0; }
+.brand-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+}
+[data-holiday="on"] .brand-icon {
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  color: #090d16; font-family: var(--serif);
+  box-shadow: 0 3px 12px rgba(234, 179, 8, 0.32);
 }
 
-/* WORKSPACE LAYOUT */
+.user-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.user-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 10px 4px 6px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
+}
+.avatar {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--primary-soft); color: var(--primary);
+  display: grid; place-items: center; font-weight: 800; font-size: 11.5px;
+}
+
 .workspace {
-  display: grid; grid-template-columns: 350px minmax(0, 1fr);
-  min-height: calc(100vh - 62px);
+  max-width: 1440px; margin: 18px auto 32px; padding: 0 22px;
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  gap: 20px; align-items: start;
 }
-.sidebar {
-  background: var(--surface); border-right: 3px solid var(--ink);
-  padding: 14px; overflow-y: auto; max-height: calc(100vh - 62px);
-  position: sticky; top: 62px;
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
 }
-.search-box { margin-bottom: 14px; }
-.topic-card {
-  background: var(--surface); border: var(--border-w) solid var(--ink);
-  border-radius: 13px; margin-bottom: 12px; overflow: hidden;
-  box-shadow: var(--shadow-sm);
+[data-holiday="on"] .card::after {
+  content: ""; position: absolute; top: 0; left: 22px; right: 22px; height: 1px; z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
+  pointer-events: none;
 }
-.topic-head {
-  padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  cursor: pointer; font-size: 13.5px; font-weight: 800;
-  background: var(--surface-2); border-bottom: 2px solid var(--ink);
-}
-.topic-head:hover { background: var(--surface-3); }
-.topic-buy-bar {
-  padding: 8px 12px; background: #fff1f2;
-  border-bottom: 2px solid var(--ink);
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
-}
-.lesson-list { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-.lesson-item {
-  width: 100%; text-align: left; padding: 9px 10px; border-radius: 9px;
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-  font-size: 12.5px; font-weight: 600; color: var(--ink);
-  border: 2px solid transparent; background: var(--bg);
-}
-.lesson-item:hover { border-color: var(--ink); background: var(--surface-2); }
-.lesson-item.active {
-  background: var(--primary); color: var(--ink);
-  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-weight: 800;
-}
-.lesson-item.done .l-check { color: #059669; font-weight: 900; }
 
-/* MAIN STAGE */
-.stage { padding: 20px 24px 60px; max-width: 1120px; width: 100%; margin: 0 auto; }
-.video-shell {
-  background: #0f172a; border-radius: 16px; overflow: hidden;
-  border: 3px solid var(--ink); position: relative;
-  aspect-ratio: 16 / 9; box-shadow: var(--shadow-lg);
+/* VIDEO & DOCUMENT STAGE */
+.video-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  background: #060d1f; overflow: hidden; user-select: none;
+  transition: height .22s ease;
+  -webkit-overflow-scrolling: touch;
 }
-.video-shell iframe, .video-shell video {
-  width: 100%; height: 100%; border: 0; display: block;
+.video-stage.doc-mode {
+  aspect-ratio: auto;
+  height: 72vh;
+  min-height: 480px;
 }
-.drive-shield {
-  position: absolute; top: 0; right: 0; width: 72px; height: 64px; z-index: 5; background: transparent;
+.video-stage video, .video-stage iframe {
+  width: 100% !important; max-width: 100% !important; height: 100% !important;
+  display: block; border: 0; background: #000;
 }
-.lock-overlay {
-  position: absolute; inset: 0; background: var(--surface-2); color: var(--ink);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+.video-stage.doc-mode iframe { background: #1e293b; }
+.video-stage video { object-fit: contain; }
+.video-stage.pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  aspect-ratio: auto !important;
+  z-index: 9999 !important;
+  border-radius: 0 !important;
+}
+.video-shield { position: absolute; inset: 0 0 46px 0; z-index: 4; }
+.drive-popout-shield {
+  position: absolute; top: 0; right: 0; width: 64px; height: 64px;
+  z-index: 7; background: transparent; cursor: default;
+}
+.watermark {
+  position: absolute; z-index: 6; pointer-events: none;
+  padding: 4px 10px; border-radius: 6px;
+  background: rgba(15, 23, 42, 0.48); color: rgba(255, 255, 255, 0.78);
+  font-family: var(--mono); font-size: 11px; font-weight: 600; transition: top 1.2s ease, left 1.2s ease;
+}
+.video-overlay {
+  position: absolute; inset: 0; z-index: 8;
+  background: radial-gradient(circle at 30% 20%, rgba(37, 99, 235, .28), rgba(6, 13, 31, .94));
+  color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 24px; gap: 12px;
 }
-
-.part-strip {
-  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+[data-holiday="on"] .video-overlay {
+  background: radial-gradient(circle at 50% 25%, rgba(234, 179, 8, 0.16), rgba(5, 9, 20, 0.96));
 }
-.part-btn {
-  padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
-  background: var(--surface); border: 2px solid var(--ink);
-  box-shadow: 2px 2px 0 var(--ink); color: var(--ink);
-}
-.part-btn.active {
-  background: var(--primary); color: var(--ink);
-}
+.video-overlay h3 { font-size: 20px; max-width: 520px; }
+.video-overlay p { font-size: 13.5px; color: #cbd5e1; max-width: 460px; line-height: 1.55; }
 
 .lesson-header {
-  margin-top: 16px; padding: 16px 18px; background: var(--surface);
-  border: var(--border-w) solid var(--ink); border-radius: 14px;
-  box-shadow: var(--shadow-md);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 15px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
 }
-.lesson-header h1 { font-size: 18.5px; font-weight: 900; line-height: 1.35; }
+.lesson-header h2 { font-size: 17.5px; font-weight: 800; margin-top: 3px; line-height: 1.35; }
+.player-bar {
+  padding: 10px 16px; background: var(--surface-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.speed-btn { padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--border); background: var(--surface); }
+.speed-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+[data-holiday="on"] .speed-btn.active { color: #090d16; }
 
-.panel-tabs {
-  display: flex; gap: 8px; margin-top: 18px;
+/* PROGRESS BAR */
+.progress-wrap {
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
 }
-.p-tab {
-  padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 800;
-  color: var(--muted); background: var(--surface); border: 2px solid var(--ink);
+.progress-top {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
 }
-.p-tab.active {
-  background: var(--cyan); color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
+.progress-track {
+  width: 100%; height: 6px; border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2); overflow: hidden;
+}
+.progress-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 0.35s ease;
 }
 
-.panel-box {
-  margin-top: 12px; background: var(--surface); border: var(--border-w) solid var(--ink);
-  border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow-md);
+.meta-section { margin-top: 14px; padding: 15px 16px; }
+.meta-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.part-chip {
+  padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  background: var(--surface-2); border: 1px solid var(--border);
 }
+.part-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+[data-holiday="on"] .part-chip.active { color: #090d16; }
+.ts-chip { padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary); }
+.ts-chip:hover { background: var(--primary); color: #fff; }
+[data-holiday="on"] .ts-chip:hover { color: #090d16; }
+
+/* RIGHT PANEL (3 CLEAN TABS) */
+.tabs-nav {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  padding: 8px; gap: 6px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.tab-btn { padding: 9px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 8px rgba(15, 23, 42, .08); }
+.tab-body { padding: 16px; max-height: 76vh; overflow-y: auto; }
+
+.topic-box { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+.topic-head {
+  width: 100%; padding: 12px 14px; background: var(--surface-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 13.5px; font-weight: 700; text-align: left;
+}
+.lesson-item {
+  width: 100%; padding: 11px 14px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 13px; text-align: left; background: var(--surface);
+}
+.lesson-item:hover { background: var(--primary-soft); }
+.lesson-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; border-left: 3.5px solid var(--primary); }
+
 .file-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 12px; border-radius: 10px; background: var(--surface-2);
-  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); margin-bottom: 10px;
+  padding: 12px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface-2); margin-bottom: 8px;
 }
+.file-ext {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; background: var(--primary);
+}
+.file-ext.PDF { background: #dc2626; }
+.file-ext.DOCX, .file-ext.DOC { background: #2563eb; }
+.file-ext.ZIP, .file-ext.RAR { background: #7c3aed; }
+.file-ext.XLSX { background: #059669; }
 
-/* MODAL */
+.note-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; margin-bottom: 14px; }
+.notebook-area { width: 100%; min-height: 130px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13.5px; resize: vertical; }
+
+/* PACKAGE SELECTOR, STRIKE PRICE & COUNTDOWN */
+.countdown-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 13px; border-radius: 11px; margin-bottom: 14px;
+  background: rgba(239, 68, 68, .12); border: 1px solid rgba(239, 68, 68, .28);
+  color: #f87171; font-size: 12.5px; font-weight: 700;
+}
+.countdown-timer {
+  font-family: var(--mono); background: #dc2626; color: #fff;
+  padding: 3px 8px; border-radius: 7px; font-size: 12px;
+}
+.pkg-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;
+}
+.pkg-card {
+  text-align: left; padding: 12px 13px; border-radius: 12px;
+  border: 1.5px solid var(--border); background: var(--surface-2);
+}
+.pkg-card.active { border-color: var(--primary); background: var(--primary-soft); }
+.pkg-card.pro-card.active { border-color: #ea580c; background: rgba(245, 158, 11, .14); }
+.pkg-title { font-size: 13px; font-weight: 800; margin-bottom: 3px; }
+.pkg-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+.pkg-price { font-size: 15px; font-weight: 800; color: var(--primary); }
+.pkg-card.pro-card .pkg-price { color: #f59e0b; }
+.strike-price { text-decoration: line-through; color: var(--muted); font-size: 13px; font-weight: 600; margin-right: 6px; }
+
+/* MODALS & TOAST */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.65);
+  position: fixed; inset: 0; z-index: 100; background: rgba(5, 9, 20, 0.72);
   display: flex; align-items: center; justify-content: center; padding: 16px;
 }
 .modal {
-  background: var(--surface); border: 3px solid var(--ink);
-  border-radius: 18px; width: 100%; max-width: 520px; max-height: 90vh;
-  overflow-y: auto; padding: 22px; box-shadow: var(--shadow-lg);
-  animation: modalPop .18s ease;
+  background: var(--surface);
+  border: 1px solid var(--border); border-radius: 18px;
+  width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  animation: modalPop .2s ease-out;
 }
-@keyframes modalPop { from { opacity: 0; transform: translate(-4px, -4px); } to { opacity: 1; transform: translate(0, 0); } }
-
-/* TOAST */
-.toast-wrap { position: fixed; top: 14px; right: 14px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
-.toast {
-  background: var(--primary); color: var(--ink); border: var(--border-w) solid var(--ink);
-  padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 800;
-  box-shadow: var(--shadow-sm);
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.welcome-banner {
+  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+  color: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
+}
+[data-holiday="on"] .welcome-banner {
+  background: linear-gradient(135deg, rgba(159, 18, 57, 0.85), rgba(180, 83, 9, 0.85));
+  border: 1px solid var(--gold-border);
+}
+.welcome-banner h4 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+.welcome-banner p { font-size: 13.5px; line-height: 1.6; color: rgba(255,255,255,.92); white-space: pre-wrap; }
+.welcome-promo-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border-radius: 12px; background: var(--primary-soft);
+  border: 1px dashed var(--primary); margin-bottom: 16px;
+}
+.toast-wrap { position: fixed; top: 16px; right: 16px; z-index: 150; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.12); }
 
-@media (max-width: 900px) {
-  .workspace { grid-template-columns: 1fr; }
-  .sidebar {
-    position: fixed; inset: 62px 0 0 0; max-height: none; z-index: 35;
-    transform: translateX(-100%); transition: transform .2s ease;
+.mobile-nav { display: none; }
+
+/* ================= MOBILE OPTIMIZATION (iOS & ANDROID) ================= */
+@media (max-width: 960px) {
+  .auth-screen { grid-template-columns: 1fr; }
+  .auth-hero { padding: 28px 20px; }
+  .hero-copy h1 { font-size: 26px; }
+  .tier-compare, .pkg-grid { grid-template-columns: 1fr; }
+
+  .topbar { padding: 8px 10px; gap: 5px; }
+  .brand { font-size: 15px; gap: 7px; }
+  .brand-icon { width: 30px; height: 30px; font-size: 13px; }
+  .user-pill { padding: 3px 8px 3px 5px; font-size: 12px; max-width: 125px; overflow: hidden; }
+  .user-pill #userDisplayName { display: none; }
+  .user-bar { gap: 4px; }
+  .user-bar .btn-sm { padding: 5px 7px; font-size: 11px; }
+
+  .workspace {
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 100vw;
+    margin: 0 auto 24px;
+    padding: 0 0 84px;
+    gap: 12px;
+    overflow-x: hidden;
   }
-  .sidebar.open { transform: translateX(0); }
-  .stage { padding: 12px 14px 50px; }
-  .video-shell { position: sticky; top: 62px; z-index: 20; border-radius: 12px; }
+  .workspace > section { min-width: 0; width: 100%; }
+  .workspace > section > .card:first-child { border-radius: 0; border-left: 0; border-right: 0; }
+  .workspace > aside.card, .meta-section { margin-left: 10px; margin-right: 10px; border-radius: 14px; }
+
+  .video-stage {
+    width: 100%;
+    max-width: 100vw;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .video-stage.doc-mode {
+    aspect-ratio: auto;
+    height: 62dvh;
+    min-height: 360px;
+    max-height: 76dvh;
+  }
+  .video-overlay { padding: 16px 14px; gap: 8px; }
+  .video-overlay h3 { font-size: 16px; }
+  .video-overlay p { font-size: 12.5px; }
+
+  .lesson-header { padding: 12px 14px; }
+  .lesson-header h2 { font-size: 15.5px; }
+  .player-bar { padding: 9px 12px; }
+  .tab-body { max-height: none; padding: 12px; }
+
+  .mobile-nav {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+  }
+  .mobile-nav button { font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 8px 4px; border-radius: 9px; }
+  .mobile-nav button.active { color: var(--primary); background: var(--primary-soft); }
 }
 </style>
 </head>
-<body oncontextmenu="return false;">
+<body>
+
+<div class="holiday-aurora hidden" id="holidayAurora"></div>
+<canvas id="holidaySnowCanvas"></canvas>
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<!-- AUTH GATE -->
-<section class="auth-gate" id="authGate">
-  <div class="auth-card">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-      <div class="brand-mark">fx</div>
+<!-- ================= 1. MANDATORY LOGIN / REGISTER SCREEN ================= -->
+<section class="auth-screen" id="authScreen">
+  <div class="auth-hero">
+    <div class="hero-logo">
+      <div class="hero-logo-box">Q</div>
       <div>
-        <div style="font-size:20px;font-weight:900;" id="authSiteName">COSIA PRO</div>
-        <div style="font-size:12px;color:var(--muted);font-weight:600;">Hệ thống luyện bấm máy CASIO THPT Quốc Gia</div>
+        <span id="heroSiteName">COSIA PRO</span>
+        <div class="holiday-sub">Winter Edition 2026</div>
       </div>
     </div>
-
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Đăng nhập</button>
-      <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">Đăng ký mới</button>
+    <div class="hero-copy">
+      <h1>Giải tay làm gì,<br>bấm máy đi.</h1>
+      <p>Đăng nhập tài khoản học viên để truy cập kho bài giảng, đề luyện tập và tài liệu đính kèm theo từng chuyên đề mọi lúc trên điện thoại hoặc máy tính.</p>
+      <div class="tier-compare">
+        <div class="tier-box">
+          <h4>Hạng Thường</h4>
+          <ul>
+            <li>• Tạo tài khoản nhanh trong 10 giây</li>
+            <li>• Xem các bài giảng học thử</li>
+            <li>• Có thể mua lẻ từng chuyên đề cần học</li>
+          </ul>
+        </div>
+        <div class="tier-box pro">
+          <h4>⭐ Hạng PRO</h4>
+          <ul>
+            <li>• Mở khóa 100% bài giảng chuyên sâu</li>
+            <li>• Xem trọn bộ đề & đáp án chi tiết</li>
+            <li>• Kích hoạt tự động qua VietQR / Mã PRO</li>
+          </ul>
+        </div>
+      </div>
     </div>
+    <div style="font-size:12.5px;color:rgba(255,255,255,0.72);">© 2026 DAO ANH QUAN</div>
+  </div>
 
-    <div id="loginForm">
-      <div class="form-group">
-        <label>Tên đăng nhập</label>
-        <input class="form-control" id="loginUser" placeholder="Nhập username..." onkeydown="if(event.key==='Enter')handleLogin()">
+  <div class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">Đăng ký mới</button>
       </div>
-      <div class="form-group">
-        <label>Mật khẩu</label>
-        <input type="password" class="form-control" id="loginPass" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter')handleLogin()">
-      </div>
-      <button class="btn btn-primary" style="width:100%;padding:11px;margin-top:4px;font-size:14px;" onclick="handleLogin()">🚀 VÀO HỌC NGAY</button>
-    </div>
 
-    <div id="registerForm" class="hidden">
-      <div class="form-group">
-        <label>Họ và tên</label>
-        <input class="form-control" id="regName" placeholder="VD: Nguyễn Văn A">
-      </div>
-      <div class="form-group">
-        <label>Tên đăng nhập (viết liền không dấu)</label>
-        <input class="form-control" id="regUser" placeholder="VD: nguyenvana">
-      </div>
-      <div class="form-group">
-        <label>Mật khẩu</label>
-        <input type="password" class="form-control" id="regPass" placeholder="Tối thiểu 4 ký tự">
-      </div>
-      <div class="form-group">
-        <label>Số điện thoại / Zalo (hỗ trợ khi cần)</label>
-        <input class="form-control" id="regContact" placeholder="VD: 0987654321">
-      </div>
-      <button class="btn btn-emerald" style="width:100%;padding:11px;font-size:14px;" onclick="handleRegister()">✨ TẠO TÀI KHOẢN MIỄN PHÍ</button>
-    </div>
+      <div class="auth-err hidden" id="authErr"></div>
 
-    <div style="margin-top:16px;padding-top:12px;border-top:2px dashed var(--ink);display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;">
-      <span>Tối đa 3 lần đổi thiết bị/ngày</span>
-      <a href="/admin" style="background:var(--cyan);padding:3px 8px;border:2px solid var(--ink);border-radius:6px;">Admin →</a>
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Tên đăng nhập</label>
+          <input class="form-control" id="loginUser" placeholder="Nhập tên đăng nhập..." required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input class="form-control" id="loginPass" type="password" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:12px;" type="submit" id="loginSubmitBtn">Đăng nhập vào khóa học</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Họ và tên</label>
+          <input class="form-control" id="regFullName" placeholder="VD: NGUYEN PHUONG LINH" required>
+        </div>
+        <div class="form-group">
+          <label>Tên đăng nhập (viết liền không dấu)</label>
+          <input class="form-control" id="regUser" placeholder="VD: idolff2k10" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Số Zalo hoặc Email (để hỗ trợ khi cần)</label>
+          <input class="form-control" id="regContact" placeholder="VD: 0912345678">
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu (tối thiểu 4 ký tự)</label>
+          <input class="form-control" id="regPass" type="password" placeholder="Tạo mật khẩu..." required autocomplete="new-password">
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:12px;" type="submit" id="regSubmitBtn">Tạo tài khoản hạng Thường</button>
+      </form>
+
+      <div id="cloudNotice" style="margin-top:16px;font-size:12px;color:var(--muted);text-align:center;"></div>
     </div>
   </div>
 </section>
 
-<!-- MAIN APP -->
-<div id="appShell" class="hidden">
+<!-- ================= 2. MAIN LEARNING WORKSPACE ================= -->
+<div id="mainApp" class="hidden">
   <header class="topbar">
-    <div class="tb-left">
-      <button class="btn btn-sm" id="mobileMenuBtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Bài học</button>
-      <div class="brand-mark" style="width:32px;height:32px;font-size:13px;">fx</div>
-      <span class="tb-title" id="headerSiteName">COSIA PRO</span>
-      <span class="badge badge-free" id="userTierBadge">Hạng Thường</span>
+    <div class="brand">
+      <div class="brand-icon">Q</div>
+      <div>
+        <span id="navSiteName">COSIA PRO</span>
+        <div class="holiday-sub">Winter Edition 2026</div>
+      </div>
     </div>
-    <div class="tb-right">
-      <div class="progress-pill" title="Tiến độ hoàn thành"><span style="color:#059669;">●</span> <span id="progressText">0/0</span></div>
-      <button class="btn btn-sm btn-pro" id="upgradeTopBtn" onclick="openUpgradeModal('ALL')">⭐ Nâng cấp PRO</button>
-      <button class="btn btn-sm" onclick="refreshSessionAndCourses(false);toast('🔄 Đã đồng bộ danh sách bài học!');">🔄 Đồng bộ</button>
-      <button class="btn btn-sm" onclick="openWelcomeModal()">📢 Thông báo</button>
+    <div class="user-bar">
+      <div class="user-pill">
+        <div class="avatar" id="userAvatar">U</div>
+        <span id="userDisplayName">Học viên</span>
+        <span class="badge badge-std" id="userTierBadge">Hạng Thường</span>
+      </div>
+      <button class="btn btn-sm btn-pro" id="upgradeBtn" onclick="openUpgradeModal('ALL')">⭐ Mở PRO</button>
+      <button class="btn btn-sm hidden" id="snowToggleBtn" onclick="toggleSnow()" title="Bật/Tắt tuyết rơi">❄️ Tuyết</button>
+      <button class="btn btn-sm" onclick="openWelcomeModal(true)" title="Thông báo từ hệ thống">🔔</button>
+      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">🌙</button>
       <button class="btn btn-sm" onclick="handleLogout()">Thoát</button>
     </div>
   </header>
 
-  <div class="workspace">
-    <aside class="sidebar" id="sidebar">
-      <div class="search-box">
-        <input class="form-control" id="searchInput" placeholder="🔍 Tìm bài học bấm máy..." oninput="renderSidebar()">
-      </div>
-      <div id="topicAccordion"></div>
-    </aside>
-
-    <main class="stage">
-      <div class="video-shell" id="videoShell">
-        <div class="lock-overlay" id="emptyStage">
-          <div style="font-size:38px;">🧮</div>
-          <div style="font-weight:800;font-size:15px;">Chọn một bài học ở danh sách bên trái để bắt đầu</div>
-        </div>
-      </div>
-
-      <div class="part-strip" id="partStrip"></div>
-
-      <div class="lesson-header" id="lessonHeader">
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-            <span class="badge badge-blue" id="lessonTopicTag">Chuyên đề</span>
-            <span class="badge badge-free" id="lessonTierTag">Miễn phí</span>
+  <main class="workspace">
+    <!-- LEFT: VIDEO / DOCUMENT STAGE & PARTS -->
+    <section>
+      <div class="card">
+        <div class="video-stage" id="videoStage" oncontextmenu="return false;">
+          <video id="videoPlayer" controls controlsList="nodownload noplaybackrate" playsinline></video>
+          <iframe id="embedPlayer" class="hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div class="video-shield" id="videoShield" oncontextmenu="return false;" onclick="togglePlay()"></div>
+          <div class="drive-popout-shield hidden" id="drivePopoutShield" oncontextmenu="return false;" title="Không hỗ trợ mở tab ngoài"></div>
+          <div class="watermark" id="watermark">COSIA PRO</div>
+          <button class="btn btn-sm btn-primary hidden" id="exitPseudoFsBtn" onclick="toggleStageFullscreen()" style="position:absolute;bottom:14px;left:14px;z-index:10000;box-shadow:0 6px 18px rgba(0,0,0,.4);">✕ Thoát toàn màn hình</button>
+          <div class="video-overlay" id="videoOverlay">
+            <span class="badge badge-pro" id="overlayTag">HẠNG PRO</span>
+            <h3 id="overlayTitle">Chọn bài giảng để bắt đầu</h3>
+            <p id="overlayDesc"></p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;" id="overlayActions"></div>
           </div>
-          <h1 id="lessonTitle">Chào mừng đến với khóa học CASIO</h1>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-sm btn-emerald" id="btnMarkDone" onclick="toggleLessonDone()">✓ Đánh dấu hoàn thành</button>
-          <button class="btn btn-sm btn-primary" onclick="nextLesson()">Bài tiếp theo →</button>
+
+        <div class="lesson-header">
+          <div>
+            <div style="font-size:12px;color:var(--muted);font-weight:600;" id="crumbTopic">Chủ đề</div>
+            <h2 id="crumbLesson">Đang tải bài học...</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="markDoneBtn" onclick="toggleLessonDone()">○ Đánh dấu xong</button>
+            <span class="badge badge-free" id="crumbTier">MIỄN PHÍ</span>
+          </div>
+        </div>
+
+        <div class="player-bar">
+          <div id="directControls" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="seekBy(-10)">⏪ -10s</button>
+            <button class="btn btn-sm" onclick="seekBy(10)">+10s ⏩</button>
+            <button class="speed-btn" onclick="setSpeed(0.75,this)">0.75x</button>
+            <button class="speed-btn active" onclick="setSpeed(1,this)">1x</button>
+            <button class="speed-btn" onclick="setSpeed(1.25,this)">1.25x</button>
+            <button class="speed-btn" onclick="setSpeed(1.5,this)">1.5x</button>
+            <button class="speed-btn" onclick="setSpeed(2,this)">2x</button>
+          </div>
+          <div id="embedHint" class="hidden" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-soft" id="toggleDocHeightBtn" onclick="toggleDocMode()">↕️ Mở rộng khung đề</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-sm" onclick="toggleStageFullscreen()">⛶ Toàn màn hình</button>
+            <button class="btn btn-sm" onclick="prevLesson()">‹ Trước</button>
+            <button class="btn btn-sm btn-primary" onclick="nextLesson()">Tiếp ›</button>
+          </div>
         </div>
       </div>
 
-      <div class="panel-tabs">
-        <button class="p-tab active" id="tabFilesBtn" onclick="switchPanelTab('files')">📥 Tài liệu & Đề PDF (<span id="fileCount">0</span>)</button>
-        <button class="p-tab" id="tabNoteBtn" onclick="switchPanelTab('note')">📝 Ghi chú cá nhân</button>
+      <!-- MULTI-VIDEO / DOC PARTS -->
+      <div class="card meta-section" id="partsBox">
+        <div class="meta-label">
+          <span>🎬 Danh sách phần học (Video / Đề PDF)</span>
+          <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="autoNextPart" checked> Tự chuyển phần tiếp theo
+          </label>
+        </div>
+        <div class="chip-row" id="partsStrip"></div>
       </div>
 
-      <div class="panel-box" id="paneFiles">
-        <div id="filesList" style="font-size:13px;color:var(--muted);font-weight:600;">Chưa có tài liệu đính kèm cho bài học này.</div>
+      <!-- TIMESTAMPS -->
+      <div class="card meta-section hidden" id="tsBox">
+        <div class="meta-label"><span>⏱️ Mốc thời gian quan trọng</span></div>
+        <div class="chip-row" id="tsStrip"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 3 CLEAN TABS (TOPICS, DOCS, NOTES) -->
+    <aside class="card">
+      <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="topics" onclick="switchTab('topics')">📚 Bài học</button>
+        <button class="tab-btn" data-tab="docs" onclick="switchTab('docs')">📥 Tài liệu</button>
+        <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">📝 Ghi chú</button>
       </div>
 
-      <div class="panel-box hidden" id="paneNote">
-        <textarea class="form-control" id="lessonNoteInput" rows="5" placeholder="Ghi lại tổ hợp phím bấm CASIO hoặc lưu ý của riêng bạn cho bài này..."></textarea>
-        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-          <button class="btn btn-sm btn-primary" onclick="saveLessonNote()">💾 Lưu ghi chú</button>
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span>Tiến độ hoàn thành</span>
+          <span id="progressText">0/0 bài (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
-    </main>
+
+      <div class="tab-body" id="pane-topics">
+        <input class="form-control" id="topicSearch" placeholder="Tìm nhanh bài học..." oninput="renderTopics()" style="margin-bottom:12px;padding:9px 12px;">
+        <div id="topicsAccordion"></div>
+      </div>
+
+      <div class="tab-body hidden" id="pane-docs">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:14px;">Tài liệu tải xuống</strong>
+          <button class="btn btn-sm btn-soft hidden" id="btnDownloadAll" onclick="downloadAllFiles()">⬇️ Tải tất cả</button>
+        </div>
+        <div id="filesList"></div>
+      </div>
+
+      <div class="tab-body hidden" id="pane-notes">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">📌 Ghi chú từ giảng viên</div>
+        <div class="note-box" id="lessonNoteView">Chưa có ghi chú.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:700;">✍️ Sổ tay cá nhân</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-soft" id="insertTsBtn" onclick="insertTimestampNote()">+ Mốc giờ</button>
+            <button class="btn btn-sm" onclick="exportPersonalNote()">Xuất .txt</button>
+          </div>
+        </div>
+        <textarea class="notebook-area" id="personalNote" placeholder="Ghi chú của riêng bạn cho bài học này..."></textarea>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="mobile-nav">
+    <button class="active" data-mtab="topics" onclick="switchTab('topics')">📚 Bài học</button>
+    <button data-mtab="docs" onclick="switchTab('docs')">📥 Tài liệu</button>
+    <button data-mtab="notes" onclick="switchTab('notes')">📝 Ghi chú</button>
+  </nav>
+</div>
+
+<!-- WELCOME / LOGIN ANNOUNCEMENT MODAL -->
+<div class="modal-backdrop hidden" id="welcomeModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📢 Thông báo hệ thống</h3>
+      <button class="btn btn-sm" onclick="closeWelcomeModal()">✕</button>
+    </div>
+
+    <div class="welcome-banner">
+      <h4 id="welcomeTitleText">Chào mừng bạn đến với COSIA PRO!</h4>
+      <p id="welcomeBodyText">Tài khoản hạng Thường được xem miễn phí các bài học thử. Bạn có thể mua lẻ từng chuyên đề hoặc nâng cấp Full PRO để mở khóa toàn bộ video bấm máy CASIO, đề luyện tập và đáp án chi tiết.</p>
+    </div>
+
+    <div class="welcome-promo-box" id="welcomeCodeWrap">
+      <div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:600;">Mã ưu đãi dành cho bạn:</div>
+        <strong id="welcomeCodeText" style="font-size:16px;color:var(--primary);font-family:var(--mono);letter-spacing:.04em;">NEWUSER</strong>
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="copyWelcomeCode()">📋 Copy & Dùng ngay</button>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <label style="font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="muteWelcomeSession"> Không hiện lại trong phiên này
+      </label>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-pro" id="welcomeUpgradeBtn" onclick="closeWelcomeModal();openUpgradeModal('ALL');">⭐ Xem gói học</button>
+        <button class="btn btn-sm btn-primary" onclick="closeWelcomeModal()">Đã hiểu, vào học</button>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- UPGRADE & VIETQR MODAL -->
+<!-- UPGRADE / BUY TOPIC MODAL (VIETQR + REDEEM KEY) -->
 <div class="modal-backdrop hidden" id="upgradeModal">
   <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <h3 style="font-size:18px;font-weight:900;">⭐ MỞ KHÓA KHÓA HỌC</h3>
+    <div class="modal-head">
+      <h3>⭐ Mở khóa Chuyên đề / Hạng PRO</h3>
       <button class="btn btn-sm" onclick="closeModal('upgradeModal')">✕</button>
     </div>
 
-    <div class="auth-tabs" style="margin-bottom:14px;">
-      <button class="auth-tab active" id="upTabQrBtn" onclick="switchUpgradeTab('qr')">💳 Chuyển khoản VietQR</button>
-      <button class="auth-tab" id="upTabKeyBtn" onclick="switchUpgradeTab('key')">🔑 Nhập mã kích hoạt</button>
+    <div class="countdown-strip hidden" id="promoCountdownBox">
+      <span>🔥 Ưu đãi học phí kết thúc sau:</span>
+      <span class="countdown-timer" id="promoCountdownTimer">29:59</span>
     </div>
 
-    <div id="upPaneQr">
-      <div class="form-group">
-        <label>Chọn gói muốn mở khóa</label>
-        <select class="form-control" id="packageSelect" onchange="onPackageChange()"></select>
-      </div>
+    <div id="proAlreadyBox" class="hidden" style="padding:14px;border-radius:12px;background:rgba(16,185,129,.12);color:#059669;font-size:13.5px;font-weight:600;margin-bottom:14px;"></div>
 
-      <div style="padding:12px 14px;border-radius:12px;background:var(--surface-2);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);margin-bottom:13px;display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button class="btn btn-sm btn-primary" id="upTabQr" onclick="switchUpgradeTab('qr')">💳 Thanh toán VietQR tự động</button>
+      <button class="btn btn-sm" id="upTabKey" onclick="switchUpgradeTab('key')">🔑 Nhập mã kích hoạt PRO</button>
+    </div>
+
+    <!-- VIETQR -->
+    <div id="upPaneQr">
+      <div class="pkg-grid" id="pkgSelectorGrid"></div>
+
+      <div style="padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <div style="font-size:12px;color:var(--muted);font-weight:700;">TỔNG THANH TOÁN</div>
-          <div id="creditNote" style="font-size:11.5px;color:#059669;font-weight:800;"></div>
+          <div style="font-size:13.5px;font-weight:800;" id="selectedPkgName">Gói Full PRO toàn khóa</div>
+          <div style="font-size:12px;color:var(--muted);" id="selectedPkgDesc">Mở toàn bộ chuyên đề & tài liệu</div>
+          <div id="creditDeductedNote" class="hidden" style="font-size:11.5px;color:#059669;font-weight:700;margin-top:3px;"></div>
         </div>
         <div style="text-align:right;">
-          <span id="strikePriceDisplay" class="hidden" style="font-size:13px;color:var(--muted);text-decoration:line-through;margin-right:6px;font-weight:700;"></span>
-          <strong id="proPriceDisplay" style="font-size:22px;font-weight:900;color:var(--ink);background:var(--primary);padding:2px 8px;border:2px solid var(--ink);border-radius:8px;">75.000đ</strong>
+          <span class="strike-price hidden" id="strikePriceDisplay"></span>
+          <strong style="font-size:20px;color:var(--primary);" id="proPriceDisplay">75.000đ</strong>
         </div>
       </div>
 
       <div class="form-group">
-        <label>Mã giảm giá (nếu có)</label>
+        <label>Mã giảm giá (Voucher nếu có)</label>
         <div style="display:flex;gap:8px;">
-          <input class="form-control" id="voucherInput" placeholder="Nhập mã Voucher..." style="text-transform:uppercase;" oninput="previewVoucher()">
+          <input class="form-control" id="voucherInput" placeholder="VD: NEWUSER" style="text-transform:uppercase;">
           <button class="btn btn-soft" onclick="previewVoucher()">Áp dụng</button>
         </div>
-        <div id="voucherMsg" style="font-size:12px;margin-top:6px;font-weight:800;"></div>
+        <div id="voucherMsg" style="font-size:12px;margin-top:5px;"></div>
       </div>
 
-      <button class="btn btn-pro" id="btnCreateOrder" style="width:100%;padding:12px;font-size:14px;" onclick="createProOrder()">💳 TẠO MÃ VIETQR THANH TOÁN</button>
+     <button class="btn btn-pro" id="btnCreateOrder" style="width:100%;padding:12px;" onclick="createProOrder()">💳 Tạo mã VietQR thanh toán</button>
 
-      <div id="qrResultBox" class="hidden" style="margin-top:16px;padding:16px;border:2.5px solid var(--ink);border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-sm);">
+      <div id="qrResultBox" class="hidden" style="margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);">
         <div id="qrPendingView" style="text-align:center;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12.5px;">
-            <span style="font-weight:800;">Quét mã bằng app Ngân hàng / MoMo</span>
-            <span style="font-family:var(--mono);background:var(--primary);border:2px solid var(--ink);padding:2px 8px;border-radius:6px;font-weight:800;">Giữ mã: <span id="qrExpireTimer">15:00</span></span>
+            <span style="font-weight:700;">Quét mã bằng app Ngân hàng</span>
+            <span style="font-family:var(--mono);background:rgba(245,158,11,.16);color:#d97706;padding:2px 8px;border-radius:6px;font-weight:700;">Giữ mã: <span id="qrExpireTimer">15:00</span></span>
           </div>
 
-          <img id="qrImg" alt="VietQR" style="width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;border:2.5px solid var(--ink);box-shadow:var(--shadow-sm);">
-          <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:6px;">Hỗ trợ quét từ mọi app Ngân hàng, MoMo, ZaloPay</div>
+          <img id="qrImg" alt="VietQR" style="width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);">
 
-          <div style="margin-top:8px;">
+          <div style="margin-top:10px;">
             <button class="btn btn-sm btn-soft" onclick="downloadQrImage()">⬇️ Tải ảnh QR về máy (dùng 1 điện thoại)</button>
           </div>
 
-          <div style="margin-top:14px;text-align:left;background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:11px 13px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;">
+          <!-- BẢNG THÔNG TIN CHUYỂN KHOẢN COPY 1 CHẠM -->
+          <div style="margin-top:14px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="color:var(--muted);font-weight:700;">Ngân hàng:</span>
+              <span style="color:var(--muted);">Ngân hàng:</span>
               <strong id="qrBankId">—</strong>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="color:var(--muted);font-weight:700;">Số tài khoản:</span>
+              <span style="color:var(--muted);">Số tài khoản:</span>
               <div>
                 <strong id="qrBankAcc" style="font-family:var(--mono);font-size:13.5px;">—</strong>
                 <button class="btn btn-sm" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrBankAcc', 'Số tài khoản')">📋 Copy</button>
               </div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="color:var(--muted);font-weight:700;">Chủ tài khoản:</span>
+              <span style="color:var(--muted);">Chủ tài khoản:</span>
               <strong id="qrBankName">—</strong>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="color:var(--muted);font-weight:700;">Số tiền:</span>
+              <span style="color:var(--muted);">Số tiền:</span>
               <div>
-                <strong id="qrAmountText" style="font-size:14px;">—</strong>
+                <strong id="qrAmountText" style="color:var(--primary);font-size:14px;">—</strong>
                 <button class="btn btn-sm" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrAmountRaw', 'Số tiền')">📋 Copy</button>
                 <span id="qrAmountRaw" class="hidden"></span>
               </div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:2px dashed var(--ink);">
-              <span style="color:var(--muted);font-weight:700;">Nội dung CK:</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px dashed var(--border);">
+              <span style="color:var(--muted);">Nội dung CK:</span>
               <div>
-                <strong id="qrMemo" style="background:var(--primary);padding:1px 6px;border:1.5px solid var(--ink);border-radius:5px;font-family:var(--mono);font-size:14px;">—</strong>
+                <strong id="qrMemo" style="color:#ea580c;font-family:var(--mono);font-size:14px;">—</strong>
                 <button class="btn btn-sm btn-soft" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrMemo', 'Nội dung chuyển khoản')">📋 Copy</button>
               </div>
             </div>
           </div>
 
-          <div id="qrPollStatus" style="font-size:12.5px;font-weight:800;margin:12px 0 10px;">⏳ Đang chờ tiền vào... (Tự động mở khóa sau 3–5 giây)</div>
+          <div id="qrPollStatus" style="font-size:12.5px;color:#d97706;font-weight:700;margin:12px 0 10px;">⏳ Đang chờ tiền vào... (Tự động mở khóa ngay sau 3–5 giây)</div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
             <button class="btn btn-sm btn-primary" onclick="checkOrderNow(true)">🔄 Tôi đã chuyển khoản</button>
             <button class="btn btn-sm" onclick="contactAdmin('zalo')">💬 Zalo Admin</button>
@@ -496,536 +895,1034 @@ a { color: inherit; text-decoration: none; }
         </div>
 
         <!-- MÀN THÔNG BÁO KHI THANH TOÁN XONG -->
-        <div id="qrSuccessView" class="hidden" style="text-align:center;padding:18px 10px;background:var(--mint);border:2px solid var(--ink);border-radius:12px;">
-          <div style="font-size:48px;margin-bottom:8px;">🍚🎉</div>
-          <h3 style="font-size:22px;font-weight:900;margin-bottom:6px;">Góp gạo thành công!</h3>
-          <p style="font-size:13.5px;font-weight:600;line-height:1.55;margin-bottom:14px;">Cảm ơn bạn đã ủng hộ! Hệ thống đã tự động mở khóa toàn bộ bài giảng và tài liệu cho tài khoản của bạn.</p>
+        <div id="qrSuccessView" class="hidden" style="text-align:center;padding:18px 10px;">
+          <div style="font-size:48px;margin-bottom:8px;animation:modalPop .35s ease;">🍚🎉</div>
+          <h3 style="font-size:21px;font-weight:800;color:#10b981;margin-bottom:6px;">Góp gạo thành công!</h3>
+          <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:14px;">Cảm ơn bạn đã ủng hộ! Hệ thống đã tự động mở khóa toàn bộ bài giảng và tài liệu cho tài khoản của bạn.</p>
           <button class="btn btn-primary" style="padding:10px 22px;" onclick="closeModal('upgradeModal')">🚀 Vào học ngay</button>
         </div>
       </div>
-    </div>
 
+    <!-- REDEEM KEY -->
     <div id="upPaneKey" class="hidden">
       <div class="form-group">
-        <label>Nhập mã kích hoạt PRO (VD: PRO-XXXX-XXXX)</label>
-        <input class="form-control" id="redeemKeyInput" placeholder="Dán mã kích hoạt..." style="text-transform:uppercase;font-family:var(--mono);">
+        <label>Nhập mã kích hoạt PRO do Admin cấp</label>
+        <input class="form-control" id="redeemKeyInput" placeholder="VD: PRO-XXXX-XXXX" style="font-family:var(--mono);text-transform:uppercase;">
       </div>
-      <button class="btn btn-emerald" style="width:100%;padding:11px;font-size:14px;" onclick="redeemProKey()">🔑 KÍCH HOẠT NGAY</button>
+      <button class="btn btn-primary" style="width:100%;padding:11px;" onclick="redeemProKey()">Kích hoạt lên hạng PRO ngay</button>
     </div>
-  </div>
-</div>
-
-<!-- WELCOME ANNOUNCEMENT MODAL -->
-<div class="modal-backdrop hidden" id="welcomeModal">
-  <div class="modal" style="max-width:460px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 id="welcomeTitle" style="font-size:17px;font-weight:900;">📢 Thông báo</h3>
-      <button class="btn btn-sm" onclick="closeModal('welcomeModal')">✕</button>
-    </div>
-    <p id="welcomeBody" style="font-size:13.5px;font-weight:600;line-height:1.6;white-space:pre-line;margin-bottom:14px;"></p>
-    <div id="welcomeVoucherBox" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:2px dashed var(--ink);display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <span style="font-size:12.5px;font-weight:700;">Mã ưu đãi: <strong id="welcomeCodeText" style="font-family:var(--mono);background:var(--primary);padding:2px 6px;border:1.5px solid var(--ink);border-radius:5px;font-size:14px;"></strong></span>
-      <button class="btn btn-sm btn-primary" onclick="copyWelcomeCode()">📋 Copy mã</button>
-    </div>
-    <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="closeModal('welcomeModal')">Đã hiểu, vào học ngay</button>
   </div>
 </div>
 
 <script>
 const LOCAL_KEY = 'edupro_lms_local_v2';
-const DEVICE_KEY = 'cosia_device_id_v1';
-let deviceId = localStorage.getItem(DEVICE_KEY);
-if (!deviceId) {
-  deviceId = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-  localStorage.setItem(DEVICE_KEY, deviceId);
-}
-
-let authToken = localStorage.getItem('cosia_user_token') || '';
 let cloudMode = false;
+let authToken = localStorage.getItem('edupro_user_token') || '';
 let currentUser = null;
 let appData = { config: {}, vouchers: [], topics: [] };
-let activeTopicIdx = 0, activeLessonIdx = 0, activeVideoIdx = 0;
+let curTopicId = '', curLessonId = '', curPartIdx = 0;
+let hlsInstance = null, currentOrderCode = '', orderPollTimer = null;
+let currentSourceType = 'direct';
 let selectedTargetTopicId = 'ALL';
-let currentOrderCode = '';
-let orderPollTimer = null;
-let qrExpireTimerId = null;
+let f12StrikeCount = 0, lastStrikeTime = 0, isBanning = false;
+let countdownTimerId = null;
 
-// CHỐNG INSPECT / DEVTOOLS / CHUỘT PHẢI
-(function initAntiInspect() {
-  document.addEventListener('keydown', e => {
-    if (
-      e.key === 'F12' ||
-      (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'K'].includes(e.key.toUpperCase())) ||
-      (e.ctrlKey && ['U', 'S'].includes(e.key.toUpperCase()))
-    ) {
-      e.preventDefault();
-      toast('⚠️ Bảo vệ bản quyền bài giảng đang bật.');
-    }
-  });
-})();
+// HOLIDAY STATE (khởi tạo từ cache và đồng bộ 2 chiều theo Admin Panel)
+let holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+let snowActive = localStorage.getItem('cosia_snow_off') !== '1';
+let sparkles = [];
 
 function toast(msg) {
   const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = msg;
+  el.className = 'toast'; el.textContent = msg;
   document.getElementById('toastWrap').appendChild(el);
-  setTimeout(() => el.remove(), 3500);
+  setTimeout(() => el.remove(), 3400);
 }
 function fmtVND(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ================= HOLIDAY THEME ENGINE (ZERO-LAG 30FPS SPRITE SNOW) =================
+function applyHolidayTheme() {
+  const aurora = document.getElementById('holidayAurora');
+  const snowBtn = document.getElementById('snowToggleBtn');
+  const themeBtn = document.getElementById('themeBtn');
+
+  if (holidayEnabled) {
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.setAttribute('data-holiday', 'on');
+    if (aurora) aurora.classList.remove('hidden');
+    if (snowBtn) {
+      snowBtn.classList.remove('hidden');
+      snowBtn.classList.toggle('btn-soft', snowActive);
+      snowBtn.textContent = snowActive ? '❄️ Tuyết: Bật' : '❄️ Tuyết: Tắt';
+    }
+    if (themeBtn) themeBtn.classList.add('hidden');
+  } else {
+    document.documentElement.removeAttribute('data-holiday');
+    if (aurora) aurora.classList.add('hidden');
+    if (snowBtn) snowBtn.classList.add('hidden');
+    if (themeBtn) themeBtn.classList.remove('hidden');
+    if (localStorage.getItem('edupro_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }
+}
+
+function syncHolidayFromConfig() {
+  const cfg = appData.config || {};
+  if (typeof cfg.holidayMode === 'boolean') {
+    holidayEnabled = cfg.holidayMode;
+    localStorage.setItem('cosia_holiday_cached', holidayEnabled ? '1' : '0');
+  } else {
+    holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+  }
+  snowActive = localStorage.getItem('cosia_snow_off') !== '1';
+  applyHolidayTheme();
+}
+
+function toggleSnow() {
+  snowActive = !snowActive;
+  localStorage.setItem('cosia_snow_off', snowActive ? '0' : '1');
+  applyHolidayTheme();
+}
+
+function triggerGoldenBurst() {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2.4;
+  for (let i = 0; i < 55; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 6 + 2;
+    sparkles.push({
+      x: cx, y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      size: Math.random() * 3.5 + 2,
+      life: 1.0
+    });
+  }
+}
+
+(() => {
+  const canvas = document.getElementById('holidaySnowCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, lastFrame = 0;
+  let mouse = { x: -999, y: -999 };
+  const flakes = [];
+
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 28;
+  const sctx = sprite.getContext('2d');
+  const grad = sctx.createRadialGradient(14, 14, 0, 14, 14, 14);
+  grad.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, 28, 28);
+
+  const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+
+  const count = w < 768 ? 20 : 38;
+  for (let i = 0; i < count; i++) {
+    flakes.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      z: Math.random() * 0.7 + 0.35,
+      size: Math.random() * 9 + 5,
+      sway: Math.random() * Math.PI * 2
+    });
+  }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (document.hidden) return;
+    if (now - lastFrame < 32) return;
+    lastFrame = now;
+
+    const showSnow = holidayEnabled && snowActive;
+    if (!showSnow && sparkles.length === 0) {
+      ctx.clearRect(0, 0, w, h);
+      return;
+    }
+
+    ctx.clearRect(0, 0, w, h);
+
+    if (showSnow) {
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += (0.75 + f.z * 1.05);
+        f.x += Math.sin(f.sway += 0.02) * 0.45 * f.z + 0.18;
+
+        const dx = f.x - mouse.x, dy = f.y - mouse.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 12100 && distSq > 1) {
+          const dist = Math.sqrt(distSq);
+          const push = (110 - dist) / 110;
+          f.x += (dx / dist) * push * 4.2;
+          f.y += (dy / dist) * push * 2.0;
+        }
+
+        if (f.y > h + 14) { f.y = -14; f.x = Math.random() * w; }
+        if (f.x > w + 14) f.x = -14;
+        if (f.x < -14) f.x = w + 14;
+
+        const s = f.size * f.z;
+        ctx.drawImage(sprite, f.x - s * 0.5, f.y - s * 0.5, s, s);
+      }
+    }
+
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+      const sp = sparkles[i];
+      sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.22; sp.life -= 0.035;
+      if (sp.life <= 0) { sparkles.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(250, 204, 21, ${sp.life})`;
+      ctx.fillRect(sp.x, sp.y, sp.size, sp.size);
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+
+// ================= DEVICE ID & ANTI-INSPECT / RIGHT-CLICK PROTECTION =================
+function getDeviceId() {
+  let id = localStorage.getItem('cosia_device_id');
+  if (!id) {
+    id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+    localStorage.setItem('cosia_device_id', id);
+  }
+  return id;
+}
+
+function isAdminBrowser() {
+  return Boolean(sessionStorage.getItem('edupro_admin_token'));
+}
+
+async function handleF12Violation(reason) {
+  if (isAdminBrowser() || isBanning || !currentUser) return;
+  const now = Date.now();
+  if (now - lastStrikeTime < 1800) return;
+  lastStrikeTime = now;
+  f12StrikeCount += 1;
+
+  // Ngắt ngay luồng video/iframe ngay từ lần vi phạm đầu tiên để chống lấy link
+  if (typeof resetPlayers === 'function') resetPlayers();
+
+  if (f12StrikeCount >= 3) {
+    isBanning = true;
+    toast('⛔ Bạn đã mở công cụ kiểm tra mã nguồn 3 lần. Tài khoản đã bị khóa!');
+    if (cloudMode && authToken) {
+      try {
+        await fetch('/api/auth?action=ban-self', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
+          body: JSON.stringify({ reason })
+        });
+      } catch (_) {}
+    } else {
+      const st = getLocalStore();
+      const u = st.users.find(x => x.username === currentUser.username);
+      if (u) { u.status = 'locked'; saveLocalStore(st); }
+    }
+    setTimeout(() => { handleLogout(); isBanning = false; f12StrikeCount = 0; }, 1200);
+  } else {
+    toast(`⚠️ Cảnh báo (${f12StrikeCount}/3): Nghiêm cấm chuột phải Inspect / DevTools! Đủ 3 lần tài khoản sẽ tự khóa.`);
+  }
+}
+
+// 1. Chặn menu chuột phải trên toàn bộ trang (trừ Admin)
+document.addEventListener('contextmenu', (e) => {
+  if (isAdminBrowser()) return;
+  e.preventDefault();
+});
+
+// 2. Chặn toàn bộ phím tắt DevTools & Xem nguồn trang
+document.addEventListener('keydown', (e) => {
+  if (isAdminBrowser()) return;
+  if (
+    e.key === 'F12' ||
+    (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'K'].includes(e.key.toUpperCase())) ||
+    (e.ctrlKey && ['U', 'S'].includes(e.key.toUpperCase()))
+  ) {
+    e.preventDefault();
+    handleF12Violation('Bấm phím tắt F12 / DevTools');
+  }
+});
+
+// 3. Tự động phát hiện khi học viên mở Inspect qua menu trình duyệt hoặc chuột phải
+setInterval(() => {
+  if (isAdminBrowser() || !currentUser || isBanning) return;
+
+  const isDesktop = window.innerWidth >= 960;
+  const widthDiff = window.outerWidth - window.innerWidth > 170;
+  const heightDiff = window.outerHeight - window.innerHeight > 170;
+
+  let consoleOpened = false;
+  const bait = new Image();
+  Object.defineProperty(bait, 'id', {
+    get() {
+      consoleOpened = true;
+    }
+  });
+  console.debug(bait);
+
+  if ((isDesktop && (widthDiff || heightDiff)) || consoleOpened) {
+    handleF12Violation('Mở DevTools Inspect qua trình duyệt');
+  }
+}, 2000);
+
+// ================= LESSON COMPLETION PROGRESS =================
+function getCompletedLessons() {
+  try {
+    const key = 'cosia_done_' + (currentUser?.username || 'guest');
+    return JSON.parse(localStorage.getItem(key) || '[]');
+  } catch { return []; }
+}
+function saveCompletedLessons(arr) {
+  try {
+    const key = 'cosia_done_' + (currentUser?.username || 'guest');
+    localStorage.setItem(key, JSON.stringify(arr));
+  } catch {}
+}
+function toggleLessonDone() {
+  if (!curLessonId) return;
+  const list = getCompletedLessons();
+  const idx = list.indexOf(curLessonId);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    toast('Đã bỏ đánh dấu hoàn thành bài này.');
+  } else {
+    list.push(curLessonId);
+    toast('✅ Đã đánh dấu hoàn thành bài học!');
+  }
+  saveCompletedLessons(list);
+  renderLesson();
+}
+function updateProgressBar() {
+  const all = flatLessons();
+  const doneSet = new Set(getCompletedLessons());
+  const doneCount = all.filter(x => doneSet.has(x.lId)).length;
+  const pct = all.length ? Math.round((doneCount / all.length) * 100) : 0;
+  document.getElementById('progressText').textContent = `${doneCount}/${all.length} bài (${pct}%)`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+
+  const isDone = doneSet.has(curLessonId);
+  const btn = document.getElementById('markDoneBtn');
+  if (btn) {
+    btn.textContent = isDone ? '✓ Đã hoàn thành' : '○ Đánh dấu xong';
+    btn.className = 'btn btn-sm ' + (isDone ? 'btn-soft' : '');
+  }
+}
+
+// ================= WELCOME MODAL =================
+function openWelcomeModal(force = false) {
+  if (!force && sessionStorage.getItem('cosia_welcome_shown') === '1') return;
+  const c = appData.config || {};
+  const name = currentUser?.fullName || currentUser?.username || 'bạn';
+  const isPro = currentUser?.tier === 'pro';
+
+  document.getElementById('welcomeTitleText').textContent =
+    c.welcomeTitle || `Chào mừng ${name} đến với COSIA PRO!`;
+  document.getElementById('welcomeBodyText').textContent =
+    c.welcomeBody || 'Tài khoản hạng Thường được xem miễn phí các bài học thử. Bạn có thể mua lẻ từng chuyên đề hoặc nâng cấp Full PRO để mở khóa toàn bộ video bấm máy CASIO, đề luyện tập và đáp án chi tiết.';
+
+  const code = String(c.welcomeCode || '').trim();
+  const codeWrap = document.getElementById('welcomeCodeWrap');
+  if (code && !isPro) {
+    document.getElementById('welcomeCodeText').textContent = code;
+    codeWrap.classList.remove('hidden');
+  } else {
+    codeWrap.classList.add('hidden');
+  }
+
+  document.getElementById('welcomeUpgradeBtn').classList.toggle('hidden', isPro);
+  sessionStorage.setItem('cosia_welcome_shown', '1');
+  openModal('welcomeModal');
+}
+
+function closeWelcomeModal() {
+  if (document.getElementById('muteWelcomeSession').checked) {
+    sessionStorage.setItem('cosia_welcome_shown', '1');
+  }
+  closeModal('welcomeModal');
+}
+
+function copyWelcomeCode() {
+  const code = document.getElementById('welcomeCodeText').textContent.trim();
+  if (!code) return;
+  navigator.clipboard?.writeText(code);
+  closeWelcomeModal();
+  openUpgradeModal('ALL');
+  document.getElementById('voucherInput').value = code;
+  previewVoucher();
+  toast(`✅ Đã áp dụng mã ${code}!`);
+}
+
+// ================= SOURCE PARSER (YOUTUBE / GOOGLE DRIVE / PDF / MP4) =================
+function parseVideoSource(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return { type: 'none', embedUrl: '' };
+
+  const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (ytMatch) {
+    return {
+      type: 'youtube',
+      embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1`
+    };
+  }
+
+  if (/drive\.google\.com/i.test(url)) {
+    const gdMatch = url.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{20,})/);
+    if (gdMatch) {
+      return {
+        type: 'drive',
+        embedUrl: `https://drive.google.com/file/d/${gdMatch[1]}/preview`
+      };
+    }
+    return { type: 'none', embedUrl: '' };
+  }
+
+  if (!/^https?:\/\//i.test(url)) {
+    return { type: 'none', embedUrl: '' };
+  }
+
+  if (/\.pdf(\?.*)?$/i.test(url)) {
+    return { type: 'pdf', embedUrl: url };
+  }
+
+  return { type: 'direct', embedUrl: url };
+}
+
+function setDocMode(enabled) {
+  const stage = document.getElementById('videoStage');
+  const btn = document.getElementById('toggleDocHeightBtn');
+  stage.classList.toggle('doc-mode', Boolean(enabled));
+  if (btn) {
+    btn.textContent = enabled ? '↔️ Thu gọn khung 16:9' : '↕️ Mở rộng khung đề';
+  }
+}
+
+function toggleDocMode() {
+  const stage = document.getElementById('videoStage');
+  setDocMode(!stage.classList.contains('doc-mode'));
+}
+
+function toggleStageFullscreen() {
+  const stage = document.getElementById('videoStage');
+  const exitBtn = document.getElementById('exitPseudoFsBtn');
+  const isPseudo = stage.classList.contains('pseudo-fullscreen');
+
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
+
+  if (window.innerWidth <= 960 || !stage.requestFullscreen) {
+    const next = !isPseudo;
+    stage.classList.toggle('pseudo-fullscreen', next);
+    exitBtn.classList.toggle('hidden', !next);
+    document.body.style.overflow = next ? 'hidden' : '';
+    return;
+  }
+
+  stage.requestFullscreen().catch(() => {
+    stage.classList.add('pseudo-fullscreen');
+    exitBtn.classList.remove('hidden');
+  });
+}
+
+function toggleTheme() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? '' : 'dark');
+  document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️';
+  localStorage.setItem('edupro_theme', dark ? 'light' : 'dark');
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+  document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+  document.getElementById('tabRegBtn').classList.toggle('active', !isLogin);
+  document.getElementById('authErr').classList.add('hidden');
+}
+
+function showAuthErr(msg) {
+  const el = document.getElementById('authErr');
+  el.textContent = msg; el.classList.remove('hidden');
+}
 
 function getLocalStore() {
   try {
-    const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
-    return {
-      config: raw.config || { siteName: 'COSIA PRO', proPrice: 75000, proDays: 180 },
-      vouchers: raw.vouchers || [],
-      topics: raw.topics || [],
-      users: raw.users || [],
-      keys: raw.keys || [{ code: 'PRO-DEMO-2026', days: 180, status: 'active' }]
-    };
-  } catch {
-    return { config: { siteName: 'COSIA PRO', proPrice: 75000, proDays: 180 }, vouchers: [], topics: [], users: [], keys: [] };
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {
+    config: { siteName: 'COSIA PRO', holidayMode: false, proPrice: 75000, originalProPrice: 150000, promoMinutes: 30, proDays: 180, bankId: 'MB', bankAcc: '0987654321', bankName: 'DAO ANH QUAN', zalo: 'https://zalo.me/', fb: 'https://m.me/', welcomeCode: 'NEWUSER' },
+    vouchers: [{ code: 'NEWUSER', type: 'fixed', value: 25000 }],
+    users: [{ username: 'demo', fullName: 'Học viên Demo', password: '1234', tier: 'free', unlockedTopics: [], topicCredit: 0, status: 'active' }],
+    keys: [{ code: 'PRO-DEMO-2026', days: 180, status: 'active', usedBy: '' }],
+    orders: [],
+    topics: [{
+      id: 't1', title: 'Chủ đề 1: Khởi động (Chế độ Demo)', price: 25000,
+      lessons: [
+        { id: 'l1', title: 'Bài 1: Bài học thử (Hạng Thường xem được)', tier: 'free', videos: [{ title: 'Phần 1', url: '', duration: '05:00', files: [{ name: 'Tai_Lieu_Hoc_Thu.pdf', size: '500 KB', type: 'PDF', url: '' }] }], files: [], note: 'Hãy cấu hình Firebase trên Vercel để bật đồng bộ dữ liệu thật qua mọi thiết bị.', timestamps: [] },
+        { id: 'l2', title: 'Bài 2: Bài học chuyên sâu (Yêu cầu PRO hoặc mua lẻ Chủ đề 1)', tier: 'pro', videos: [{ title: 'Phần 1', url: '', duration: '12:00', files: [] }], files: [], note: '', timestamps: [] }
+      ]
+    }]
+  };
+}
+function saveLocalStore(s) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); } catch {} }
+
+async function checkServerStatus() {
+  try {
+    const r = await fetch('/api/admin?action=status&t=' + Date.now(), { cache: 'no-store' });
+    const j = await r.json();
+    cloudMode = Boolean(j.cloudMode);
+    if (typeof j.holidayMode === 'boolean') {
+      appData.config.holidayMode = j.holidayMode;
+      syncHolidayFromConfig();
+    }
+  } catch { cloudMode = false; }
+
+  const notice = document.getElementById('cloudNotice');
+  if (cloudMode) {
+    notice.innerHTML = '🟢 <strong>Cloud Sync đang bật</strong> – Tài khoản & bài học đồng bộ trên mọi thiết bị.';
+  } else {
+    notice.innerHTML = '🟡 Chế độ Local Demo (tài khoản mẫu: <code>demo</code> / <code>1234</code>). Điền biến Firebase trên Vercel để đồng bộ thật.';
+    const st = getLocalStore();
+    appData.config = st.config || {};
+    syncHolidayFromConfig();
   }
 }
-function saveLocalStore(st) { localStorage.setItem(LOCAL_KEY, JSON.stringify(st)); }
 
-// AUTH FLOW
-function switchAuthTab(tab) {
-  document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-  document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
-  document.getElementById('tabLoginBtn').classList.toggle('active', tab === 'login');
-  document.getElementById('tabRegBtn').classList.toggle('active', tab === 'register');
-}
-
-async function handleLogin() {
+async function handleLogin(e) {
+  e.preventDefault();
+  document.getElementById('authErr').classList.add('hidden');
   const username = document.getElementById('loginUser').value.trim().toLowerCase();
   const password = document.getElementById('loginPass').value;
-  if (!username || !password) return toast('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
 
-  try {
-    const r = await fetch('/api/auth?action=login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password, deviceId })
-    });
-    const j = await r.json();
-    if (r.status === 503) {
-      cloudMode = false;
-      const st = getLocalStore();
-      const u = st.users.find(x => x.username === username && x.password === password);
-      if (!u) return toast('❌ Sai tài khoản hoặc mật khẩu (Chế độ Demo).');
-      currentUser = u;
-      return enterApp(true);
-    }
-    if (!j.ok) return toast('❌ ' + (j.error || 'Đăng nhập thất bại.'));
-    cloudMode = true;
-    authToken = j.token;
-    currentUser = j.user;
-    localStorage.setItem('cosia_user_token', authToken);
-    enterApp(true);
-  } catch {
-    toast('❌ Lỗi kết nối máy chủ.');
+  if (cloudMode) {
+    try {
+      const r = await fetch('/api/auth?action=login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, deviceId: getDeviceId() })
+      });
+      const j = await r.json();
+      if (!j.ok) return showAuthErr(j.error || 'Đăng nhập thất bại.');
+      authToken = j.token; currentUser = j.user;
+      localStorage.setItem('edupro_user_token', authToken);
+      sessionStorage.removeItem('cosia_welcome_shown');
+      await refreshSessionAndCourses(true);
+    } catch { showAuthErr('Không kết nối được máy chủ.'); }
+  } else {
+    const st = getLocalStore();
+    const u = st.users.find(x => x.username === username && x.password === password);
+    if (!u) return showAuthErr('Sai tên đăng nhập hoặc mật khẩu (Demo: demo / 1234).');
+    if (u.status === 'locked') return showAuthErr('Tài khoản này đã bị khóa.');
+    currentUser = u;
+    localStorage.setItem('edupro_local_user', username);
+    sessionStorage.removeItem('cosia_welcome_shown');
+    await enterApp(true);
   }
 }
 
-async function handleRegister() {
-  const fullName = document.getElementById('regName').value.trim();
+async function handleRegister(e) {
+  e.preventDefault();
+  document.getElementById('authErr').classList.add('hidden');
+  const fullName = document.getElementById('regFullName').value.trim();
   const username = document.getElementById('regUser').value.trim().toLowerCase();
-  const password = document.getElementById('regPass').value;
   const contact = document.getElementById('regContact').value.trim();
-  if (!fullName || !username || !password) return toast('Vui lòng điền đủ Họ tên, Username và Mật khẩu.');
+  const password = document.getElementById('regPass').value;
 
-  try {
-    const r = await fetch('/api/auth?action=register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fullName, username, password, contact, deviceId })
-    });
-    const j = await r.json();
-    if (r.status === 503) {
-      cloudMode = false;
-      const st = getLocalStore();
-      if (st.users.some(x => x.username === username)) return toast('❌ Tên đăng nhập đã tồn tại.');
-      const u = { username, fullName, password, contact, tier: 'free', unlockedTopics: [], createdAt: Date.now() };
-      st.users.push(u);
-      saveLocalStore(st);
-      currentUser = u;
-      return enterApp(true);
-    }
-    if (!j.ok) return toast('❌ ' + (j.error || 'Đăng ký thất bại.'));
-    cloudMode = true;
-    authToken = j.token;
-    currentUser = j.user;
-    localStorage.setItem('cosia_user_token', authToken);
-    enterApp(true);
-  } catch {
-    toast('❌ Lỗi kết nối máy chủ.');
+  if (cloudMode) {
+    try {
+      const r = await fetch('/api/auth?action=register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, username, contact, password, deviceId: getDeviceId() })
+      });
+      const j = await r.json();
+      if (!j.ok) return showAuthErr(j.error || 'Đăng ký thất bại.');
+      authToken = j.token; currentUser = j.user;
+      localStorage.setItem('edupro_user_token', authToken);
+      sessionStorage.removeItem('cosia_welcome_shown');
+      toast('🎉 Tạo tài khoản hạng Thường thành công!');
+      await enterApp(true);
+    } catch { showAuthErr('Không kết nối được máy chủ.'); }
+  } else {
+    const st = getLocalStore();
+    if (st.users.some(x => x.username === username)) return showAuthErr('Tên đăng nhập đã tồn tại.');
+    const u = { username, fullName, contact, password, tier: 'free', unlockedTopics: [], topicCredit: 0, status: 'active' };
+    st.users.push(u); saveLocalStore(st);
+    currentUser = u; localStorage.setItem('edupro_local_user', username);
+    sessionStorage.removeItem('cosia_welcome_shown');
+    toast('🎉 Tạo tài khoản thành công!');
+    await enterApp(true);
   }
 }
 
 function handleLogout() {
-  localStorage.removeItem('cosia_user_token');
-  location.reload();
+  authToken = ''; currentUser = null;
+  localStorage.removeItem('edupro_user_token');
+  localStorage.removeItem('edupro_local_user');
+  sessionStorage.removeItem('cosia_welcome_shown');
+  clearInterval(orderPollTimer);
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+
+  holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+  applyHolidayTheme();
 }
 
-// APP INITIALIZATION & COURSE RENDER
-async function refreshSessionAndCourses(showWelcome = false) {
-  try {
-    const [cRes, mRes] = await Promise.all([
-      fetch('/api/courses?t=' + Date.now(), { cache: 'no-store' }),
-      authToken ? fetch('/api/auth?action=me', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
-        body: JSON.stringify({ deviceId })
-      }) : Promise.resolve(null)
-    ]);
-    const cJson = await cRes.json();
-    if (cJson.ok) {
-      cloudMode = Boolean(cJson.cloudMode);
-      const src = cJson.appData || cJson.data || cJson;
-      appData = {
-        config: src.config || {},
-        vouchers: Array.isArray(src.vouchers) ? src.vouchers : [],
-        topics: Array.isArray(src.topics) ? src.topics : []
-      };
-      if (!cloudMode && !appData.topics.length) {
-        const st = getLocalStore();
-        appData = { config: st.config, vouchers: st.vouchers, topics: st.topics };
-      }
-    }
-    if (mRes) {
-      const mJson = await mRes.json();
-      if (mJson.ok && mJson.user) currentUser = mJson.user;
-      else if (mRes.status === 401 || mRes.status === 403) {
-        localStorage.removeItem('cosia_user_token');
-        location.reload();
-        return;
-      }
-    }
-  } catch {
+async function enterApp(showAnnouncement = false) {
+  if (cloudMode) {
+    const r = await fetch('/api/courses', { headers: { Authorization: 'Bearer ' + authToken } });
+    const j = await r.json();
+    if (!j.ok) { handleLogout(); return showAuthErr(j.error || 'Phiên đăng nhập hết hạn.'); }
+    appData = { config: j.config || {}, vouchers: j.vouchers || [], topics: j.topics || [] };
+  } else {
     const st = getLocalStore();
     appData = { config: st.config, vouchers: st.vouchers, topics: st.topics };
   }
 
-  const siteName = appData.config?.siteName || 'COSIA PRO';
-  document.title = `${siteName} — Luyện Thi Bấm Máy CASIO`;
-  document.getElementById('authSiteName').textContent = siteName;
-  document.getElementById('headerSiteName').textContent = siteName;
+  syncHolidayFromConfig();
 
-  updateUserBadge();
-  renderSidebar();
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  updateUserHeader();
 
-  if ((appData.topics || []).length) {
-    if (!appData.topics[activeTopicIdx] || !(appData.topics[activeTopicIdx].lessons || []).length) {
-      activeTopicIdx = 0;
-      activeLessonIdx = 0;
-      activeVideoIdx = 0;
-    }
-    if ((appData.topics[activeTopicIdx]?.lessons || []).length) {
-      selectLesson(activeTopicIdx, activeLessonIdx, activeVideoIdx);
-    }
+  if (!curTopicId && appData.topics.length && appData.topics[0].lessons?.length) {
+    curTopicId = appData.topics[0].id;
+    curLessonId = appData.topics[0].lessons[0].id;
+    curPartIdx = 0;
   }
-  if (showWelcome && appData.config?.welcomeBody) {
-    openWelcomeModal();
+  renderLesson();
+
+  if (showAnnouncement) {
+    openWelcomeModal(false);
   }
 }
 
-async function enterApp(showWelcome = false) {
-  document.getElementById('authGate').classList.add('hidden');
-  document.getElementById('appShell').classList.remove('hidden');
-  await refreshSessionAndCourses(showWelcome);
-}
+function updateUserHeader() {
+  const site = appData.config.siteName || 'COSIA PRO';
+  document.getElementById('navSiteName').textContent = site;
+  document.getElementById('heroSiteName').textContent = site;
 
-function isFullPro() {
-  return currentUser && currentUser.tier === 'pro' && (!currentUser.proExpiresAt || currentUser.proExpiresAt > Date.now());
-}
-function isLessonFree(lesson) {
-  return lesson.tier === 'free' || lesson.isFree === true;
-}
-function hasLessonAccess(topic, lesson) {
-  if (isLessonFree(lesson)) return true;
-  if (isFullPro()) return true;
-  const unlocked = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics : [];
-  return unlocked.includes(topic.id);
-}
+  const isPro = currentUser?.tier === 'pro';
+  const unlockedCount = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics.length : 0;
+  const name = currentUser?.fullName || currentUser?.username || 'Học viên';
+  document.getElementById('userDisplayName').textContent = name;
+  document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
 
-function updateUserBadge() {
-  const badge = document.getElementById('userTierBadge');
-  const upBtn = document.getElementById('upgradeTopBtn');
-  if (isFullPro()) {
-    badge.className = 'badge badge-pro';
-    badge.textContent = '⭐ Full PRO';
-    upBtn.textContent = '⭐ Gia hạn PRO';
+  const tb = document.getElementById('userTierBadge');
+  if (isPro) {
+    tb.textContent = '⭐ Full PRO';
+    tb.className = 'badge badge-pro';
+  } else if (unlockedCount > 0) {
+    tb.textContent = `Đã mở ${unlockedCount} chuyên đề`;
+    tb.className = 'badge badge-free';
   } else {
-    const unlockedCount = (currentUser?.unlockedTopics || []).length;
-    badge.className = unlockedCount ? 'badge badge-blue' : 'badge badge-free';
-    badge.textContent = unlockedCount ? `Đã mở ${unlockedCount} chuyên đề` : 'Hạng Thường';
-    upBtn.textContent = '⭐ Nâng cấp PRO';
+    tb.textContent = 'Hạng Thường';
+    tb.className = 'badge badge-std';
   }
-  updateProgressCounter();
+  document.getElementById('upgradeBtn').textContent = isPro ? '⭐ Gia hạn' : '⭐ Mở PRO';
 }
 
-function getDoneSet() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(`cosia_done_${currentUser?.username || 'guest'}`) || '[]'));
-  } catch { return new Set(); }
-}
-function updateProgressCounter() {
-  const done = getDoneSet();
-  let total = 0, completed = 0;
-  (appData.topics || []).forEach(t => (t.lessons || []).forEach(l => {
-    total++;
-    if (done.has(l.id)) completed++;
-  }));
-  document.getElementById('progressText').textContent = `${completed}/${total}`;
+function switchTab(tab) {
+  ['topics', 'docs', 'notes'].forEach(t => document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.mobile-nav button').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
 }
 
-function renderSidebar() {
-  const kw = document.getElementById('searchInput').value.trim().toLowerCase();
-  const doneSet = getDoneSet();
+function getCurrentObjects() {
+  const topic = appData.topics.find(t => t.id === curTopicId) || appData.topics[0];
+  const lesson = topic?.lessons?.find(l => l.id === curLessonId) || topic?.lessons?.[0];
+  return { topic, lesson };
+}
+
+function isLessonPro(lesson) {
+  return lesson && (lesson.tier === 'pro' || lesson.isFree === false);
+}
+
+function hasTopicAccess(topicId) {
+  if (currentUser?.tier === 'pro') return true;
   const unlocked = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics : [];
-
-  document.getElementById('topicAccordion').innerHTML = (appData.topics || []).map((t, ti) => {
-    const lessons = (t.lessons || []).filter(l => !kw || l.title.toLowerCase().includes(kw) || t.title.toLowerCase().includes(kw));
-    if (!lessons.length && kw) return '';
-    const topicPrice = Number(t.price || 0);
-    const topicOwned = isFullPro() || unlocked.includes(t.id);
-
-    return `
-      <div class="topic-card">
-        <div class="topic-head" onclick="this.nextElementSibling.classList.toggle('hidden')">
-          <span>${t.title}</span>
-          <span class="badge badge-blue">${lessons.length} bài</span>
-        </div>
-        <div>
-          ${(!topicOwned && topicPrice > 0) ? `
-            <div class="topic-buy-bar">
-              <span style="font-weight:800;">Mở lẻ: ${fmtVND(topicPrice)}</span>
-              <button class="btn btn-sm btn-pro" onclick="openUpgradeModal('${t.id}')">🔓 Mua lẻ</button>
-            </div>
-          ` : ''}
-          <div class="lesson-list">
-            ${(t.lessons || []).map((l, li) => {
-              if (kw && !l.title.toLowerCase().includes(kw) && !t.title.toLowerCase().includes(kw)) return '';
-              const active = (ti === activeTopicIdx && li === activeLessonIdx);
-              const unlockedLesson = hasLessonAccess(t, l);
-              const isDone = doneSet.has(l.id);
-              const freeTag = isLessonFree(l);
-              return `
-                <button class="lesson-item ${active ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="selectLesson(${ti},${li},0);document.getElementById('sidebar').classList.remove('open');">
-                  <span style="display:flex;gap:7px;align-items:flex-start;">
-                    <span class="l-check">${isDone ? '✔' : (unlockedLesson ? '▶' : '🔒')}</span>
-                    <span>${l.title}</span>
-                  </span>
-                  <span class="badge ${freeTag ? 'badge-free' : 'badge-pro'}" style="flex-shrink:0;">${freeTag ? 'Free' : 'PRO'}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('') || '<div style="font-size:13px;color:var(--muted);padding:12px;font-weight:700;">Chưa có bài học nào.</div>';
+  return unlocked.includes(topicId);
 }
 
-function buildEmbedHtml(url) {
-  const u = String(url || '').trim();
-  if (!u) {
-    return `<div class="lock-overlay"><div style="font-size:36px;">🎬</div><div style="font-weight:800;">Bài học này chưa gắn link video hoặc đề PDF.</div></div>`;
-  }
-  const ytMatch = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{6,})/);
-  if (ytMatch) {
-    return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-  }
-  const gdMatch = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]{15,})/);
-  if (gdMatch) {
-    return `<div class="drive-shield"></div><iframe src="https://drive.google.com/file/d/${gdMatch[1]}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-  }
-  if (/\.pdf(\?.*)?$/i.test(u)) {
-    return `<iframe src="${u}"></iframe>`;
-  }
-  return `<video src="${u}" controls controlsList="nodownload" playsinline></video>`;
+function canAccess(lesson, topicId) {
+  if (!lesson) return false;
+  if (!isLessonPro(lesson)) return true;
+  return hasTopicAccess(topicId || curTopicId);
 }
 
-function selectLesson(ti, li, vi = 0) {
-  activeTopicIdx = ti;
-  activeLessonIdx = li;
-  activeVideoIdx = vi;
-  renderSidebar();
+function resetPlayers() {
+  const stage = document.getElementById('videoStage');
+  const exitBtn = document.getElementById('exitPseudoFsBtn');
+  const videoEl = document.getElementById('videoPlayer');
+  const embedEl = document.getElementById('embedPlayer');
+  const shieldEl = document.getElementById('videoShield');
+  const driveShieldEl = document.getElementById('drivePopoutShield');
 
-  const topic = appData.topics[ti];
-  const lesson = topic?.lessons?.[li];
-  if (!topic || !lesson) return;
+  stage.classList.remove('pseudo-fullscreen');
+  if (exitBtn) exitBtn.classList.add('hidden');
+  document.body.style.overflow = '';
 
-  const videos = (lesson.videos && lesson.videos.length)
-    ? lesson.videos
-    : [{ title: 'Nội dung bài học', url: lesson.videoUrl || '', files: [] }];
-  const currentVid = videos[vi] || videos[0];
-  const allowed = hasLessonAccess(topic, lesson);
-  const freeTag = isLessonFree(lesson);
+  if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+  videoEl.pause();
+  videoEl.removeAttribute('src');
+  videoEl.classList.add('hidden');
 
-  document.getElementById('lessonTopicTag').textContent = topic.title;
-  const tierTag = document.getElementById('lessonTierTag');
-  tierTag.className = `badge ${freeTag ? 'badge-free' : 'badge-pro'}`;
-  tierTag.textContent = freeTag ? 'Miễn phí' : '⭐ Hạng PRO';
-  document.getElementById('lessonTitle').textContent = lesson.title;
+  embedEl.onload = null;
+  embedEl.removeAttribute('src');
+  embedEl.classList.add('hidden');
 
-  const doneSet = getDoneSet();
-  const btnDone = document.getElementById('btnMarkDone');
-  btnDone.textContent = doneSet.has(lesson.id) ? '✔ Đã hoàn thành' : '✓ Đánh dấu hoàn thành';
+  shieldEl.classList.add('hidden');
+  driveShieldEl.classList.add('hidden');
+  setDocMode(false);
+}
 
-  const shell = document.getElementById('videoShell');
+function renderLesson() {
+  const { topic, lesson } = getCurrentObjects();
+  renderTopics();
+  updateProgressBar();
+  if (!topic || !lesson) {
+    document.getElementById('crumbLesson').textContent = 'Chưa có bài học nào';
+    return;
+  }
+  curTopicId = topic.id; curLessonId = lesson.id;
+  document.getElementById('crumbTopic').textContent = topic.title;
+  document.getElementById('crumbLesson').textContent = lesson.title;
+
+  const proLesson = isLessonPro(lesson);
+  const cb = document.getElementById('crumbTier');
+  cb.textContent = proLesson ? '⭐ HẠNG PRO' : 'MIỄN PHÍ';
+  cb.className = 'badge ' + (proLesson ? 'badge-pro' : 'badge-free');
+
+  const allowed = canAccess(lesson, topic.id);
+  const videos = lesson.videos || [];
+  if (curPartIdx >= videos.length) curPartIdx = 0;
+
+  document.getElementById('partsStrip').innerHTML = videos.map((v, i) =>
+    `<button class="part-chip ${i === curPartIdx ? 'active' : ''}" onclick="selectPart(${i})">${i + 1}. ${v.title}${v.duration ? ' (' + v.duration + ')' : ''}</button>`
+  ).join('') || '<span style="font-size:12.5px;color:var(--muted);">Chưa có nội dung</span>';
+
+  document.getElementById('lessonNoteView').textContent = lesson.note || 'Chưa có ghi chú cho bài học này.';
+  document.getElementById('personalNote').value = localStorage.getItem('edupro_note_' + lesson.id) || '';
+
+  const topicPrice = Number(topic.price || 0);
+  const filesList = document.getElementById('filesList');
   if (!allowed) {
-    const canBuyTopic = Number(topic.price || 0) > 0;
-    shell.innerHTML = `
-      <div class="lock-overlay">
-        <div style="font-size:40px;">🔒</div>
-        <h3 style="font-size:19px;font-weight:900;">NỘI DUNG DÀNH CHO THÀNH VIÊN PRO</h3>
-        <p style="font-size:13px;font-weight:600;max-width:420px;">Mở khóa ngay để xem toàn bộ video hướng dẫn bấm máy CASIO chi tiết và tải đề luyện tập.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
-          <button class="btn btn-pro" onclick="openUpgradeModal('ALL')">⭐ Mở Full PRO toàn khóa</button>
-          ${canBuyTopic ? `<button class="btn btn-primary" onclick="openUpgradeModal('${topic.id}')">🔓 Mua lẻ chuyên đề (${fmtVND(topic.price)})</button>` : ''}
+    filesList.innerHTML = `<div style="text-align:center;padding:28px 14px;border:1px dashed var(--border);border-radius:14px;">
+      <div style="font-size:28px;margin-bottom:8px;">🔒</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Tài liệu thuộc chuyên đề trả phí</div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Mua lẻ chuyên đề này${topicPrice ? ' (' + fmtVND(topicPrice) + ')' : ''} hoặc nâng cấp Full PRO để tải toàn bộ tài liệu.</p>
+      <button class="btn btn-sm btn-pro" onclick="openUpgradeModal('${topic.id}')">⭐ Mở khóa ngay</button>
+    </div>`;
+    document.getElementById('btnDownloadAll').classList.add('hidden');
+  } else {
+    const curVid = videos[curPartIdx] || {};
+    const vidFiles = Array.isArray(curVid.files) ? curVid.files : [];
+    const commonFiles = Array.isArray(lesson.files) ? lesson.files : [];
+    const allFiles = [...vidFiles, ...commonFiles];
+    window._curFiles = allFiles;
+    document.getElementById('btnDownloadAll').classList.toggle('hidden', allFiles.length === 0);
+
+    const row = (f, idx) => `<div class="file-row">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div class="file-ext ${f.type || 'PDF'}">${f.type || 'FILE'}</div>
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.name}</div>
+          <div style="font-size:11.5px;color:var(--muted);">${f.size || 'Tài liệu đính kèm'}</div>
         </div>
       </div>
-    `;
+      <button class="btn btn-sm btn-soft" onclick="downloadFile(${idx})">⬇️ Tải</button>
+    </div>`;
+
+    let html = '';
+    if (vidFiles.length) {
+      html += `<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;">📎 Tài liệu của phần đang xem (${curVid.title})</div>`;
+      html += vidFiles.map((f, i) => row(f, i)).join('');
+    }
+    if (commonFiles.length) {
+      html += `<div style="font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 8px;">📁 Tài liệu chung của bài học</div>`;
+      html += commonFiles.map((f, i) => row(f, vidFiles.length + i)).join('');
+    }
+    filesList.innerHTML = html || '<div style="font-size:13px;color:var(--muted);text-align:center;padding:24px;">Phần này chưa có tệp tài liệu tải về.</div>';
+  }
+
+  resetPlayers();
+  const videoEl = document.getElementById('videoPlayer');
+  const embedEl = document.getElementById('embedPlayer');
+  const overlay = document.getElementById('videoOverlay');
+  const directControls = document.getElementById('directControls');
+  const embedHint = document.getElementById('embedHint');
+  const insertTsBtn = document.getElementById('insertTsBtn');
+
+  if (!allowed) {
+    currentSourceType = 'none';
+    overlay.classList.remove('hidden');
+    document.getElementById('overlayTag').textContent = '🔒 NỘI DUNG CHUYÊN ĐỀ PRO';
+    document.getElementById('overlayTitle').textContent = lesson.title;
+    const rawPro = Number(appData.config.proPrice || 75000);
+    const credit = Math.min(Number(currentUser?.topicCredit || 0), Math.floor(rawPro * 0.5));
+    const fullProNet = Math.max(0, rawPro - credit);
+    document.getElementById('overlayDesc').textContent = topicPrice > 0
+      ? `Mua lẻ riêng "${topic.title}" chỉ ${fmtVND(topicPrice)} hoặc nâng cấp Full PRO (${fmtVND(fullProNet)}) để mở toàn bộ khóa học.`
+      : 'Bài giảng này nằm trong gói Full PRO. Hãy nâng cấp để mở khóa toàn bộ video, đề luyện tập và tài liệu.';
+
+    let btnsHtml = '';
+    if (topicPrice > 0) {
+      btnsHtml += `<button class="btn btn-primary" onclick="openUpgradeModal('${topic.id}')">🔓 Mua lẻ chuyên đề (${fmtVND(topicPrice)})</button>`;
+    }
+    btnsHtml += `<button class="btn btn-pro" onclick="openUpgradeModal('ALL')">⭐ Full PRO (${fmtVND(fullProNet)})</button>`;
+    document.getElementById('overlayActions').innerHTML = btnsHtml;
+    document.getElementById('tsBox').classList.add('hidden');
+    return;
+  }
+
+  const curItem = videos[curPartIdx] || {};
+  const parsed = parseVideoSource(curItem.url || '');
+  currentSourceType = parsed.type;
+  const isEmbed = parsed.type === 'youtube' || parsed.type === 'drive' || parsed.type === 'pdf';
+
+  directControls.classList.toggle('hidden', isEmbed);
+  embedHint.classList.toggle('hidden', !isEmbed);
+  insertTsBtn.classList.toggle('hidden', isEmbed);
+
+  const tss = lesson.timestamps || [];
+  document.getElementById('tsBox').classList.toggle('hidden', isEmbed || tss.length === 0);
+  document.getElementById('tsStrip').innerHTML = tss.map(t => `<button class="ts-chip" onclick="jumpToTime(${t.time})">${t.label}</button>`).join('');
+
+  if (parsed.type === 'none') {
+    overlay.classList.remove('hidden');
+    document.getElementById('overlayTag').textContent = proLesson ? '⭐ ĐÃ MỞ KHÓA' : '✅ BÀI HỌC MIỄN PHÍ';
+    document.getElementById('overlayTitle').textContent = curItem.title || lesson.title;
+    document.getElementById('overlayDesc').textContent = 'Phần này chưa được gắn đường dẫn phát hợp lệ. Giảng viên sẽ cập nhật sớm.';
+    document.getElementById('overlayActions').innerHTML = '';
+  } else if (isEmbed) {
+    overlay.classList.add('hidden');
+    videoEl.classList.add('hidden');
+    document.getElementById('videoShield').classList.add('hidden');
+    embedEl.onload = null;
+    embedEl.src = parsed.embedUrl;
+    embedEl.classList.remove('hidden');
+    if (parsed.type === 'drive') {
+      document.getElementById('drivePopoutShield').classList.remove('hidden');
+    }
+    const looksLikeDoc = parsed.type === 'pdf' || /\b(đề|de\s*bai|phiếu|tài\s*liệu|pdf)\b/i.test(`${curItem.title || ''} ${lesson.title || ''}`);
+    if (looksLikeDoc) setDocMode(true);
   } else {
-    shell.innerHTML = buildEmbedHtml(currentVid.url);
+    overlay.classList.add('hidden');
+    embedEl.classList.add('hidden');
+    videoEl.classList.remove('hidden');
+    document.getElementById('videoShield').classList.add('hidden');
+    if (parsed.embedUrl.endsWith('.m3u8') && window.Hls && Hls.isSupported()) {
+      hlsInstance = new Hls(); hlsInstance.loadSource(parsed.embedUrl); hlsInstance.attachMedia(videoEl);
+    } else {
+      videoEl.src = parsed.embedUrl;
+      videoEl.load();
+    }
+    videoEl.onended = () => {
+      if (document.getElementById('autoNextPart').checked && curPartIdx + 1 < videos.length) {
+        curPartIdx++; renderLesson();
+      }
+    };
   }
-
-  document.getElementById('partStrip').innerHTML = videos.length > 1
-    ? videos.map((v, idx) => `<button class="part-btn ${idx === vi ? 'active' : ''}" onclick="selectLesson(${ti},${li},${idx})">${idx + 1}. ${v.title}</button>`).join('')
-    : '';
-
-  const mergedFiles = [...(lesson.files || []), ...(currentVid.files || [])];
-  document.getElementById('fileCount').textContent = mergedFiles.length;
-  document.getElementById('filesList').innerHTML = !allowed
-    ? '<div style="font-weight:800;">🔒 Nâng cấp PRO hoặc mở khóa chuyên đề để tải tài liệu bài học này.</div>'
-    : (mergedFiles.length
-      ? mergedFiles.map(f => `
-          <div class="file-row">
-            <div>
-              <div style="font-weight:800;font-size:13px;">📄 ${f.name}</div>
-              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">${f.type || 'PDF'} • ${f.size || 'Tài liệu'}</div>
-            </div>
-            <a href="${f.url}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">⬇ Mở / Tải về</a>
-          </div>
-        `).join('')
-      : 'Chưa có tài liệu đính kèm cho bài học này.');
-
-  document.getElementById('lessonNoteInput').value = localStorage.getItem(`cosia_note_${currentUser?.username || 'guest'}_${lesson.id}`) || '';
 }
 
-function toggleLessonDone() {
-  const lesson = appData.topics[activeTopicIdx]?.lessons?.[activeLessonIdx];
-  if (!lesson) return;
-  const key = `cosia_done_${currentUser?.username || 'guest'}`;
-  const set = getDoneSet();
-  if (set.has(lesson.id)) set.delete(lesson.id);
-  else set.add(lesson.id);
-  localStorage.setItem(key, JSON.stringify([...set]));
-  updateProgressCounter();
-  selectLesson(activeTopicIdx, activeLessonIdx, activeVideoIdx);
+function renderTopics() {
+  const q = (document.getElementById('topicSearch').value || '').toLowerCase().trim();
+  const doneSet = new Set(getCompletedLessons());
+  document.getElementById('topicsAccordion').innerHTML = (appData.topics || []).map(t => {
+    const lessons = (t.lessons || []).filter(l => !q || t.title.toLowerCase().includes(q) || l.title.toLowerCase().includes(q));
+    if (q && !lessons.length) return '';
+    const topicOpen = hasTopicAccess(t.id);
+    const tPrice = Number(t.price || 0);
+    return `<div class="topic-box">
+      <button class="topic-head" onclick="this.nextElementSibling.classList.toggle('hidden')">
+        <span>${t.title}</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+          ${!topicOpen && tPrice > 0 ? `<span class="badge badge-pro">${fmtVND(tPrice)}</span>` : ''}
+          ${topicOpen && currentUser?.tier !== 'pro' ? `<span class="badge badge-free">Đã mở</span>` : ''}
+          <span class="badge badge-std">${lessons.length} bài</span>
+        </div>
+      </button>
+      <div>${lessons.map(l => {
+        const pro = isLessonPro(l);
+        const locked = pro && !topicOpen;
+        const done = doneSet.has(l.id);
+        return `<button class="lesson-item ${l.id === curLessonId ? 'active' : ''}" onclick="selectLesson('${t.id}','${l.id}')">
+          <span>${done ? '✓ ' : (locked ? '🔒 ' : '')}${l.title}</span>
+          <span class="badge ${pro ? 'badge-pro' : 'badge-free'}">${pro ? 'PRO' : 'FREE'}</span>
+        </button>`;
+      }).join('')}</div>
+    </div>`;
+  }).join('') || '<div style="text-align:center;color:var(--muted);padding:20px;">Chưa có chủ đề nào.</div>';
 }
 
-function nextLesson() {
-  const topics = appData.topics || [];
-  if (!topics.length) return;
-  const curLessons = topics[activeTopicIdx]?.lessons || [];
-  if (activeLessonIdx + 1 < curLessons.length) {
-    return selectLesson(activeTopicIdx, activeLessonIdx + 1, 0);
+function selectLesson(tId, lId) { curTopicId = tId; curLessonId = lId; curPartIdx = 0; renderLesson(); }
+function selectPart(i) { curPartIdx = i; renderLesson(); }
+function togglePlay() { if (currentSourceType !== 'direct') return; const v = document.getElementById('videoPlayer'); if (!v.src && !hlsInstance) return; v.paused ? v.play() : v.pause(); }
+function seekBy(s) { if (currentSourceType !== 'direct') return; const v = document.getElementById('videoPlayer'); v.currentTime = Math.max(0, (v.currentTime || 0) + s); }
+function jumpToTime(sec) { if (currentSourceType !== 'direct') return; const v = document.getElementById('videoPlayer'); v.currentTime = sec; v.play().catch(() => {}); }
+function setSpeed(rate, btn) { document.getElementById('videoPlayer').playbackRate = rate; document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function flatLessons() { const a = []; (appData.topics || []).forEach(t => (t.lessons || []).forEach(l => a.push({ tId: t.id, lId: l.id }))); return a; }
+function prevLesson() { const a = flatLessons(), i = a.findIndex(x => x.lId === curLessonId); if (i > 0) selectLesson(a[i-1].tId, a[i-1].lId); }
+function nextLesson() { const a = flatLessons(), i = a.findIndex(x => x.lId === curLessonId); if (i >= 0 && i < a.length - 1) selectLesson(a[i+1].tId, a[i+1].lId); }
+
+function downloadFile(idx) {
+  const f = (window._curFiles || [])[idx]; if (!f) return;
+  if (f.url) { const a = document.createElement('a'); a.href = f.url; a.download = f.name; a.target = '_blank'; a.click(); toast('Đang tải: ' + f.name); }
+  else toast('Tài liệu này chưa gắn link tải thật.');
+}
+function downloadAllFiles() { (window._curFiles || []).forEach((_, i) => setTimeout(() => downloadFile(i), i * 300)); }
+
+document.getElementById('personalNote').addEventListener('input', (e) => localStorage.setItem('edupro_note_' + curLessonId, e.target.value));
+function insertTimestampNote() {
+  const v = document.getElementById('videoPlayer'), ta = document.getElementById('personalNote');
+  const s = Math.floor(v.currentTime || 0);
+  const ts = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  ta.value += (ta.value ? '\n' : '') + `[${ts}] `; ta.focus();
+  localStorage.setItem('edupro_note_' + curLessonId, ta.value);
+}
+function exportPersonalNote() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([document.getElementById('personalNote').value || ''], { type: 'text/plain;charset=utf-8' }));
+  a.download = `GhiChu_${curLessonId}.txt`; a.click();
+}
+
+// COUNTDOWN TIMER FOR PROMO
+function startPromoCountdown() {
+  const mins = Number(appData.config.promoMinutes || 0);
+  const box = document.getElementById('promoCountdownBox');
+  const timerEl = document.getElementById('promoCountdownTimer');
+  clearInterval(countdownTimerId);
+  if (!mins || mins <= 0) {
+    box.classList.add('hidden');
+    return;
   }
-  if (activeTopicIdx + 1 < topics.length && (topics[activeTopicIdx + 1].lessons || []).length) {
-    return selectLesson(activeTopicIdx + 1, 0, 0);
+  box.classList.remove('hidden');
+  let deadline = Number(sessionStorage.getItem('cosia_promo_deadline') || 0);
+  if (!deadline || deadline < Date.now()) {
+    deadline = Date.now() + mins * 60000;
+    sessionStorage.setItem('cosia_promo_deadline', String(deadline));
   }
-  toast('🎉 Bạn đã đi đến bài học cuối cùng của khóa!');
+  const tick = () => {
+    const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+    const m = String(Math.floor(left / 60)).padStart(2, '0');
+    const s = String(left % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${s}`;
+    if (left <= 0) {
+      deadline = Date.now() + mins * 60000;
+      sessionStorage.setItem('cosia_promo_deadline', String(deadline));
+    }
+  };
+  tick();
+  countdownTimerId = setInterval(tick, 1000);
 }
 
-function switchPanelTab(tab) {
-  document.getElementById('paneFiles').classList.toggle('hidden', tab !== 'files');
-  document.getElementById('paneNote').classList.toggle('hidden', tab !== 'note');
-  document.getElementById('tabFilesBtn').classList.toggle('active', tab === 'files');
-  document.getElementById('tabNoteBtn').classList.toggle('active', tab === 'note');
-}
+// UPGRADE / SINGLE TOPIC MODAL (WITH 50% MAX CREDIT DEDUCTION & STRIKE PRICE)
+function openUpgradeModal(preferredTarget = 'ALL') {
+  openModal('upgradeModal');
+  document.getElementById('qrResultBox').classList.add('hidden');
+  document.getElementById('voucherMsg').textContent = '';
+  startPromoCountdown();
 
-function saveLessonNote() {
-  const lesson = appData.topics[activeTopicIdx]?.lessons?.[activeLessonIdx];
-  if (!lesson) return;
-  localStorage.setItem(`cosia_note_${currentUser?.username || 'guest'}_${lesson.id}`, document.getElementById('lessonNoteInput').value);
-  toast('💾 Đã lưu ghi chú cho bài học này!');
-}
-
-// WELCOME POPUP
-function openWelcomeModal() {
-  const c = appData.config || {};
-  document.getElementById('welcomeTitle').textContent = c.welcomeTitle || '📢 Thông báo từ COSIA PRO';
-  document.getElementById('welcomeBody').textContent = c.welcomeBody || 'Chúc bạn ôn tập thật tốt và đạt điểm cao với bộ tuyệt chiêu bấm máy CASIO!';
-  const code = String(c.welcomeCode || '').trim().toUpperCase();
-  const box = document.getElementById('welcomeVoucherBox');
-  if (code) {
-    document.getElementById('welcomeCodeText').textContent = code;
+  const box = document.getElementById('proAlreadyBox');
+  if (currentUser?.tier === 'pro') {
+    const exp = currentUser.proExpiresAt ? new Date(currentUser.proExpiresAt).toLocaleDateString('vi-VN') : 'Vĩnh viễn';
+    box.textContent = `✅ Tài khoản của bạn đang ở hạng Full PRO (Hạn đến: ${exp}). Bạn có thể gia hạn thêm ngày nếu muốn.`;
     box.classList.remove('hidden');
   } else {
     box.classList.add('hidden');
   }
-  document.getElementById('welcomeModal').classList.remove('hidden');
-}
-function copyWelcomeCode() {
-  const code = document.getElementById('welcomeCodeText').textContent.trim();
-  navigator.clipboard?.writeText(code);
-  document.getElementById('voucherInput').value = code;
-  toast(`📋 Đã copy mã ${code}!`);
-}
 
-// UPGRADE & VIETQR PAYMENT
-function switchUpgradeTab(tab) {
-  document.getElementById('upPaneQr').classList.toggle('hidden', tab !== 'qr');
-  document.getElementById('upPaneKey').classList.toggle('hidden', tab !== 'key');
-  document.getElementById('upTabQrBtn').classList.toggle('active', tab === 'qr');
-  document.getElementById('upTabKeyBtn').classList.toggle('active', tab === 'key');
-}
-
-function openUpgradeModal(targetId = 'ALL') {
-  selectedTargetTopicId = targetId || 'ALL';
-  const sel = document.getElementById('packageSelect');
-  const proPrice = Number(appData.config?.proPrice || 75000);
+  const rawProPrice = Number(appData.config.proPrice || 75000);
+  const origProPrice = Number(appData.config.originalProPrice || 0);
+  const credit = Math.min(Number(currentUser?.topicCredit || 0), Math.floor(rawProPrice * 0.5));
+  const netProPrice = Math.max(0, rawProPrice - credit);
+  const proDays = Number(appData.config.proDays || 180);
   const unlocked = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics : [];
+  const sellableTopics = (appData.topics || []).filter(t => Number(t.price) > 0 && !unlocked.includes(t.id));
 
-  const topicOpts = (appData.topics || [])
-    .filter(t => Number(t.price || 0) > 0 && !unlocked.includes(t.id))
-    .map(t => `<option value="${t.id}">🔓 Chuyên đề lẻ: ${t.title} (${fmtVND(t.price)})</option>`)
-    .join('');
+  let cards = [{
+    id: 'ALL',
+    isPro: true,
+    title: '⭐ Gói Full PRO Toàn Khóa',
+    sub: `Mở 100% chuyên đề & đề (${proDays} ngày)`,
+    price: netProPrice,
+    strikePrice: origProPrice > netProPrice ? origProPrice : 0,
+    creditDeducted: credit
+  }];
 
-  sel.innerHTML = `<option value="ALL">⭐ Full PRO Toàn Khóa (${fmtVND(proPrice)} / ${appData.config?.proDays || 180} ngày)</option>${topicOpts}`;
-  if ([...sel.options].some(o => o.value === selectedTargetTopicId)) sel.value = selectedTargetTopicId;
-  else selectedTargetTopicId = 'ALL';
+  sellableTopics.forEach(t => {
+    cards.push({
+      id: t.id,
+      isPro: false,
+      title: `🔓 ${t.title}`,
+      sub: 'Mua lẻ trọn bộ bài giảng & đề chuyên đề này',
+      price: Number(t.price),
+      strikePrice: 0,
+      creditDeducted: 0
+    });
+  });
 
+  if (preferredTarget !== 'ALL' && cards.some(c => c.id === preferredTarget)) {
+    selectedTargetTopicId = preferredTarget;
+  } else {
+    selectedTargetTopicId = 'ALL';
+  }
+
+  window._pkgCards = cards;
+  renderPackageCards();
+}
+
+function renderPackageCards() {
+  const cards = window._pkgCards || [];
+  document.getElementById('pkgSelectorGrid').innerHTML = cards.map(c => `
+    <div class="pkg-card ${c.isPro ? 'pro-card' : ''} ${c.id === selectedTargetTopicId ? 'active' : ''}" onclick="selectPackage('${c.id}')">
+      <div class="pkg-title">${c.title}</div>
+      <div class="pkg-sub">${c.sub}</div>
+      <div class="pkg-price">
+        ${c.strikePrice ? `<span class="strike-price">${fmtVND(c.strikePrice)}</span>` : ''}
+        ${fmtVND(c.price)}
+      </div>
+    </div>
+  `).join('');
+
+  const activePkg = cards.find(c => c.id === selectedTargetTopicId) || cards[0];
+  if (activePkg) {
+    document.getElementById('selectedPkgName').textContent = activePkg.title;
+    document.getElementById('selectedPkgDesc').textContent = activePkg.sub;
+    const creditEl = document.getElementById('creditDeductedNote');
+    if (activePkg.creditDeducted > 0) {
+      creditEl.textContent = `🎁 Đã bù trừ -${fmtVND(activePkg.creditDeducted)} từ chuyên đề lẻ (tối đa 50% giá PRO)`;
+      creditEl.classList.remove('hidden');
+    } else {
+      creditEl.classList.add('hidden');
+    }
+    previewVoucher();
+  }
+}
+
+function selectPackage(id) {
+  selectedTargetTopicId = id;
   document.getElementById('qrResultBox').classList.add('hidden');
-  onPackageChange();
-  switchUpgradeTab('qr');
-  document.getElementById('upgradeModal').classList.remove('hidden');
+  renderPackageCards();
 }
 
 function getActivePkg() {
-  const proPrice = Number(appData.config?.proPrice || 75000);
-  const origPro = Number(appData.config?.originalProPrice || 0);
-  if (selectedTargetTopicId === 'ALL') {
-    const unlocked = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics : [];
-    let paidEstimate = 0;
-    (appData.topics || []).forEach(t => { if (unlocked.includes(t.id)) paidEstimate += Number(t.price || 0); });
-    const credit = Math.min(paidEstimate, Math.floor(proPrice * 0.5));
-    return { price: Math.max(0, proPrice - credit), strikePrice: origPro, credit };
-  }
-  const topic = (appData.topics || []).find(t => t.id === selectedTargetTopicId);
-  return { price: Number(topic?.price || 0), strikePrice: 0, credit: 0 };
+  const cards = window._pkgCards || [];
+  return cards.find(c => c.id === selectedTargetTopicId) || { price: Number(appData.config.proPrice || 75000), strikePrice: 0 };
 }
 
-function onPackageChange() {
-  selectedTargetTopicId = document.getElementById('packageSelect').value;
-  const pkg = getActivePkg();
-  document.getElementById('creditNote').textContent = pkg.credit > 0 ? `Đã trừ ${fmtVND(pkg.credit)} chuyên đề lẻ đã mua` : '';
-  document.getElementById('qrResultBox').classList.add('hidden');
-  previewVoucher();
+function switchUpgradeTab(t) {
+  document.getElementById('upPaneQr').classList.toggle('hidden', t !== 'qr');
+  document.getElementById('upPaneKey').classList.toggle('hidden', t !== 'key');
+  document.getElementById('upTabQr').className = 'btn btn-sm ' + (t === 'qr' ? 'btn-primary' : '');
+  document.getElementById('upTabKey').className = 'btn btn-sm ' + (t === 'key' ? 'btn-primary' : '');
 }
 
 function previewVoucher() {
@@ -1049,7 +1946,7 @@ function previewVoucher() {
 
   const v = (appData.vouchers || []).find(x => x.code === code);
   if (!v) {
-    msg.style.color = '#e11d48';
+    msg.style.color = 'var(--danger)';
     msg.textContent = 'Mã giảm giá không hợp lệ.';
     document.getElementById('proPriceDisplay').textContent = fmtVND(base);
     return;
@@ -1060,7 +1957,7 @@ function previewVoucher() {
     const targetName = scope === 'ALL'
       ? 'Gói Full PRO toàn khóa'
       : ((appData.topics || []).find(t => t.id === scope)?.title || 'chuyên đề chỉ định');
-    msg.style.color = '#e11d48';
+    msg.style.color = 'var(--danger)';
     msg.textContent = `Mã ${v.code} chỉ áp dụng cho: ${targetName}.`;
     document.getElementById('proPriceDisplay').textContent = fmtVND(base);
     return;
@@ -1075,9 +1972,11 @@ function previewVoucher() {
     strikeEl.classList.add('hidden');
   }
   document.getElementById('proPriceDisplay').textContent = fmtVND(final);
-  msg.style.color = '#059669';
+  msg.style.color = 'var(--success)';
   msg.textContent = `Đã áp dụng mã ${v.code}!`;
 }
+
+let qrExpireTimerId = null;
 
 function copyPayField(elId, label) {
   const val = document.getElementById(elId)?.textContent?.trim();
@@ -1101,7 +2000,7 @@ async function downloadQrImage() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    toast('✅ Đã lưu ảnh QR! Mở app Ngân hàng / MoMo → Quét QR từ thư viện ảnh.');
+    toast('✅ Đã lưu ảnh QR! Mở app Ngân hàng → Quét QR từ thư viện ảnh.');
   } catch {
     window.open(imgUrl, '_blank');
   }
@@ -1128,12 +2027,12 @@ function startQrExpireCountdown() {
 async function createProOrder() {
   const voucherCode = document.getElementById('voucherInput').value.trim().toUpperCase();
   if (!cloudMode) {
-    return toast('Chế độ Demo: hãy nhập mã PRO-DEMO-2026 ở tab "Nhập mã kích hoạt" để thử.');
+    return toast('Chế độ Demo: hãy nhập mã PRO-DEMO-2026 ở tab "Nhập mã kích hoạt PRO" để thử.');
   }
 
   const btn = document.getElementById('btnCreateOrder');
   btn.disabled = true;
-  btn.textContent = '⏳ ĐANG TẠO MÃ VIETQR...';
+  btn.textContent = '⏳ Đang tạo mã VietQR...';
 
   try {
     const r = await fetch('/api/orders', {
@@ -1166,7 +2065,7 @@ async function createProOrder() {
     toast('❌ Lỗi kết nối máy chủ khi tạo mã QR.');
   } finally {
     btn.disabled = false;
-    btn.textContent = '💳 TẠO MÃ VIETQR THANH TOÁN';
+    btn.textContent = '💳 Tạo mã VietQR thanh toán';
   }
 }
 
@@ -1185,6 +2084,7 @@ async function checkOrderNow(manual = false) {
       document.getElementById('qrPendingView').classList.add('hidden');
       document.getElementById('qrSuccessView').classList.remove('hidden');
 
+      triggerGoldenBurst();
       toast('🍚 Góp gạo thành công! Đã mở khóa gói học!');
       await refreshSessionAndCourses(false);
     } else if (manual) {
@@ -1205,6 +2105,7 @@ async function redeemProKey() {
     const j = await r.json();
     if (!j.ok) return toast('❌ ' + (j.error || 'Mã không hợp lệ.'));
     currentUser = j.user;
+    triggerGoldenBurst();
     toast('🍚 Góp gạo thành công! ' + (j.message || 'Đã lên hạng PRO!'));
     closeModal('upgradeModal');
     await enterApp(false);
@@ -1214,31 +2115,56 @@ async function redeemProKey() {
     if (!k) return toast('❌ Mã Demo hợp lệ là: PRO-DEMO-2026');
     const u = st.users.find(x => x.username === currentUser.username);
     if (u) { u.tier = 'pro'; u.proExpiresAt = Date.now() + 180 * 86400000; currentUser = u; saveLocalStore(st); }
+    triggerGoldenBurst();
     closeModal('upgradeModal');
     await enterApp(false);
     toast('🍚 Góp gạo thành công! Đã nâng cấp lên hạng PRO!');
   }
 }
-
+  
 function contactAdmin(type) {
-  const url = type === 'zalo' ? appData.config?.zalo : appData.config?.fb;
-  if (!url) return toast('Admin chưa gắn link liên hệ này.');
-  window.open(url, '_blank', 'noopener');
+  if (currentOrderCode) navigator.clipboard?.writeText(currentOrderCode);
+  window.open(type === 'zalo' ? (appData.config.zalo || 'https://zalo.me/') : (appData.config.fb || 'https://m.me/'), '_blank');
 }
 
-// AUTO RESTORE SESSION
-(async function boot() {
-  try {
-    const r = await fetch('/api/courses?t=' + Date.now(), { cache: 'no-store' });
-    const j = await r.json();
-    const src = j.appData || j.data || j;
-    if (j.ok && src?.config?.siteName) {
-      document.getElementById('authSiteName').textContent = src.config.siteName;
-    }
-  } catch {}
+async function refreshSessionAndCourses(showAnnouncement = true) {
+  if (!cloudMode || !authToken) return;
+  const r = await fetch('/api/auth?action=me', { headers: { Authorization: 'Bearer ' + authToken } });
+  const j = await r.json();
+  if (!j.ok) {
+    if (j.kicked) { toast('⚠️ ' + j.error); handleLogout(); }
+    return;
+  }
+  currentUser = j.user;
+  await enterApp(showAnnouncement);
+}
 
-  if (authToken) {
-    enterApp(false);
+// Dynamic Watermark
+setInterval(() => {
+  const wm = document.getElementById('watermark');
+  if (!currentUser) return;
+  wm.textContent = `${currentUser.username} • ${currentUser.tier.toUpperCase()} • ${new Date().toLocaleTimeString('vi-VN')}`;
+  wm.style.top = (10 + Math.random() * 68) + '%';
+  wm.style.left = (6 + Math.random() * 54) + '%';
+}, 4500);
+
+// INIT
+(async () => {
+  applyHolidayTheme();
+
+  if (localStorage.getItem('edupro_theme') === 'dark' && !holidayEnabled) {
+    document.getElementById('themeBtn').textContent = '☀️';
+  }
+  await checkServerStatus();
+  if (cloudMode && authToken) {
+    await refreshSessionAndCourses(true);
+  } else if (!cloudMode) {
+    const saved = localStorage.getItem('edupro_local_user');
+    if (saved) {
+      const st = getLocalStore();
+      const u = st.users.find(x => x.username === saved);
+      if (u) { currentUser = u; await enterApp(true); }
+    }
   }
 })();
 </script>
