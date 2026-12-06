@@ -1294,7 +1294,7 @@ function saveLocalStore(s) { try { localStorage.setItem(LOCAL_KEY, JSON.stringif
 
 async function checkServerStatus() {
   try {
-    const r = await fetch('/api/admin?action=status');
+    const r = await fetch('/api/admin?action=status&t=' + Date.now(), { cache: 'no-store' });
     const j = await r.json();
     cloudMode = Boolean(j.cloudMode);
     if (typeof j.holidayMode === 'boolean') {
