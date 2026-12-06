@@ -837,20 +837,71 @@ button { cursor: pointer; border: none; background: transparent; transition: all
         <div id="voucherMsg" style="font-size:12px;margin-top:5px;"></div>
       </div>
 
-      <button class="btn btn-pro" style="width:100%;padding:12px;" onclick="createProOrder()">Tạo mã VietQR thanh toán</button>
+     <button class="btn btn-pro" id="btnCreateOrder" style="width:100%;padding:12px;" onclick="createProOrder()">💳 Tạo mã VietQR thanh toán</button>
 
-      <div id="qrResultBox" class="hidden" style="margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:14px;text-align:center;background:var(--surface-2);">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Quét mã QR bằng app ngân hàng</div>
-        <img id="qrImg" alt="VietQR" style="width:220px;height:220px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);">
-        <div style="font-size:13px;margin-top:10px;">Nội dung CK bắt buộc: <strong id="qrMemo" style="color:var(--primary);font-family:var(--mono);"></strong></div>
-        <div id="qrPollStatus" style="font-size:12.5px;color:#d97706;font-weight:700;margin:10px 0;">⏳ Đang chờ xác nhận chuyển khoản... (Tự mở khóa ngay khi tiền vào)</div>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <button class="btn btn-sm btn-soft" onclick="checkOrderNow()">🔄 Kiểm tra ngay</button>
-          <button class="btn btn-sm" onclick="contactAdmin('zalo')">💬 Nhắn Zalo Admin</button>
-          <button class="btn btn-sm" onclick="contactAdmin('fb')">📘 Nhắn Facebook</button>
+      <div id="qrResultBox" class="hidden" style="margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);">
+        <div id="qrPendingView" style="text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12.5px;">
+            <span style="font-weight:700;">Quét mã bằng app Ngân hàng</span>
+            <span style="font-family:var(--mono);background:rgba(245,158,11,.16);color:#d97706;padding:2px 8px;border-radius:6px;font-weight:700;">Giữ mã: <span id="qrExpireTimer">15:00</span></span>
+          </div>
+
+          <img id="qrImg" alt="VietQR" style="width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);">
+
+          <div style="margin-top:10px;">
+            <button class="btn btn-sm btn-soft" onclick="downloadQrImage()">⬇️ Tải ảnh QR về máy (dùng 1 điện thoại)</button>
+          </div>
+
+          <!-- BẢNG THÔNG TIN CHUYỂN KHOẢN COPY 1 CHẠM -->
+          <div style="margin-top:14px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="color:var(--muted);">Ngân hàng:</span>
+              <strong id="qrBankId">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="color:var(--muted);">Số tài khoản:</span>
+              <div>
+                <strong id="qrBankAcc" style="font-family:var(--mono);font-size:13.5px;">—</strong>
+                <button class="btn btn-sm" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrBankAcc', 'Số tài khoản')">📋 Copy</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="color:var(--muted);">Chủ tài khoản:</span>
+              <strong id="qrBankName">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="color:var(--muted);">Số tiền:</span>
+              <div>
+                <strong id="qrAmountText" style="color:var(--primary);font-size:14px;">—</strong>
+                <button class="btn btn-sm" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrAmountRaw', 'Số tiền')">📋 Copy</button>
+                <span id="qrAmountRaw" class="hidden"></span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px dashed var(--border);">
+              <span style="color:var(--muted);">Nội dung CK:</span>
+              <div>
+                <strong id="qrMemo" style="color:#ea580c;font-family:var(--mono);font-size:14px;">—</strong>
+                <button class="btn btn-sm btn-soft" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrMemo', 'Nội dung chuyển khoản')">📋 Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="qrPollStatus" style="font-size:12.5px;color:#d97706;font-weight:700;margin:12px 0 10px;">⏳ Đang chờ tiền vào... (Tự động mở khóa ngay sau 3–5 giây)</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="checkOrderNow(true)">🔄 Tôi đã chuyển khoản</button>
+            <button class="btn btn-sm" onclick="contactAdmin('zalo')">💬 Zalo Admin</button>
+            <button class="btn btn-sm" onclick="contactAdmin('fb')">📘 Facebook</button>
+          </div>
+        </div>
+
+        <!-- MÀN THÔNG BÁO KHI THANH TOÁN XONG -->
+        <div id="qrSuccessView" class="hidden" style="text-align:center;padding:18px 10px;">
+          <div style="font-size:48px;margin-bottom:8px;animation:modalPop .35s ease;">🍚🎉</div>
+          <h3 style="font-size:21px;font-weight:800;color:#10b981;margin-bottom:6px;">Góp gạo thành công!</h3>
+          <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:14px;">Cảm ơn bạn đã ủng hộ! Hệ thống đã tự động mở khóa toàn bộ bài giảng và tài liệu cho tài khoản của bạn.</p>
+          <button class="btn btn-primary" style="padding:10px 22px;" onclick="closeModal('upgradeModal')">🚀 Vào học ngay</button>
         </div>
       </div>
-    </div>
 
     <!-- REDEEM KEY -->
     <div id="upPaneKey" class="hidden">
@@ -1925,9 +1976,65 @@ function previewVoucher() {
   msg.textContent = `Đã áp dụng mã ${v.code}!`;
 }
 
+let qrExpireTimerId = null;
+
+function copyPayField(elId, label) {
+  const val = document.getElementById(elId)?.textContent?.trim();
+  if (!val || val === '—') return;
+  navigator.clipboard?.writeText(val);
+  toast(`📋 Đã copy ${label}: ${val}`);
+}
+
+async function downloadQrImage() {
+  const imgUrl = document.getElementById('qrImg')?.src;
+  if (!imgUrl) return;
+  try {
+    toast('⏳ Đang tải ảnh QR về máy...');
+    const res = await fetch(imgUrl);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `VietQR_${currentOrderCode || 'COSIA'}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('✅ Đã lưu ảnh QR! Mở app Ngân hàng → Quét QR từ thư viện ảnh.');
+  } catch {
+    window.open(imgUrl, '_blank');
+  }
+}
+
+function startQrExpireCountdown() {
+  clearInterval(qrExpireTimerId);
+  let left = 15 * 60;
+  const el = document.getElementById('qrExpireTimer');
+  const tick = () => {
+    const m = String(Math.floor(left / 60)).padStart(2, '0');
+    const s = String(left % 60).padStart(2, '0');
+    if (el) el.textContent = `${m}:${s}`;
+    if (left <= 0) {
+      clearInterval(qrExpireTimerId);
+      if (el) el.textContent = 'Hết hạn';
+    }
+    left--;
+  };
+  tick();
+  qrExpireTimerId = setInterval(tick, 1000);
+}
+
 async function createProOrder() {
   const voucherCode = document.getElementById('voucherInput').value.trim().toUpperCase();
-  if (cloudMode) {
+  if (!cloudMode) {
+    return toast('Chế độ Demo: hãy nhập mã PRO-DEMO-2026 ở tab "Nhập mã kích hoạt PRO" để thử.');
+  }
+
+  const btn = document.getElementById('btnCreateOrder');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang tạo mã VietQR...';
+
+  try {
     const r = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + authToken },
@@ -1935,30 +2042,53 @@ async function createProOrder() {
     });
     const j = await r.json();
     if (!j.ok) return toast('❌ ' + (j.error || 'Không tạo được đơn.'));
+
     currentOrderCode = j.order.orderCode;
+    const bank = j.bankInfo || appData.config || {};
+
     document.getElementById('qrImg').src = j.qrUrl;
+    document.getElementById('qrBankId').textContent = bank.bankId || '—';
+    document.getElementById('qrBankAcc').textContent = bank.bankAcc || '—';
+    document.getElementById('qrBankName').textContent = bank.bankName || '—';
+    document.getElementById('qrAmountText').textContent = fmtVND(j.order.finalAmount);
+    document.getElementById('qrAmountRaw').textContent = String(j.order.finalAmount);
     document.getElementById('qrMemo').textContent = currentOrderCode;
+
+    document.getElementById('qrPendingView').classList.remove('hidden');
+    document.getElementById('qrSuccessView').classList.add('hidden');
     document.getElementById('qrResultBox').classList.remove('hidden');
+
+    startQrExpireCountdown();
     clearInterval(orderPollTimer);
-    orderPollTimer = setInterval(checkOrderNow, 5000);
-  } else {
-    toast('Chế độ Demo: hãy nhập mã PRO-DEMO-2026 ở tab "Nhập mã kích hoạt PRO" để thử.');
+    orderPollTimer = setInterval(() => checkOrderNow(false), 4500);
+  } catch {
+    toast('❌ Lỗi kết nối máy chủ khi tạo mã QR.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💳 Tạo mã VietQR thanh toán';
   }
 }
 
-async function checkOrderNow() {
+async function checkOrderNow(manual = false) {
   if (!cloudMode || !currentOrderCode) return;
+  if (manual) toast('🔄 Đang kiểm tra giao dịch...');
   try {
-    const r = await fetch('/api/orders?code=' + encodeURIComponent(currentOrderCode), { headers: { Authorization: 'Bearer ' + authToken } });
+    const r = await fetch('/api/orders?code=' + encodeURIComponent(currentOrderCode), {
+      headers: { Authorization: 'Bearer ' + authToken }
+    });
     const j = await r.json();
     if (j.ok && j.order && j.order.status === 'paid') {
       clearInterval(orderPollTimer);
-      document.getElementById('qrPollStatus').style.color = 'var(--success)';
-      document.getElementById('qrPollStatus').textContent = '✅ Thanh toán thành công! Đang mở khóa nội dung...';
+      clearInterval(qrExpireTimerId);
+
+      document.getElementById('qrPendingView').classList.add('hidden');
+      document.getElementById('qrSuccessView').classList.remove('hidden');
+
       triggerGoldenBurst();
+      toast('🍚 Góp gạo thành công! Đã mở khóa gói học!');
       await refreshSessionAndCourses(false);
-      setTimeout(() => closeModal('upgradeModal'), 1200);
-      toast('🎉 Chúc mừng! Đã mở khóa gói học thành công!');
+    } else if (manual) {
+      toast('⏳ Chưa thấy giao dịch vào, hệ thống vẫn đang tự động theo dõi...');
     }
   } catch {}
 }
@@ -1976,7 +2106,7 @@ async function redeemProKey() {
     if (!j.ok) return toast('❌ ' + (j.error || 'Mã không hợp lệ.'));
     currentUser = j.user;
     triggerGoldenBurst();
-    toast('🎉 ' + (j.message || 'Đã lên hạng PRO!'));
+    toast('🍚 Góp gạo thành công! ' + (j.message || 'Đã lên hạng PRO!'));
     closeModal('upgradeModal');
     await enterApp(false);
   } else {
@@ -1986,10 +2116,12 @@ async function redeemProKey() {
     const u = st.users.find(x => x.username === currentUser.username);
     if (u) { u.tier = 'pro'; u.proExpiresAt = Date.now() + 180 * 86400000; currentUser = u; saveLocalStore(st); }
     triggerGoldenBurst();
-    closeModal('upgradeModal'); await enterApp(false); toast('🎉 Đã nâng cấp lên hạng PRO!');
+    closeModal('upgradeModal');
+    await enterApp(false);
+    toast('🍚 Góp gạo thành công! Đã nâng cấp lên hạng PRO!');
   }
 }
-
+  
 function contactAdmin(type) {
   if (currentOrderCode) navigator.clipboard?.writeText(currentOrderCode);
   window.open(type === 'zalo' ? (appData.config.zalo || 'https://zalo.me/') : (appData.config.fb || 'https://m.me/'), '_blank');
