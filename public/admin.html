@@ -313,9 +313,16 @@ a { text-decoration: none; color: inherit; }
       <h3 style="font-size:17px;">⚡ Nhập hàng loạt bài học vào Chủ đề</h3>
       <button class="btn btn-sm" onclick="document.getElementById('bulkModal').classList.add('hidden')">✕</button>
     </div>
-    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.55;">
-      Mỗi dòng là 1 bài học theo định dạng: <code>Tên bài học | Link YouTube hoặc Google Drive (Video/PDF)</code>
-    </p>
+
+    <div style="padding:12px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;margin-bottom:12px;">
+      <label style="display:block;font-size:12.5px;font-weight:700;color:#1d4ed8;margin-bottom:6px;">📁 Quét tự động toàn bộ thư mục Google Drive</label>
+      <div style="display:flex;gap:8px;">
+        <input class="form-control" id="driveFolderInput" placeholder="Dán link Folder Drive (https://drive.google.com/drive/folders/...)" style="background:#fff;">
+        <button class="btn btn-primary" style="flex-shrink:0;" id="btnScanDrive" onclick="scanDriveFolder()">🔍 Quét thư mục</button>
+      </div>
+      <div style="font-size:11.5px;color:#475569;margin-top:5px;">Tự động lấy tên file (bỏ đuôi .mp4/.pdf), sắp xếp theo thứ tự 1 → N và điền xuống khung bên dưới.</div>
+    </div>
+
     <div class="form-group">
       <label>Phân hạng cho các bài nhập đợt này</label>
       <select class="form-control" id="bulkTier">
@@ -324,7 +331,7 @@ a { text-decoration: none; color: inherit; }
       </select>
     </div>
     <div class="form-group">
-      <label>Danh sách bài học & link</label>
+      <label>Danh sách bài học & link (có thể chỉnh sửa hoặc xóa bớt dòng thừa trước khi tạo)</label>
       <textarea class="form-control" id="bulkText" rows="9" placeholder="Bài 1: Cực trị hàm bậc 3 bằng CASIO | https://drive.google.com/file/d/1AbC.../view&#10;Đề luyện tập số 1 | https://drive.google.com/file/d/2XyZ.../view"></textarea>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
@@ -528,8 +535,39 @@ function addLesson(ti) {
 }
 function openBulkModal(ti) {
   bulkTargetTopicIdx = ti;
+  document.getElementById('driveFolderInput').value = '';
   document.getElementById('bulkText').value = '';
   document.getElementById('bulkModal').classList.remove('hidden');
+}
+
+async function scanDriveFolder() {
+  const folderUrl = document.getElementById('driveFolderInput').value.trim();
+  if (!folderUrl) return toast('Vui lòng dán link thư mục Google Drive.');
+  if (!cloudMode || !adminToken) return toast('⚠️ Cần kết nối Cloud Firebase để dùng tính năng quét Drive.');
+
+  const btn = document.getElementById('btnScanDrive');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang quét...';
+  try {
+    const r = await fetch('/api/admin?action=scan-drive-folder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+      body: JSON.stringify({ folderUrl })
+    });
+    const j = await r.json();
+    if (!j.ok) return toast('❌ ' + (j.error || 'Lỗi quét thư mục.'));
+    if (!j.files || !j.files.length) return toast('⚠️ Thư mục trống hoặc chưa được chia sẻ quyền xem.');
+
+    const lines = j.files.map(f => `${f.title} | ${f.url}`).join('\n');
+    const ta = document.getElementById('bulkText');
+    ta.value = ta.value.trim() ? `${ta.value.trim()}\n${lines}` : lines;
+    toast(`✅ Đã lấy ${j.files.length} file từ Google Drive!`);
+  } catch {
+    toast('❌ Lỗi kết nối máy chủ khi quét Drive.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔍 Quét thư mục';
+  }
 }
 function runBulkImport() {
   const raw = document.getElementById('bulkText').value.trim();
