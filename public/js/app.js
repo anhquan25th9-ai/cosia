@@ -711,15 +711,29 @@ async function enterApp(showAnnouncement = false) {
     const r = await fetch('/api/courses', { headers: hdrs });
     const j = await r.json();
     if (!j.ok) {
-      if (authToken) {
+      if (r.status === 503) {
+        cloudMode = false;
+        const st = getLocalStore();
+        appData = { config: st.config, vouchers: st.vouchers, topics: st.topics };
+      } else if (authToken) {
         authToken = ''; currentUser = null;
         localStorage.removeItem('edupro_user_token');
+        localStorage.removeItem('cosia_fast_cache');
         toast('⚠️ ' + (j.error || 'Phiên đăng nhập hết hạn.'));
         return enterApp(false);
+      } else {
+        return toast('❌ ' + (j.error || 'Không tải được dữ liệu khóa học.'));
       }
-      return toast('❌ ' + (j.error || 'Không tải được dữ liệu khóa học.'));
+    } else {
+      appData = { config: j.config || {}, vouchers: j.vouchers || [], topics: j.topics || [] };
+      try {
+        localStorage.setItem('cosia_fast_cache', JSON.stringify({
+          appData,
+          user: currentUser,
+          ts: Date.now()
+        }));
+      } catch {}
     }
-    appData = { config: j.config || {}, vouchers: j.vouchers || [], topics: j.topics || [] };
   } else {
     const st = getLocalStore();
     appData = { config: st.config, vouchers: st.vouchers, topics: st.topics };
@@ -1474,31 +1488,114 @@ setInterval(() => {
   wm.style.left = (6 + Math.random() * 54) + '%';
 }, 4500);
 
-// INIT
+function renderAppFromState(showAnnouncement = false) {
+  syncHolidayFromConfig();
+  applyUiTheme(appData.config.uiTheme || 'classic');
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  updateUserHeader();
+
+  if (!curTopicId && appData.topics.length) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('cosia_last_' + (currentUser?.username || 'guest')) || 'null');
+      const foundT = saved && appData.topics.find(t => t.id === saved.tId);
+      const foundL = foundT && (foundT.lessons || []).find(l => l.id === saved.lId);
+      if (foundT && foundL) {
+        curTopicId = foundT.id;
+        curLessonId = foundL.id;
+        curPartIdx = 0;
+      }
+    } catch {}
+    if (!curTopicId && appData.topics[0].lessons?.length) {
+      curTopicId = appData.topics[0].id;
+      curLessonId = appData.topics[0].lessons[0].id;
+      curPartIdx = 0;
+    }
+  }
+  const inPlayer = !document.getElementById('playerWorkspace')?.classList.contains('hidden');
+  if (uiTheme === 'glass3d' && !inPlayer) {
+    showNetflixHub();
+  } else {
+    showPlayerWorkspace();
+    renderLesson();
+  }
+  if (showAnnouncement) openWelcomeModal(false);
+}
+
+// INIT — INSTANT CACHE RENDER + SINGLE PARALLEL REFRESH
 (async () => {
   const savedUser = localStorage.getItem('cosia_saved_user');
   if (savedUser && document.getElementById('loginUser')) {
     document.getElementById('loginUser').value = savedUser;
   }
   applyHolidayTheme();
-
   if (localStorage.getItem('edupro_theme') === 'dark' && !holidayEnabled) {
     document.getElementById('themeBtn').textContent = '☀️';
   }
-  await checkServerStatus();
-  if (cloudMode && authToken) {
-    await refreshSessionAndCourses(true);
-  } else if (!cloudMode) {
-    const saved = localStorage.getItem('edupro_local_user');
-    if (saved) {
-      const st = getLocalStore();
-      const u = st.users.find(x => x.username === saved);
-      if (u) currentUser = u;
+
+  // 1. Instant 0ms paint from local cache if available
+  let paintedFromCache = false;
+  try {
+    const cached = JSON.parse(localStorage.getItem('cosia_fast_cache') || 'null');
+    if (cached && cached.appData && Array.isArray(cached.appData.topics) && cached.appData.topics.length) {
+      appData = cached.appData;
+      if (authToken && cached.user) currentUser = cached.user;
+      renderAppFromState(false);
+      paintedFromCache = true;
     }
-    await enterApp(false);
-  } else {
-    // Guest mode: load 13-topic hub & 6 FREE lessons immediately without forcing login!
-    await enterApp(false);
+  } catch {}
+
+  // 2. Single parallel background sync (me + courses simultaneously!)
+  cloudMode = true;
+  try {
+    const hdrs = authToken ? { Authorization: 'Bearer ' + authToken } : {};
+    const reqs = [fetch('/api/courses', { headers: hdrs }).then(r => r.json().then(j => ({ status: r.status, j })))];
+    if (authToken) {
+      reqs.push(fetch('/api/auth?action=me', { headers: hdrs }).then(r => r.json().then(j => ({ status: r.status, j }))));
+    }
+    const [coursesRes, meRes] = await Promise.all(reqs);
+
+    if (coursesRes.status === 503) {
+      cloudMode = false;
+      const st = getLocalStore();
+      appData = { config: st.config, vouchers: st.vouchers, topics: st.topics };
+      const saved = localStorage.getItem('edupro_local_user');
+      if (saved) currentUser = st.users.find(x => x.username === saved) || null;
+      renderAppFromState(false);
+      return;
+    }
+
+    if (meRes) {
+      if (meRes.j && meRes.j.ok) {
+        currentUser = meRes.j.user;
+      } else if (meRes.j && meRes.j.kicked) {
+        toast('⚠️ ' + meRes.j.error);
+        authToken = ''; currentUser = null;
+        localStorage.removeItem('edupro_user_token');
+        localStorage.removeItem('cosia_fast_cache');
+        return enterApp(false);
+      } else {
+        authToken = ''; currentUser = null;
+        localStorage.removeItem('edupro_user_token');
+        return enterApp(false);
+      }
+    }
+
+    if (coursesRes.j && coursesRes.j.ok) {
+      appData = { config: coursesRes.j.config || {}, vouchers: coursesRes.j.vouchers || [], topics: coursesRes.j.topics || [] };
+      try {
+        localStorage.setItem('cosia_fast_cache', JSON.stringify({ appData, user: currentUser, ts: Date.now() }));
+      } catch {}
+      renderAppFromState(Boolean(currentUser) && !paintedFromCache);
+      if (currentUser && paintedFromCache) openWelcomeModal(false);
+    } else if (!paintedFromCache) {
+      await enterApp(false);
+    }
+  } catch {
+    if (!paintedFromCache) {
+      await checkServerStatus();
+      await enterApp(false);
+    }
   }
 })();
 
