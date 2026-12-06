@@ -1900,6 +1900,18 @@ function previewVoucher() {
     document.getElementById('proPriceDisplay').textContent = fmtVND(base);
     return;
   }
+
+  const scope = v.scope || 'ANY';
+  if (scope !== 'ANY' && scope !== selectedTargetTopicId) {
+    const targetName = scope === 'ALL'
+      ? 'Gói Full PRO toàn khóa'
+      : ((appData.topics || []).find(t => t.id === scope)?.title || 'chuyên đề chỉ định');
+    msg.style.color = 'var(--danger)';
+    msg.textContent = `Mã ${v.code} chỉ áp dụng cho: ${targetName}.`;
+    document.getElementById('proPriceDisplay').textContent = fmtVND(base);
+    return;
+  }
+
   const final = v.type === 'percent' ? Math.max(0, Math.round(base * (100 - v.value) / 100)) : Math.max(0, base - Number(v.value));
   const topStrike = Math.max(base, Number(pkg.strikePrice || 0));
   if (topStrike > final) {
