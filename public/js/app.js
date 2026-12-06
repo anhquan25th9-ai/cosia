@@ -580,8 +580,21 @@ async function checkServerStatus() {
   }
 }
 
+let isAuthBusy = false;
+
+function openAuthModal(tab = 'login') {
+  switchAuthTab(tab);
+  document.getElementById('authErr')?.classList.add('hidden');
+  document.getElementById('authScreen')?.classList.remove('hidden');
+}
+
+function closeAuthModal() {
+  document.getElementById('authScreen')?.classList.add('hidden');
+}
+
 async function handleLogin(e) {
   e.preventDefault();
+  if (isAuthBusy) return;
   document.getElementById('authErr').classList.add('hidden');
   const username = document.getElementById('loginUser').value.trim().toLowerCase();
   const password = document.getElementById('loginPass').value;
@@ -591,8 +604,12 @@ async function handleLogin(e) {
     localStorage.removeItem('cosia_saved_user');
   }
 
-  if (cloudMode) {
-    try {
+  const btn = document.getElementById('loginSubmitBtn');
+  isAuthBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang đăng nhập...'; }
+
+  try {
+    if (cloudMode) {
       const r = await fetch('/api/auth?action=login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password, deviceId: getDeviceId() })
@@ -602,24 +619,32 @@ async function handleLogin(e) {
       authToken = j.token; currentUser = j.user;
       localStorage.setItem('edupro_user_token', authToken);
       sessionStorage.removeItem('cosia_welcome_shown');
+      closeAuthModal();
       toast('✅ Đăng nhập thành công! Chào mừng trở lại');
-      await refreshSessionAndCourses(true);
-    } catch { showAuthErr('Không kết nối được máy chủ.'); }
-  } else {
-    const st = getLocalStore();
-    const u = st.users.find(x => x.username === username && x.password === password);
-    if (!u) return showAuthErr('Sai tài khoản hoặc mật khẩu.');
-    if (u.status === 'locked') return showAuthErr('Tài khoản này đã bị khóa.');
-    currentUser = u;
-    localStorage.setItem('edupro_local_user', username);
-    sessionStorage.removeItem('cosia_welcome_shown');
-    toast('✅ Đăng nhập thành công! Chào mừng trở lại');
-    await enterApp(true);
+      await enterApp(true);
+    } else {
+      const st = getLocalStore();
+      const u = st.users.find(x => x.username === username && x.password === password);
+      if (!u) return showAuthErr('Sai tài khoản hoặc mật khẩu.');
+      if (u.status === 'locked') return showAuthErr('Tài khoản này đã bị khóa.');
+      currentUser = u;
+      localStorage.setItem('edupro_local_user', username);
+      sessionStorage.removeItem('cosia_welcome_shown');
+      closeAuthModal();
+      toast('✅ Đăng nhập thành công! Chào mừng trở lại');
+      await enterApp(true);
+    }
+  } catch {
+    showAuthErr('Không kết nối được máy chủ.');
+  } finally {
+    isAuthBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'Đăng nhập →'; }
   }
 }
 
 async function handleRegister(e) {
   e.preventDefault();
+  if (isAuthBusy) return;
   document.getElementById('authErr').classList.add('hidden');
   const fullName = document.getElementById('regFullName').value.trim();
   const username = document.getElementById('regUser').value.trim()
@@ -630,8 +655,12 @@ async function handleRegister(e) {
   const password = document.getElementById('regPass').value;
   localStorage.setItem('cosia_saved_user', username);
 
-  if (cloudMode) {
-    try {
+  const btn = document.getElementById('regSubmitBtn');
+  isAuthBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tạo tài khoản...'; }
+
+  try {
+    if (cloudMode) {
       const r = await fetch('/api/auth?action=register', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fullName, username, contact, password, deviceId: getDeviceId() })
@@ -641,18 +670,25 @@ async function handleRegister(e) {
       authToken = j.token; currentUser = j.user;
       localStorage.setItem('edupro_user_token', authToken);
       sessionStorage.removeItem('cosia_welcome_shown');
-      toast('🎉 Tạo tài khoản hạng Thường thành công!');
+      closeAuthModal();
+      toast('🎉 Tạo tài khoản thành công! Vào học thôi');
       await enterApp(true);
-    } catch { showAuthErr('Không kết nối được máy chủ.'); }
-  } else {
-    const st = getLocalStore();
-    if (st.users.some(x => x.username === username)) return showAuthErr('Tên đăng nhập đã tồn tại.');
-    const u = { username, fullName, contact, password, tier: 'free', unlockedTopics: [], topicCredit: 0, status: 'active' };
-    st.users.push(u); saveLocalStore(st);
-    currentUser = u; localStorage.setItem('edupro_local_user', username);
-    sessionStorage.removeItem('cosia_welcome_shown');
-    toast('🎉 Tạo tài khoản thành công!');
-    await enterApp(true);
+    } else {
+      const st = getLocalStore();
+      if (st.users.some(x => x.username === username)) return showAuthErr('Tên đăng nhập đã tồn tại.');
+      const u = { username, fullName, contact, password, tier: 'free', unlockedTopics: [], topicCredit: 0, status: 'active' };
+      st.users.push(u); saveLocalStore(st);
+      currentUser = u; localStorage.setItem('edupro_local_user', username);
+      sessionStorage.removeItem('cosia_welcome_shown');
+      closeAuthModal();
+      toast('🎉 Tạo tài khoản thành công!');
+      await enterApp(true);
+    }
+  } catch {
+    showAuthErr('Không kết nối được máy chủ.');
+  } finally {
+    isAuthBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'Tạo tài khoản ngay →'; }
   }
 }
 
@@ -662,18 +698,27 @@ function handleLogout() {
   localStorage.removeItem('edupro_local_user');
   sessionStorage.removeItem('cosia_welcome_shown');
   clearInterval(orderPollTimer);
-  document.getElementById('mainApp').classList.add('hidden');
-  document.getElementById('authScreen').classList.remove('hidden');
 
   holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
   applyHolidayTheme();
+  enterApp(false);
+  toast('👋 Đã đăng xuất — bạn vẫn có thể xem thử 6 bài FREE!');
 }
 
 async function enterApp(showAnnouncement = false) {
   if (cloudMode) {
-    const r = await fetch('/api/courses', { headers: { Authorization: 'Bearer ' + authToken } });
+    const hdrs = authToken ? { Authorization: 'Bearer ' + authToken } : {};
+    const r = await fetch('/api/courses', { headers: hdrs });
     const j = await r.json();
-    if (!j.ok) { handleLogout(); return showAuthErr(j.error || 'Phiên đăng nhập hết hạn.'); }
+    if (!j.ok) {
+      if (authToken) {
+        authToken = ''; currentUser = null;
+        localStorage.removeItem('edupro_user_token');
+        toast('⚠️ ' + (j.error || 'Phiên đăng nhập hết hạn.'));
+        return enterApp(false);
+      }
+      return toast('❌ ' + (j.error || 'Không tải được dữ liệu khóa học.'));
+    }
     appData = { config: j.config || {}, vouchers: j.vouchers || [], topics: j.topics || [] };
   } else {
     const st = getLocalStore();
@@ -719,7 +764,18 @@ async function enterApp(showAnnouncement = false) {
 function updateUserHeader() {
   const site = appData.config.siteName || 'COSIA PRO';
   document.getElementById('navSiteName').textContent = site;
-  document.getElementById('heroSiteName').textContent = site;
+  const heroSite = document.getElementById('heroSiteName');
+  if (heroSite) heroSite.textContent = site;
+
+  const isLoggedIn = Boolean(currentUser);
+  document.getElementById('userPillBtn')?.classList.toggle('hidden', !isLoggedIn);
+  document.getElementById('logoutBtn')?.classList.toggle('hidden', !isLoggedIn);
+  document.getElementById('guestLoginBtn')?.classList.toggle('hidden', isLoggedIn);
+
+  if (!isLoggedIn) {
+    document.getElementById('upgradeBtn').textContent = '⭐ Mở PRO';
+    return;
+  }
 
   const isPro = currentUser?.tier === 'pro';
   const unlockedCount = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics.length : 0;
@@ -1074,6 +1130,10 @@ function startPromoCountdown() {
 
 // UPGRADE / SINGLE TOPIC MODAL (WITH 50% MAX CREDIT DEDUCTION & STRIKE PRICE)
 function openUpgradeModal(preferredTarget = 'ALL') {
+  if (!currentUser) {
+    toast('🔑 Đăng nhập hoặc tạo tài khoản (10 giây) để mở khóa gói học!');
+    return openAuthModal('login');
+  }
   openModal('upgradeModal');
   document.getElementById('qrResultBox').classList.add('hidden');
   document.getElementById('voucherMsg').textContent = '';
@@ -1433,8 +1493,12 @@ setInterval(() => {
     if (saved) {
       const st = getLocalStore();
       const u = st.users.find(x => x.username === saved);
-      if (u) { currentUser = u; await enterApp(true); }
+      if (u) currentUser = u;
     }
+    await enterApp(false);
+  } else {
+    // Guest mode: load 13-topic hub & 6 FREE lessons immediately without forcing login!
+    await enterApp(false);
   }
 })();
 

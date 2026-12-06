@@ -35,111 +35,78 @@
   <button onclick="document.getElementById('inAppBanner').classList.add('hidden')" aria-label="Đóng">✕</button>
 </div>
 
-<!-- ================= 1. MANDATORY LOGIN / REGISTER SCREEN ================= -->
-<section class="auth-screen" id="authScreen">
-  <div class="auth-hero">
-    <div class="hero-logo">
-      <div class="hero-logo-box">Q</div>
-      <div>
-        <span id="heroSiteName">COSIA PRO</span>
-        <div class="holiday-sub">Winter Edition 2026</div>
-      </div>
-    </div>
-    <div class="hero-copy">
-      <h1>Giải tay làm gì,<br>bấm máy đi.</h1>
-      <p>Kho mẹo bấm máy CASIO thực chiến cho Toán THPT &amp; đánh giá năng lực — học nhanh, áp dụng thẳng vào phòng thi.</p>
-      <div class="auth-val-list">
-        <div class="auth-val-item">
-          <div class="auth-val-ico" style="background:rgba(14,165,233,.16);color:#38bdf8;">⚡</div>
-          <div>
-            <strong>Xử lý gọn câu khó trong 30 giây</strong>
-            <span>Hàm số, Logarit, Nguyên hàm - Tích phân, Oxyz, Giới hạn...</span>
-          </div>
-        </div>
-        <div class="auth-val-item">
-          <div class="auth-val-ico" style="background:rgba(99,102,241,.18);color:#818cf8;">🎯</div>
-          <div>
-            <strong>Bám sát đề thi mới nhất</strong>
-            <span>Tổng hợp kỹ thuật bấm máy cho đề THPTQG, HSA, TSA, V-ACT, V-SAT.</span>
-          </div>
-        </div>
-        <div class="auth-val-item">
-          <div class="auth-val-ico" style="background:rgba(16,185,129,.16);color:#34d399;">📄</div>
-          <div>
-            <strong>Có sẵn bài học thử &amp; file đề PDF</strong>
-            <span>Đăng ký xong vào xem thử miễn phí ngay, kèm file đề tự luyện + key chi tiết.</span>
-          </div>
+<!-- ================= 1. CENTERED MINIMAL AUTH MODAL ================= -->
+<div class="modal-backdrop hidden" id="authScreen">
+  <div class="modal auth-modal-box" style="max-width:410px;padding:26px 24px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand-icon" style="width:36px;height:36px;font-size:16px;">Q</div>
+        <div>
+          <div style="font-size:16px;font-weight:900;letter-spacing:.02em;" id="heroSiteName">COSIA PRO</div>
+          <div style="font-size:11.5px;color:var(--muted);">Giải tay làm gì, bấm máy đi.</div>
         </div>
       </div>
+      <button class="btn btn-sm" onclick="closeAuthModal()" aria-label="Đóng">✕</button>
     </div>
-    <div style="font-size:12.5px;color:rgba(255,255,255,0.72);display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-      <span>© 2026 DAO ANH QUAN</span>
-      <span>•</span>
-      <a href="javascript:void(0)" onclick="contactAdmin('zalo')" style="color:#38bdf8;font-weight:700;">💬 Nhắn Zalo hỗ trợ</a>
+
+    <div class="auth-tabs" style="margin-bottom:16px;">
+      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Đăng nhập</button>
+      <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">Đăng ký mới</button>
     </div>
+
+    <div class="auth-err hidden" id="authErr"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Tài khoản</label>
+        <input class="form-control" id="loginUser" placeholder="Nhập tài khoản" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label style="margin:0;">Mật khẩu</label>
+          <a href="javascript:void(0)" onclick="contactAdmin('zalo')" style="font-size:11.5px;color:#38bdf8;font-weight:700;">Quên mật khẩu?</a>
+        </div>
+        <div class="pass-wrap">
+          <input class="form-control" id="loginPass" type="password" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+          <button type="button" class="pass-eye" onclick="togglePasswordVis('loginPass', this)" aria-label="Hiện mật khẩu">👁️</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:16px;cursor:pointer;">
+        <input type="checkbox" id="rememberUserChk" checked style="width:15px;height:15px;accent-color:#4f46e5;">
+        <span>Ghi nhớ tài khoản trên máy này</span>
+      </label>
+      <button class="btn btn-primary" style="width:100%;padding:12px;font-size:14px;" type="submit" id="loginSubmitBtn">Đăng nhập →</button>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>Tên của bạn</label>
+        <input class="form-control" id="regFullName" placeholder="Nhập tên của bạn" required>
+      </div>
+      <div class="form-group">
+        <label>Tài khoản</label>
+        <input class="form-control" id="regUser" oninput="previewCleanUsername(this.value)" placeholder="Nhập tài khoản" required autocomplete="username">
+        <div id="cleanUserHint" class="hidden" style="font-size:11.5px;color:#38bdf8;font-family:var(--mono);margin-top:4px;"></div>
+      </div>
+      <div class="form-group">
+        <label>Zalo / SĐT</label>
+        <input class="form-control" id="regContact" placeholder="Nhập Zalo hoặc số điện thoại">
+      </div>
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <div class="pass-wrap">
+          <input class="form-control" id="regPass" type="password" placeholder="Tạo mật khẩu" required autocomplete="new-password">
+          <button type="button" class="pass-eye" onclick="togglePasswordVis('regPass', this)" aria-label="Hiện mật khẩu">👁️</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:12px;font-size:14px;" type="submit" id="regSubmitBtn">Tạo tài khoản ngay →</button>
+    </form>
+
+    <div id="cloudNotice" class="hidden"></div>
   </div>
-
-  <div class="auth-panel">
-    <div class="auth-card">
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Đăng nhập</button>
-        <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">Đăng ký mới</button>
-      </div>
-
-      <div class="auth-err hidden" id="authErr"></div>
-
-      <!-- LOGIN FORM -->
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label>Tài khoản</label>
-          <input class="form-control" id="loginUser" placeholder="Nhập tài khoản" required autocomplete="username">
-        </div>
-        <div class="form-group">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <label style="margin:0;">Mật khẩu</label>
-            <a href="javascript:void(0)" onclick="contactAdmin('zalo')" style="font-size:11.5px;color:#38bdf8;font-weight:700;">Quên mật khẩu?</a>
-          </div>
-          <div class="pass-wrap">
-            <input class="form-control" id="loginPass" type="password" placeholder="Nhập mật khẩu" required autocomplete="current-password">
-            <button type="button" class="pass-eye" onclick="togglePasswordVis('loginPass', this)" aria-label="Hiện mật khẩu">👁️</button>
-          </div>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:14px;cursor:pointer;">
-          <input type="checkbox" id="rememberUserChk" checked style="width:15px;height:15px;accent-color:#4f46e5;">
-          <span>Ghi nhớ tài khoản trên máy này</span>
-        </label>
-        <button class="btn btn-primary" style="width:100%;padding:12px;" type="submit" id="loginSubmitBtn">Đăng nhập →</button>
-      </form>
-
-      <!-- REGISTER FORM -->
-      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
-        <div class="form-group">
-          <label>Tên của bạn</label>
-          <input class="form-control" id="regFullName" placeholder="Nhập tên của bạn" required>
-        </div>
-        <div class="form-group">
-          <label>Tài khoản</label>
-          <input class="form-control" id="regUser" oninput="previewCleanUsername(this.value)" placeholder="Nhập tài khoản" required autocomplete="username">
-          <div id="cleanUserHint" class="hidden" style="font-size:11.5px;color:#38bdf8;font-family:var(--mono);margin-top:4px;"></div>
-        </div>
-        <div class="form-group">
-          <label>Zalo / SĐT</label>
-          <input class="form-control" id="regContact" placeholder="Nhập Zalo hoặc số điện thoại">
-        </div>
-        <div class="form-group">
-          <label>Mật khẩu</label>
-          <div class="pass-wrap">
-            <input class="form-control" id="regPass" type="password" placeholder="Tạo mật khẩu" required autocomplete="new-password">
-            <button type="button" class="pass-eye" onclick="togglePasswordVis('regPass', this)" aria-label="Hiện mật khẩu">👁️</button>
-          </div>
-        </div>
-        <button class="btn btn-primary" style="width:100%;padding:12px;" type="submit" id="regSubmitBtn">Tạo tài khoản ngay →</button>
-      </form>
-
-      <div id="cloudNotice" class="hidden"></div>
-    </div>
-  </div>
-</section>
+</div>
 
 <!-- ================= 2. MAIN LEARNING WORKSPACE ================= -->
 <div id="mainApp" class="hidden">
@@ -152,16 +119,17 @@
       </div>
     </div>
     <div class="user-bar">
-      <div class="user-pill" onclick="openProfileModal()" style="cursor:pointer;" title="Xem hồ sơ & Đổi mật khẩu">
+      <div class="user-pill hidden" id="userPillBtn" onclick="openProfileModal()" style="cursor:pointer;" title="Xem hồ sơ & Đổi mật khẩu">
         <div class="avatar" id="userAvatar">U</div>
         <span id="userDisplayName">Học viên</span>
         <span class="badge badge-std" id="userTierBadge">Hạng Thường</span>
       </div>
+      <button class="btn btn-sm btn-primary" id="guestLoginBtn" onclick="openAuthModal('login')">Đăng nhập</button>
       <button class="btn btn-sm btn-pro" id="upgradeBtn" onclick="openUpgradeModal('ALL')">⭐ Mở PRO</button>
       <button class="btn btn-sm hidden" id="snowToggleBtn" onclick="toggleSnow()" title="Bật/Tắt tuyết rơi">❄️ Tuyết</button>
       <button class="btn btn-sm" onclick="openWelcomeModal(true)" title="Thông báo từ hệ thống">🔔</button>
       <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">🌙</button>
-      <button class="btn btn-sm" onclick="handleLogout()">Thoát</button>
+      <button class="btn btn-sm hidden" id="logoutBtn" onclick="handleLogout()">Thoát</button>
     </div>
   </header>
 
@@ -531,6 +499,6 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=20261206j"></script>
+<script src="/js/app.js?v=20261206k"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 const {
-  isFirebaseConfigured, getFirebase, verifyActiveUser, requireAdmin, setCors, getAppDoc
+  isFirebaseConfigured, getFirebase, getBearerToken, verifyActiveUser, requireAdmin, setCors, getAppDoc
 } = require('./_lib');
 
 module.exports = async (req, res) => {
@@ -21,13 +21,18 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, cloudMode: true, ...appData });
       }
 
-      const check = await verifyActiveUser(req, db);
-      if (check.error) {
-        return res.status(check.status).json({ ok: false, kicked: Boolean(check.kicked), error: check.error });
+      let isFullPro = false;
+      let unlockedTopics = [];
+      const hasToken = Boolean(getBearerToken(req));
+      if (hasToken) {
+        const check = await verifyActiveUser(req, db);
+        if (check.error) {
+          return res.status(check.status).json({ ok: false, kicked: Boolean(check.kicked), error: check.error });
+        }
+        const u = check.user;
+        isFullPro = u.tier === 'pro' && (!u.proExpiresAt || u.proExpiresAt > Date.now());
+        unlockedTopics = Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [];
       }
-      const u = check.user;
-      const isFullPro = u.tier === 'pro' && (!u.proExpiresAt || u.proExpiresAt > Date.now());
-      const unlockedTopics = Array.isArray(u.unlockedTopics) ? u.unlockedTopics : [];
 
       const toArr = (x) => (Array.isArray(x) ? x : (x ? [x] : []));
       const safeTopics = toArr(appData.topics).map(t => {
