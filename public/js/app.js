@@ -341,7 +341,7 @@ function openWelcomeModal(force = false) {
     : (fallbackCode ? [((appData.vouchers || []).find(v => v.code === fallbackCode) || { code: fallbackCode })] : []);
 
   const codeWrap = document.getElementById('welcomeCodeWrap');
-  if (displayList.length && !isPro) {
+  if (displayList.length) {
     codeWrap.innerHTML = displayList.map(v => {
       const valTxt = v.value
         ? (v.type === 'percent' ? `Giảm ${v.value}%` : `Giảm ${fmtVND(v.value)}`)
@@ -1231,6 +1231,7 @@ async function createProOrder() {
     document.getElementById('qrResultBox').classList.remove('hidden');
 
     startQrExpireCountdown();
+    document.getElementById('qrResultBox')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     clearInterval(orderPollTimer);
     orderPollTimer = setInterval(() => checkOrderNow(false), 4500);
   } catch {
@@ -1256,6 +1257,8 @@ async function checkOrderNow(manual = false) {
       document.getElementById('qrPendingView').classList.add('hidden');
       document.getElementById('qrSuccessView').classList.remove('hidden');
 
+      closeModal('upgradeModal');
+      showRiceSuccessPopup(j.order.packageLabel || 'Gói Full PRO', j.order.orderCode, j.order.paidAmount || j.order.finalAmount);
       triggerGoldenBurst();
       toast('🍚 Góp gạo thành công! Đã mở khóa gói học!');
       await refreshSessionAndCourses(false);
@@ -1294,6 +1297,19 @@ async function redeemProKey() {
   }
 }
   
+function showRiceSuccessPopup(pkgName, orderCode, amount) {
+  const pkgEl = document.getElementById('ricePkgLabel');
+  const metaEl = document.getElementById('riceOrderMeta');
+  if (pkgEl) pkgEl.textContent = pkgName || 'Gói Full PRO toàn khóa';
+  if (metaEl) {
+    const parts = [];
+    if (orderCode) parts.push('Mã: ' + orderCode);
+    if (amount) parts.push('Số tiền: ' + fmtVND(amount));
+    metaEl.textContent = parts.join(' • ') || 'Đã kích hoạt tự động';
+  }
+  openModal('riceSuccessModal');
+}
+
 function contactAdmin(type) {
   if (currentOrderCode) navigator.clipboard?.writeText(currentOrderCode);
   window.open(type === 'zalo' ? (appData.config.zalo || 'https://zalo.me/') : (appData.config.fb || 'https://m.me/'), '_blank');

@@ -392,7 +392,9 @@
             <span style="font-family:var(--mono);background:rgba(245,158,11,.16);color:#d97706;padding:2px 8px;border-radius:6px;font-weight:700;">Giữ mã: <span id="qrExpireTimer">15:00</span></span>
           </div>
 
-          <img id="qrImg" alt="VietQR" style="width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);">
+          <img id="qrImg" alt="VietQR" style="width:232px;height:232px;border-radius:16px;background:#fff;padding:10px;border:2px solid #38bdf8;box-shadow:0 12px 28px -10px rgba(56,189,248,.4);">
+
+          <div style="margin-top:8px;font-size:11.5px;color:#fbbf24;font-weight:700;">⚠️ Giữ nguyên nội dung chuyển khoản để hệ thống tự động mở khóa sau 3–5 giây</div>
 
           <div style="margin-top:10px;">
             <button class="btn btn-sm btn-soft" onclick="downloadQrImage()">⬇️ Tải ảnh QR về máy (dùng 1 điện thoại)</button>
@@ -460,6 +462,23 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=20261206d"></script>
+<!-- DEDICATED CELEBRATION MODAL: GÓP GẠO THÀNH CÔNG -->
+<div class="modal-backdrop hidden" id="riceSuccessModal">
+  <div class="modal" style="max-width:420px;text-align:center;padding:28px 22px;">
+    <div style="font-size:58px;line-height:1;margin-bottom:10px;animation:modalPop .35s ease;">🍚🎉</div>
+    <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(16,185,129,.18);color:#34d399;font-size:11.5px;font-weight:800;margin-bottom:8px;">THANH TOÁN HOÀN TẤT</div>
+    <h3 style="font-size:23px;font-weight:900;color:#10b981;margin-bottom:8px;">Góp gạo thành công!</h3>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:14px;">
+      Cảm ơn bạn đã ủng hộ COSIA! Tài khoản của bạn đã được mở khóa:
+    </p>
+    <div style="padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:18px;">
+      <div id="ricePkgLabel" style="font-size:14.5px;font-weight:800;color:var(--text);">Gói Full PRO toàn khóa</div>
+      <div id="riceOrderMeta" style="font-size:12px;font-family:var(--mono);color:var(--muted);margin-top:4px;">Đã kích hoạt tự động</div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:12px;font-size:14px;" onclick="closeModal('riceSuccessModal')">🚀 Vào học ngay</button>
+  </div>
+</div>
+
+<script src="/js/app.js?v=20261206f"></script>
 </body>
 </html>
