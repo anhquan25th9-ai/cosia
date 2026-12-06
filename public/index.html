@@ -6,30 +6,31 @@
 <title>COSIA PRO — Luyện Thi Bấm Máy CASIO Chuyên Sâu</title>
 <style>
 :root {
-  --bg: #0b0d11;
-  --surface: #13161d;
-  --surface-2: #1b1f29;
-  --surface-3: #232836;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --text: #f3f4f6;
-  --muted: #9ca3af;
-  --primary: #f59e0b;
-  --primary-hover: #fbbf24;
-  --primary-soft: rgba(245, 158, 11, 0.14);
-  --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.14);
-  --coral: #f43f5e;
-  --coral-soft: rgba(244, 63, 94, 0.14);
-  --blue: #38bdf8;
-  --blue-soft: rgba(56, 189, 248, 0.14);
+  --bg: #fffdf5;
+  --surface: #ffffff;
+  --surface-2: #fefce8;
+  --surface-3: #fef08a;
+  --ink: #0f172a;
+  --muted: #475569;
+  --primary: #facc15;
+  --primary-hover: #fde047;
+  --mint: #4ade80;
+  --coral: #fb7185;
+  --cyan: #38bdf8;
+  --violet: #c084fc;
+  --border-w: 2.5px;
+  --shadow-sm: 3px 3px 0 #0f172a;
+  --shadow-md: 5px 5px 0 #0f172a;
+  --shadow-lg: 7px 7px 0 #0f172a;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   background: var(--bg);
-  color: var(--text);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--ink);
   font-family: var(--font);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -37,234 +38,245 @@ html, body {
 }
 input, textarea, select {
   font-family: inherit;
-  color: inherit;
+  color: var(--ink);
   user-select: text;
 }
 button {
   font-family: inherit;
-  color: inherit;
+  color: var(--ink);
   cursor: pointer;
-  border: none;
   background: transparent;
-  transition: background .15s, border-color .15s, transform .12s;
+  transition: transform .1s ease, box-shadow .1s ease, background .12s ease;
 }
 a { color: inherit; text-decoration: none; }
 .hidden { display: none !important; }
 
-/* BUTTONS */
+/* NEO-BRUTAL BUTTONS */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
-  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 800;
+  background: var(--surface); border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-sm); color: var(--ink);
 }
-.btn:hover { border-color: var(--primary); color: var(--primary); }
-.btn:active { transform: scale(0.98); }
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:hover { background: var(--surface-2); }
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn-primary {
-  background: var(--primary); color: #0b0d11; border-color: transparent; font-weight: 700;
+  background: var(--primary); color: var(--ink);
 }
-.btn-primary:hover { background: var(--primary-hover); color: #0b0d11; }
+.btn-primary:hover { background: var(--primary-hover); }
 .btn-pro {
-  background: linear-gradient(135deg, #f59e0b, #ea580c);
-  color: #fff; border-color: transparent; font-weight: 700;
-  box-shadow: 0 6px 20px -6px rgba(245, 158, 11, 0.55);
+  background: var(--coral); color: var(--ink);
 }
-.btn-pro:hover { filter: brightness(1.08); color: #fff; }
+.btn-pro:hover { filter: brightness(1.05); }
 .btn-soft {
-  background: var(--primary-soft); color: var(--primary); border-color: rgba(245, 158, 11, 0.25);
+  background: var(--cyan); color: var(--ink);
 }
-.btn-soft:hover { background: rgba(245, 158, 11, 0.22); color: var(--primary-hover); }
 .btn-emerald {
-  background: var(--emerald-soft); color: var(--emerald); border-color: rgba(16, 185, 129, 0.25);
+  background: var(--mint); color: var(--ink);
 }
-.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; box-shadow: 2px 2px 0 var(--ink); }
+.btn-sm:active { transform: translate(1.5px, 1.5px); box-shadow: 0.5px 0.5px 0 var(--ink); }
 
-/* BADGES */
+/* NEO-BRUTAL BADGES */
 .badge {
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800;
+  border: 2px solid var(--ink); text-transform: uppercase; letter-spacing: 0.02em;
 }
-.badge-pro { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(245, 158, 11, 0.28); }
-.badge-free { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.25); }
-.badge-coral { background: var(--coral-soft); color: var(--coral); }
-.badge-blue { background: var(--blue-soft); color: var(--blue); }
+.badge-pro { background: var(--primary); color: var(--ink); }
+.badge-free { background: var(--mint); color: var(--ink); }
+.badge-coral { background: var(--coral); color: var(--ink); }
+.badge-blue { background: var(--cyan); color: var(--ink); }
 
 /* FORMS */
-.form-group { margin-bottom: 12px; }
-.form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.form-group { margin-bottom: 13px; }
+.form-group label { display: block; font-size: 12px; font-weight: 800; color: var(--ink); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.03em; }
 .form-control {
   width: 100%; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid var(--border-strong); background: var(--surface-2);
-  font-size: 13.5px; color: var(--text); outline: none;
+  border: var(--border-w) solid var(--ink); background: var(--surface);
+  font-size: 13.5px; font-weight: 600; color: var(--ink); outline: none;
+  box-shadow: 2px 2px 0 var(--ink);
 }
-.form-control:focus { border-color: var(--primary); }
+.form-control:focus { background: var(--surface-2); box-shadow: var(--shadow-sm); }
 
 /* AUTH GATE */
 .auth-gate {
   min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-  background:
-    radial-gradient(circle at 18% 15%, rgba(245, 158, 11, 0.12), transparent 42%),
-    radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.08), transparent 45%),
-    var(--bg);
 }
 .auth-card {
-  width: 100%; max-width: 430px; background: var(--surface);
-  border: 1px solid var(--border-strong); border-radius: 20px; padding: 28px;
-  box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.7);
+  width: 100%; max-width: 440px; background: var(--surface);
+  border: 3px solid var(--ink); border-radius: 18px; padding: 28px;
+  box-shadow: var(--shadow-lg);
 }
 .brand-mark {
-  width: 38px; height: 38px; border-radius: 11px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #0b0d11; font-weight: 900; font-size: 16px;
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--primary); border: var(--border-w) solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink); font-weight: 900; font-size: 16px;
   display: grid; place-items: center; font-family: var(--mono);
 }
 .auth-tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  background: var(--surface-2); padding: 4px; border-radius: 11px; margin-bottom: 16px;
-  border: 1px solid var(--border);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  background: var(--surface-2); padding: 6px; border-radius: 12px; margin-bottom: 16px;
+  border: var(--border-w) solid var(--ink);
 }
-.auth-tab { padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.auth-tab.active { background: var(--surface-3); color: var(--primary); }
+.auth-tab { padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.auth-tab.active {
+  background: var(--primary); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+}
 
 /* TOPBAR */
 .topbar {
-  position: sticky; top: 0; z-index: 40; height: 58px; padding: 0 18px;
-  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 40; height: 62px; padding: 0 18px;
+  background: var(--surface); border-bottom: 3px solid var(--ink);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 .tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.tb-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.tb-title { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
 .tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .progress-pill {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  background: var(--surface-2); border: 1px solid var(--border); font-family: var(--mono);
+  padding: 5px 11px; border-radius: 9px; font-size: 12px; font-weight: 800;
+  background: var(--surface-2); border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink); font-family: var(--mono);
 }
 
 /* WORKSPACE LAYOUT */
 .workspace {
-  display: grid; grid-template-columns: 340px minmax(0, 1fr);
-  min-height: calc(100vh - 58px);
+  display: grid; grid-template-columns: 350px minmax(0, 1fr);
+  min-height: calc(100vh - 62px);
 }
 .sidebar {
-  background: var(--surface); border-right: 1px solid var(--border);
-  padding: 14px; overflow-y: auto; max-height: calc(100vh - 58px);
-  position: sticky; top: 58px;
+  background: var(--surface); border-right: 3px solid var(--ink);
+  padding: 14px; overflow-y: auto; max-height: calc(100vh - 62px);
+  position: sticky; top: 62px;
 }
-.search-box { margin-bottom: 12px; position: relative; }
+.search-box { margin-bottom: 14px; }
 .topic-card {
-  background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: 13px; margin-bottom: 10px; overflow: hidden;
+  background: var(--surface); border: var(--border-w) solid var(--ink);
+  border-radius: 13px; margin-bottom: 12px; overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 .topic-head {
   padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  cursor: pointer; font-size: 13px; font-weight: 700;
+  cursor: pointer; font-size: 13.5px; font-weight: 800;
+  background: var(--surface-2); border-bottom: 2px solid var(--ink);
 }
-.topic-head:hover { background: rgba(255, 255, 255, 0.03); }
+.topic-head:hover { background: var(--surface-3); }
 .topic-buy-bar {
-  padding: 8px 12px; background: rgba(245, 158, 11, 0.08);
-  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 8px 12px; background: #fff1f2;
+  border-bottom: 2px solid var(--ink);
   display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
 }
-.lesson-list { padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.lesson-list { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
 .lesson-item {
   width: 100%; text-align: left; padding: 9px 10px; border-radius: 9px;
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-  font-size: 12.5px; color: var(--muted); border: 1px solid transparent;
+  font-size: 12.5px; font-weight: 600; color: var(--ink);
+  border: 2px solid transparent; background: var(--bg);
 }
-.lesson-item:hover { background: var(--surface-3); color: var(--text); }
+.lesson-item:hover { border-color: var(--ink); background: var(--surface-2); }
 .lesson-item.active {
-  background: var(--primary-soft); color: var(--text);
-  border-color: rgba(245, 158, 11, 0.35); font-weight: 600;
+  background: var(--primary); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-weight: 800;
 }
-.lesson-item.done .l-check { color: var(--emerald); }
+.lesson-item.done .l-check { color: #059669; font-weight: 900; }
 
 /* MAIN STAGE */
 .stage { padding: 20px 24px 60px; max-width: 1120px; width: 100%; margin: 0 auto; }
 .video-shell {
-  background: #000; border-radius: 16px; overflow: hidden;
-  border: 1px solid var(--border-strong); position: relative;
-  aspect-ratio: 16 / 9; box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.75);
+  background: #0f172a; border-radius: 16px; overflow: hidden;
+  border: 3px solid var(--ink); position: relative;
+  aspect-ratio: 16 / 9; box-shadow: var(--shadow-lg);
 }
 .video-shell iframe, .video-shell video {
   width: 100%; height: 100%; border: 0; display: block;
 }
-/* Chặn nút pop-out góc trên phải của Google Drive */
 .drive-shield {
   position: absolute; top: 0; right: 0; width: 72px; height: 64px; z-index: 5; background: transparent;
 }
 .lock-overlay {
-  position: absolute; inset: 0; background: #0f1218;
+  position: absolute; inset: 0; background: var(--surface-2); color: var(--ink);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 24px; gap: 12px;
 }
 
 .part-strip {
-  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
 }
 .part-btn {
-  padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
-  background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
+  background: var(--surface); border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink); color: var(--ink);
 }
 .part-btn.active {
-  background: var(--primary); color: #0b0d11; border-color: transparent; font-weight: 700;
+  background: var(--primary); color: var(--ink);
 }
 
 .lesson-header {
   margin-top: 16px; padding: 16px 18px; background: var(--surface);
-  border: 1px solid var(--border); border-radius: 14px;
+  border: var(--border-w) solid var(--ink); border-radius: 14px;
+  box-shadow: var(--shadow-md);
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
-.lesson-header h1 { font-size: 18px; font-weight: 800; line-height: 1.35; }
+.lesson-header h1 { font-size: 18.5px; font-weight: 900; line-height: 1.35; }
 
 .panel-tabs {
-  display: flex; gap: 6px; margin-top: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  display: flex; gap: 8px; margin-top: 18px;
 }
 .p-tab {
-  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted);
+  padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 800;
+  color: var(--muted); background: var(--surface); border: 2px solid var(--ink);
 }
-.p-tab.active { background: var(--surface-2); color: var(--primary); border: 1px solid var(--border); }
+.p-tab.active {
+  background: var(--cyan); color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
+}
 
 .panel-box {
-  margin-top: 12px; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 14px; padding: 16px 18px;
+  margin-top: 12px; background: var(--surface); border: var(--border-w) solid var(--ink);
+  border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow-md);
 }
 .file-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 12px; border-radius: 10px; background: var(--surface-2);
-  border: 1px solid var(--border); margin-bottom: 8px;
+  border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); margin-bottom: 10px;
 }
 
 /* MODAL */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 100; background: rgba(5, 7, 10, 0.78);
-  backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px;
+  position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.65);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
 }
 .modal {
-  background: var(--surface); border: 1px solid var(--border-strong);
+  background: var(--surface); border: 3px solid var(--ink);
   border-radius: 18px; width: 100%; max-width: 520px; max-height: 90vh;
-  overflow-y: auto; padding: 22px; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
-  animation: modalPop .2s ease;
+  overflow-y: auto; padding: 22px; box-shadow: var(--shadow-lg);
+  animation: modalPop .18s ease;
 }
-@keyframes modalPop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes modalPop { from { opacity: 0; transform: translate(-4px, -4px); } to { opacity: 1; transform: translate(0, 0); } }
 
 /* TOAST */
 .toast-wrap { position: fixed; top: 14px; right: 14px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
 .toast {
-  background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong);
-  padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  background: var(--primary); color: var(--ink); border: var(--border-w) solid var(--ink);
+  padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 800;
+  box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 900px) {
   .workspace { grid-template-columns: 1fr; }
   .sidebar {
-    position: fixed; inset: 58px 0 0 0; max-height: none; z-index: 35;
+    position: fixed; inset: 62px 0 0 0; max-height: none; z-index: 35;
     transform: translateX(-100%); transition: transform .2s ease;
   }
   .sidebar.open { transform: translateX(0); }
   .stage { padding: 12px 14px 50px; }
-  .video-shell { position: sticky; top: 58px; z-index: 20; border-radius: 12px; }
+  .video-shell { position: sticky; top: 62px; z-index: 20; border-radius: 12px; }
 }
 </style>
 </head>
@@ -275,11 +287,11 @@ a { color: inherit; text-decoration: none; }
 <!-- AUTH GATE -->
 <section class="auth-gate" id="authGate">
   <div class="auth-card">
-    <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
       <div class="brand-mark">fx</div>
       <div>
-        <div style="font-size:19px;font-weight:800;" id="authSiteName">COSIA PRO</div>
-        <div style="font-size:12px;color:var(--muted);">Hệ thống luyện bấm máy CASIO THPT Quốc Gia</div>
+        <div style="font-size:20px;font-weight:900;" id="authSiteName">COSIA PRO</div>
+        <div style="font-size:12px;color:var(--muted);font-weight:600;">Hệ thống luyện bấm máy CASIO THPT Quốc Gia</div>
       </div>
     </div>
 
@@ -297,7 +309,7 @@ a { color: inherit; text-decoration: none; }
         <label>Mật khẩu</label>
         <input type="password" class="form-control" id="loginPass" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter')handleLogin()">
       </div>
-      <button class="btn btn-primary" style="width:100%;padding:11px;margin-top:4px;" onclick="handleLogin()">🚀 Vào học ngay</button>
+      <button class="btn btn-primary" style="width:100%;padding:11px;margin-top:4px;font-size:14px;" onclick="handleLogin()">🚀 VÀO HỌC NGAY</button>
     </div>
 
     <div id="registerForm" class="hidden">
@@ -314,15 +326,15 @@ a { color: inherit; text-decoration: none; }
         <input type="password" class="form-control" id="regPass" placeholder="Tối thiểu 4 ký tự">
       </div>
       <div class="form-group">
-        <label>Số điện thoại / Zalo (để hỗ trợ khi cần)</label>
+        <label>Số điện thoại / Zalo (hỗ trợ khi cần)</label>
         <input class="form-control" id="regContact" placeholder="VD: 0987654321">
       </div>
-      <button class="btn btn-primary" style="width:100%;padding:11px;" onclick="handleRegister()">✨ Tạo tài khoản học miễn phí</button>
+      <button class="btn btn-emerald" style="width:100%;padding:11px;font-size:14px;" onclick="handleRegister()">✨ TẠO TÀI KHOẢN MIỄN PHÍ</button>
     </div>
 
-    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
-      <span>Mỗi tài khoản tối đa 3 lần đổi máy/ngày</span>
-      <a href="/admin" style="color:var(--primary);font-weight:700;">Admin →</a>
+    <div style="margin-top:16px;padding-top:12px;border-top:2px dashed var(--ink);display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;">
+      <span>Tối đa 3 lần đổi thiết bị/ngày</span>
+      <a href="/admin" style="background:var(--cyan);padding:3px 8px;border:2px solid var(--ink);border-radius:6px;">Admin →</a>
     </div>
   </div>
 </section>
@@ -332,12 +344,12 @@ a { color: inherit; text-decoration: none; }
   <header class="topbar">
     <div class="tb-left">
       <button class="btn btn-sm" id="mobileMenuBtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Bài học</button>
-      <div class="brand-mark" style="width:30px;height:30px;font-size:13px;">fx</div>
+      <div class="brand-mark" style="width:32px;height:32px;font-size:13px;">fx</div>
       <span class="tb-title" id="headerSiteName">COSIA PRO</span>
       <span class="badge badge-free" id="userTierBadge">Hạng Thường</span>
     </div>
     <div class="tb-right">
-      <div class="progress-pill" title="Tiến độ hoàn thành"><span style="color:var(--emerald);">●</span> <span id="progressText">0/0</span></div>
+      <div class="progress-pill" title="Tiến độ hoàn thành"><span style="color:#059669;">●</span> <span id="progressText">0/0</span></div>
       <button class="btn btn-sm btn-pro" id="upgradeTopBtn" onclick="openUpgradeModal('ALL')">⭐ Nâng cấp PRO</button>
       <button class="btn btn-sm" onclick="openWelcomeModal()">📢 Thông báo</button>
       <button class="btn btn-sm" onclick="handleLogout()">Thoát</button>
@@ -355,8 +367,8 @@ a { color: inherit; text-decoration: none; }
     <main class="stage">
       <div class="video-shell" id="videoShell">
         <div class="lock-overlay" id="emptyStage">
-          <div style="font-size:34px;">🧮</div>
-          <div style="font-weight:700;">Chọn một bài học ở danh sách bên trái để bắt đầu</div>
+          <div style="font-size:38px;">🧮</div>
+          <div style="font-weight:800;font-size:15px;">Chọn một bài học ở danh sách bên trái để bắt đầu</div>
         </div>
       </div>
 
@@ -364,7 +376,7 @@ a { color: inherit; text-decoration: none; }
 
       <div class="lesson-header" id="lessonHeader">
         <div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
             <span class="badge badge-blue" id="lessonTopicTag">Chuyên đề</span>
             <span class="badge badge-free" id="lessonTierTag">Miễn phí</span>
           </div>
@@ -372,7 +384,7 @@ a { color: inherit; text-decoration: none; }
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-emerald" id="btnMarkDone" onclick="toggleLessonDone()">✓ Đánh dấu hoàn thành</button>
-          <button class="btn btn-sm" onclick="nextLesson()">Bài tiếp theo →</button>
+          <button class="btn btn-sm btn-primary" onclick="nextLesson()">Bài tiếp theo →</button>
         </div>
       </div>
 
@@ -382,7 +394,7 @@ a { color: inherit; text-decoration: none; }
       </div>
 
       <div class="panel-box" id="paneFiles">
-        <div id="filesList" style="font-size:13px;color:var(--muted);">Chưa có tài liệu đính kèm cho bài học này.</div>
+        <div id="filesList" style="font-size:13px;color:var(--muted);font-weight:600;">Chưa có tài liệu đính kèm cho bài học này.</div>
       </div>
 
       <div class="panel-box hidden" id="paneNote">
@@ -399,7 +411,7 @@ a { color: inherit; text-decoration: none; }
 <div class="modal-backdrop hidden" id="upgradeModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <h3 style="font-size:17px;font-weight:800;">⭐ Mở khóa khóa học</h3>
+      <h3 style="font-size:18px;font-weight:900;">⭐ MỞ KHÓA KHÓA HỌC</h3>
       <button class="btn btn-sm" onclick="closeModal('upgradeModal')">✕</button>
     </div>
 
@@ -414,14 +426,14 @@ a { color: inherit; text-decoration: none; }
         <select class="form-control" id="packageSelect" onchange="onPackageChange()"></select>
       </div>
 
-      <div style="padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="padding:12px 14px;border-radius:12px;background:var(--surface-2);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);margin-bottom:13px;display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:12px;color:var(--muted);">Tổng thanh toán</div>
-          <div id="creditNote" style="font-size:11.5px;color:var(--emerald);font-weight:600;"></div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700;">TỔNG THANH TOÁN</div>
+          <div id="creditNote" style="font-size:11.5px;color:#059669;font-weight:800;"></div>
         </div>
         <div style="text-align:right;">
-          <span id="strikePriceDisplay" class="hidden" style="font-size:13px;color:var(--muted);text-decoration:line-through;margin-right:6px;"></span>
-          <strong id="proPriceDisplay" style="font-size:21px;color:var(--primary);">75.000đ</strong>
+          <span id="strikePriceDisplay" class="hidden" style="font-size:13px;color:var(--muted);text-decoration:line-through;margin-right:6px;font-weight:700;"></span>
+          <strong id="proPriceDisplay" style="font-size:22px;font-weight:900;color:var(--ink);background:var(--primary);padding:2px 8px;border:2px solid var(--ink);border-radius:8px;">75.000đ</strong>
         </div>
       </div>
 
@@ -431,59 +443,59 @@ a { color: inherit; text-decoration: none; }
           <input class="form-control" id="voucherInput" placeholder="Nhập mã Voucher..." style="text-transform:uppercase;" oninput="previewVoucher()">
           <button class="btn btn-soft" onclick="previewVoucher()">Áp dụng</button>
         </div>
-        <div id="voucherMsg" style="font-size:12px;margin-top:5px;font-weight:600;"></div>
+        <div id="voucherMsg" style="font-size:12px;margin-top:6px;font-weight:800;"></div>
       </div>
 
-      <button class="btn btn-pro" id="btnCreateOrder" style="width:100%;padding:12px;" onclick="createProOrder()">💳 Tạo mã VietQR thanh toán</button>
+      <button class="btn btn-pro" id="btnCreateOrder" style="width:100%;padding:12px;font-size:14px;" onclick="createProOrder()">💳 TẠO MÃ VIETQR THANH TOÁN</button>
 
-      <div id="qrResultBox" class="hidden" style="margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);">
+      <div id="qrResultBox" class="hidden" style="margin-top:16px;padding:16px;border:2.5px solid var(--ink);border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-sm);">
         <div id="qrPendingView" style="text-align:center;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12.5px;">
-            <span style="font-weight:700;">Quét mã bằng app Ngân hàng / MoMo</span>
-            <span style="font-family:var(--mono);background:var(--primary-soft);color:var(--primary);padding:2px 8px;border-radius:6px;font-weight:700;">Giữ mã: <span id="qrExpireTimer">15:00</span></span>
+            <span style="font-weight:800;">Quét mã bằng app Ngân hàng / MoMo</span>
+            <span style="font-family:var(--mono);background:var(--primary);border:2px solid var(--ink);padding:2px 8px;border-radius:6px;font-weight:800;">Giữ mã: <span id="qrExpireTimer">15:00</span></span>
           </div>
 
-          <img id="qrImg" alt="VietQR" style="width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);">
-          <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Hỗ trợ quét từ mọi app Ngân hàng, MoMo, ZaloPay</div>
+          <img id="qrImg" alt="VietQR" style="width:210px;height:210px;border-radius:12px;background:#fff;padding:8px;border:2.5px solid var(--ink);box-shadow:var(--shadow-sm);">
+          <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:6px;">Hỗ trợ quét từ mọi app Ngân hàng, MoMo, ZaloPay</div>
 
           <div style="margin-top:8px;">
             <button class="btn btn-sm btn-soft" onclick="downloadQrImage()">⬇️ Tải ảnh QR về máy (dùng 1 điện thoại)</button>
           </div>
 
-          <div style="margin-top:14px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;">
+          <div style="margin-top:14px;text-align:left;background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:11px 13px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="color:var(--muted);">Ngân hàng:</span>
+              <span style="color:var(--muted);font-weight:700;">Ngân hàng:</span>
               <strong id="qrBankId">—</strong>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="color:var(--muted);">Số tài khoản:</span>
+              <span style="color:var(--muted);font-weight:700;">Số tài khoản:</span>
               <div>
                 <strong id="qrBankAcc" style="font-family:var(--mono);font-size:13.5px;">—</strong>
                 <button class="btn btn-sm" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrBankAcc', 'Số tài khoản')">📋 Copy</button>
               </div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="color:var(--muted);">Chủ tài khoản:</span>
+              <span style="color:var(--muted);font-weight:700;">Chủ tài khoản:</span>
               <strong id="qrBankName">—</strong>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="color:var(--muted);">Số tiền:</span>
+              <span style="color:var(--muted);font-weight:700;">Số tiền:</span>
               <div>
-                <strong id="qrAmountText" style="color:var(--primary);font-size:14px;">—</strong>
+                <strong id="qrAmountText" style="font-size:14px;">—</strong>
                 <button class="btn btn-sm" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrAmountRaw', 'Số tiền')">📋 Copy</button>
                 <span id="qrAmountRaw" class="hidden"></span>
               </div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px dashed var(--border);">
-              <span style="color:var(--muted);">Nội dung CK:</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:2px dashed var(--ink);">
+              <span style="color:var(--muted);font-weight:700;">Nội dung CK:</span>
               <div>
-                <strong id="qrMemo" style="color:var(--primary);font-family:var(--mono);font-size:14px;">—</strong>
+                <strong id="qrMemo" style="background:var(--primary);padding:1px 6px;border:1.5px solid var(--ink);border-radius:5px;font-family:var(--mono);font-size:14px;">—</strong>
                 <button class="btn btn-sm btn-soft" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="copyPayField('qrMemo', 'Nội dung chuyển khoản')">📋 Copy</button>
               </div>
             </div>
           </div>
 
-          <div id="qrPollStatus" style="font-size:12.5px;color:var(--primary);font-weight:700;margin:12px 0 10px;">⏳ Đang chờ tiền vào... (Tự động mở khóa sau 3–5 giây)</div>
+          <div id="qrPollStatus" style="font-size:12.5px;font-weight:800;margin:12px 0 10px;">⏳ Đang chờ tiền vào... (Tự động mở khóa sau 3–5 giây)</div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
             <button class="btn btn-sm btn-primary" onclick="checkOrderNow(true)">🔄 Tôi đã chuyển khoản</button>
             <button class="btn btn-sm" onclick="contactAdmin('zalo')">💬 Zalo Admin</button>
@@ -492,10 +504,10 @@ a { color: inherit; text-decoration: none; }
         </div>
 
         <!-- MÀN THÔNG BÁO KHI THANH TOÁN XONG -->
-        <div id="qrSuccessView" class="hidden" style="text-align:center;padding:18px 10px;">
-          <div style="font-size:48px;margin-bottom:8px;animation:modalPop .35s ease;">🍚🎉</div>
-          <h3 style="font-size:21px;font-weight:800;color:var(--emerald);margin-bottom:6px;">Góp gạo thành công!</h3>
-          <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:14px;">Cảm ơn bạn đã ủng hộ! Hệ thống đã tự động mở khóa toàn bộ bài giảng và tài liệu cho tài khoản của bạn.</p>
+        <div id="qrSuccessView" class="hidden" style="text-align:center;padding:18px 10px;background:var(--mint);border:2px solid var(--ink);border-radius:12px;">
+          <div style="font-size:48px;margin-bottom:8px;">🍚🎉</div>
+          <h3 style="font-size:22px;font-weight:900;margin-bottom:6px;">Góp gạo thành công!</h3>
+          <p style="font-size:13.5px;font-weight:600;line-height:1.55;margin-bottom:14px;">Cảm ơn bạn đã ủng hộ! Hệ thống đã tự động mở khóa toàn bộ bài giảng và tài liệu cho tài khoản của bạn.</p>
           <button class="btn btn-primary" style="padding:10px 22px;" onclick="closeModal('upgradeModal')">🚀 Vào học ngay</button>
         </div>
       </div>
@@ -506,7 +518,7 @@ a { color: inherit; text-decoration: none; }
         <label>Nhập mã kích hoạt PRO (VD: PRO-XXXX-XXXX)</label>
         <input class="form-control" id="redeemKeyInput" placeholder="Dán mã kích hoạt..." style="text-transform:uppercase;font-family:var(--mono);">
       </div>
-      <button class="btn btn-primary" style="width:100%;padding:11px;" onclick="redeemProKey()">🔑 Kích hoạt ngay</button>
+      <button class="btn btn-emerald" style="width:100%;padding:11px;font-size:14px;" onclick="redeemProKey()">🔑 KÍCH HOẠT NGAY</button>
     </div>
   </div>
 </div>
@@ -515,12 +527,12 @@ a { color: inherit; text-decoration: none; }
 <div class="modal-backdrop hidden" id="welcomeModal">
   <div class="modal" style="max-width:460px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 id="welcomeTitle" style="font-size:17px;font-weight:800;">📢 Thông báo</h3>
+      <h3 id="welcomeTitle" style="font-size:17px;font-weight:900;">📢 Thông báo</h3>
       <button class="btn btn-sm" onclick="closeModal('welcomeModal')">✕</button>
     </div>
-    <p id="welcomeBody" style="font-size:13.5px;color:var(--muted);line-height:1.6;white-space:pre-line;margin-bottom:14px;"></p>
-    <div id="welcomeVoucherBox" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--primary-soft);border:1px dashed var(--primary);display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <span style="font-size:12.5px;">Mã ưu đãi: <strong id="welcomeCodeText" style="font-family:var(--mono);color:var(--primary);font-size:14px;"></strong></span>
+    <p id="welcomeBody" style="font-size:13.5px;font-weight:600;line-height:1.6;white-space:pre-line;margin-bottom:14px;"></p>
+    <div id="welcomeVoucherBox" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:2px dashed var(--ink);display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <span style="font-size:12.5px;font-weight:700;">Mã ưu đãi: <strong id="welcomeCodeText" style="font-family:var(--mono);background:var(--primary);padding:2px 6px;border:1.5px solid var(--ink);border-radius:5px;font-size:14px;"></strong></span>
       <button class="btn btn-sm btn-primary" onclick="copyWelcomeCode()">📋 Copy mã</button>
     </div>
     <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="closeModal('welcomeModal')">Đã hiểu, vào học ngay</button>
@@ -776,13 +788,13 @@ function renderSidebar() {
       <div class="topic-card">
         <div class="topic-head" onclick="this.nextElementSibling.classList.toggle('hidden')">
           <span>${t.title}</span>
-          <span style="font-size:11px;color:var(--muted);">${lessons.length} bài</span>
+          <span class="badge badge-blue">${lessons.length} bài</span>
         </div>
         <div>
           ${(!topicOwned && topicPrice > 0) ? `
             <div class="topic-buy-bar">
-              <span style="color:var(--primary);font-weight:700;">Mở lẻ: ${fmtVND(topicPrice)}</span>
-              <button class="btn btn-sm btn-soft" onclick="openUpgradeModal('${t.id}')">🔓 Mua lẻ</button>
+              <span style="font-weight:800;">Mở lẻ: ${fmtVND(topicPrice)}</span>
+              <button class="btn btn-sm btn-pro" onclick="openUpgradeModal('${t.id}')">🔓 Mua lẻ</button>
             </div>
           ` : ''}
           <div class="lesson-list">
@@ -805,13 +817,13 @@ function renderSidebar() {
         </div>
       </div>
     `;
-  }).join('') || '<div style="font-size:13px;color:var(--muted);padding:12px;">Chưa có bài học nào.</div>';
+  }).join('') || '<div style="font-size:13px;color:var(--muted);padding:12px;font-weight:700;">Chưa có bài học nào.</div>';
 }
 
 function buildEmbedHtml(url) {
   const u = String(url || '').trim();
   if (!u) {
-    return `<div class="lock-overlay"><div style="font-size:32px;">🎬</div><div>Bài học này chưa gắn link video hoặc đề PDF.</div></div>`;
+    return `<div class="lock-overlay"><div style="font-size:36px;">🎬</div><div style="font-weight:800;">Bài học này chưa gắn link video hoặc đề PDF.</div></div>`;
   }
   const ytMatch = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{6,})/);
   if (ytMatch) {
@@ -856,12 +868,12 @@ function selectLesson(ti, li, vi = 0) {
     const canBuyTopic = Number(topic.price || 0) > 0;
     shell.innerHTML = `
       <div class="lock-overlay">
-        <div style="font-size:38px;">🔒</div>
-        <h3 style="font-size:18px;font-weight:800;">Nội dung dành cho thành viên PRO</h3>
-        <p style="font-size:13px;color:var(--muted);max-width:420px;">Mở khóa ngay để xem toàn bộ video hướng dẫn bấm máy CASIO chi tiết và tải đề luyện tập.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+        <div style="font-size:40px;">🔒</div>
+        <h3 style="font-size:19px;font-weight:900;">NỘI DUNG DÀNH CHO THÀNH VIÊN PRO</h3>
+        <p style="font-size:13px;font-weight:600;max-width:420px;">Mở khóa ngay để xem toàn bộ video hướng dẫn bấm máy CASIO chi tiết và tải đề luyện tập.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
           <button class="btn btn-pro" onclick="openUpgradeModal('ALL')">⭐ Mở Full PRO toàn khóa</button>
-          ${canBuyTopic ? `<button class="btn btn-soft" onclick="openUpgradeModal('${topic.id}')">🔓 Mua lẻ chuyên đề (${fmtVND(topic.price)})</button>` : ''}
+          ${canBuyTopic ? `<button class="btn btn-primary" onclick="openUpgradeModal('${topic.id}')">🔓 Mua lẻ chuyên đề (${fmtVND(topic.price)})</button>` : ''}
         </div>
       </div>
     `;
@@ -876,13 +888,13 @@ function selectLesson(ti, li, vi = 0) {
   const mergedFiles = [...(lesson.files || []), ...(currentVid.files || [])];
   document.getElementById('fileCount').textContent = mergedFiles.length;
   document.getElementById('filesList').innerHTML = !allowed
-    ? '<div style="color:var(--primary);font-weight:600;">🔒 Nâng cấp PRO hoặc mở khóa chuyên đề để tải tài liệu bài học này.</div>'
+    ? '<div style="font-weight:800;">🔒 Nâng cấp PRO hoặc mở khóa chuyên đề để tải tài liệu bài học này.</div>'
     : (mergedFiles.length
       ? mergedFiles.map(f => `
           <div class="file-row">
             <div>
-              <div style="font-weight:700;font-size:13px;">📄 ${f.name}</div>
-              <div style="font-size:11.5px;color:var(--muted);">${f.type || 'PDF'} • ${f.size || 'Tài liệu'}</div>
+              <div style="font-weight:800;font-size:13px;">📄 ${f.name}</div>
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700;">${f.type || 'PDF'} • ${f.size || 'Tài liệu'}</div>
             </div>
             <a href="${f.url}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">⬇ Mở / Tải về</a>
           </div>
@@ -1025,7 +1037,7 @@ function previewVoucher() {
 
   const v = (appData.vouchers || []).find(x => x.code === code);
   if (!v) {
-    msg.style.color = 'var(--coral)';
+    msg.style.color = '#e11d48';
     msg.textContent = 'Mã giảm giá không hợp lệ.';
     document.getElementById('proPriceDisplay').textContent = fmtVND(base);
     return;
@@ -1036,7 +1048,7 @@ function previewVoucher() {
     const targetName = scope === 'ALL'
       ? 'Gói Full PRO toàn khóa'
       : ((appData.topics || []).find(t => t.id === scope)?.title || 'chuyên đề chỉ định');
-    msg.style.color = 'var(--coral)';
+    msg.style.color = '#e11d48';
     msg.textContent = `Mã ${v.code} chỉ áp dụng cho: ${targetName}.`;
     document.getElementById('proPriceDisplay').textContent = fmtVND(base);
     return;
@@ -1051,7 +1063,7 @@ function previewVoucher() {
     strikeEl.classList.add('hidden');
   }
   document.getElementById('proPriceDisplay').textContent = fmtVND(final);
-  msg.style.color = 'var(--emerald)';
+  msg.style.color = '#059669';
   msg.textContent = `Đã áp dụng mã ${v.code}!`;
 }
 
@@ -1109,7 +1121,7 @@ async function createProOrder() {
 
   const btn = document.getElementById('btnCreateOrder');
   btn.disabled = true;
-  btn.textContent = '⏳ Đang tạo mã VietQR...';
+  btn.textContent = '⏳ ĐANG TẠO MÃ VIETQR...';
 
   try {
     const r = await fetch('/api/orders', {
@@ -1142,7 +1154,7 @@ async function createProOrder() {
     toast('❌ Lỗi kết nối máy chủ khi tạo mã QR.');
   } finally {
     btn.disabled = false;
-    btn.textContent = '💳 Tạo mã VietQR thanh toán';
+    btn.textContent = '💳 TẠO MÃ VIETQR THANH TOÁN';
   }
 }
 
