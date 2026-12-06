@@ -10,8 +10,10 @@ let selectedTargetTopicId = 'ALL';
 let f12StrikeCount = 0, lastStrikeTime = 0, isBanning = false;
 let countdownTimerId = null;
 
-// HOLIDAY STATE (khởi tạo từ cache và đồng bộ 2 chiều theo Admin Panel)
+// HOLIDAY & UI THEME STATE (đồng bộ 2 chiều theo Admin Panel)
 let holidayEnabled = localStorage.getItem('cosia_holiday_cached') === '1';
+let uiTheme = localStorage.getItem('cosia_ui_theme') || 'classic';
+let hubFilterMode = 'all';
 let snowActive = localStorage.getItem('cosia_snow_off') !== '1';
 let sparkles = [];
 
@@ -510,6 +512,10 @@ async function checkServerStatus() {
       appData.config.holidayMode = j.holidayMode;
       syncHolidayFromConfig();
     }
+    if (typeof j.uiTheme === 'string') {
+      appData.config.uiTheme = j.uiTheme;
+      applyUiTheme(j.uiTheme);
+    }
   } catch { cloudMode = false; }
 
   const notice = document.getElementById('cloudNotice');
@@ -613,6 +619,7 @@ async function enterApp(showAnnouncement = false) {
   }
 
   syncHolidayFromConfig();
+  applyUiTheme(appData.config.uiTheme || 'classic');
 
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('mainApp').classList.remove('hidden');
@@ -623,7 +630,12 @@ async function enterApp(showAnnouncement = false) {
     curLessonId = appData.topics[0].lessons[0].id;
     curPartIdx = 0;
   }
-  renderLesson();
+  if (uiTheme === 'glass3d') {
+    showNetflixHub();
+  } else {
+    showPlayerWorkspace();
+    renderLesson();
+  }
 
   if (showAnnouncement) {
     openWelcomeModal(false);
@@ -1327,3 +1339,155 @@ setInterval(() => {
     }
   }
 })();
+
+
+// ================= GLASSMORPHISM 3D · NETFLIX 13-TOPIC HUB =================
+const NF_ICONS = ['⚡', '📈', 'log', '∫', 'sin', '🧊', '∑', 'lim', "f'", '{ }', 'Cⁿ', 'ℤ', '🏆'];
+const NF_GRADS = [
+  'linear-gradient(135deg,#06b6d4,#2563eb)',
+  'linear-gradient(135deg,#6366f1,#9333ea)',
+  'linear-gradient(135deg,#d946ef,#ec4899)',
+  'linear-gradient(135deg,#f59e0b,#ea580c)',
+  'linear-gradient(135deg,#10b981,#0d9488)',
+  'linear-gradient(135deg,#0ea5e9,#4f46e5)',
+  'linear-gradient(135deg,#8b5cf6,#d946ef)',
+  'linear-gradient(135deg,#f43f5e,#f97316)',
+  'linear-gradient(135deg,#22c55e,#059669)',
+  'linear-gradient(135deg,#3b82f6,#06b6d4)',
+  'linear-gradient(135deg,#a855f7,#6366f1)',
+  'linear-gradient(135deg,#14b8a6,#0284c7)',
+  'linear-gradient(135deg,#facc15,#f97316,#e11d48)'
+];
+
+function applyUiTheme(theme) {
+  uiTheme = theme === 'glass3d' ? 'glass3d' : 'classic';
+  localStorage.setItem('cosia_ui_theme', uiTheme);
+  if (uiTheme === 'glass3d') {
+    document.documentElement.setAttribute('data-ui', 'glass3d');
+  } else {
+    document.documentElement.removeAttribute('data-ui');
+    const hub = document.getElementById('netflixHub');
+    const back = document.getElementById('backToHubBar');
+    const ws = document.getElementById('playerWorkspace');
+    if (hub) hub.classList.add('hidden');
+    if (back) back.classList.add('hidden');
+    if (ws) ws.classList.remove('hidden');
+  }
+}
+
+function setHubFilter(mode) {
+  hubFilterMode = mode === 'free' ? 'free' : 'all';
+  const a = document.getElementById('nfChipAll');
+  const f = document.getElementById('nfChipFree');
+  if (a) a.classList.toggle('active', hubFilterMode === 'all');
+  if (f) f.classList.toggle('active', hubFilterMode === 'free');
+  renderNetflixHub();
+}
+
+function renderNetflixHub() {
+  const topics = appData.topics || [];
+  const all = flatLessons();
+  const doneSet = new Set(getCompletedLessons());
+  const doneCount = all.filter(x => doneSet.has(x.lId)).length;
+  const pct = all.length ? Math.round((doneCount / all.length) * 100) : 0;
+  const freeTotal = topics.reduce((acc, t) => acc + (t.lessons || []).filter(l => !isLessonPro(l)).length, 0);
+
+  const elPct = document.getElementById('nfProgressPct');
+  const elBar = document.getElementById('nfProgressBar');
+  if (elPct) elPct.textContent = pct + '%';
+  if (elBar) elBar.style.width = pct + '%';
+  const elT = document.getElementById('nfStatTopics');
+  const elL = document.getElementById('nfStatLessons');
+  const elF = document.getElementById('nfStatFree');
+  if (elT) elT.textContent = topics.length;
+  if (elL) elL.textContent = all.length;
+  if (elF) elF.textContent = freeTotal;
+
+  const cur = getCurrentObjects();
+  if (cur.topic && cur.lesson) {
+    const tEl = document.getElementById('nfContinueTag');
+    const hEl = document.getElementById('nfContinueTitle');
+    if (tEl) tEl.textContent = '● TIẾP TỤC HỌC · ' + cur.topic.title.toUpperCase();
+    if (hEl) hEl.textContent = cur.lesson.title;
+  }
+
+  const grid = document.getElementById('netflixTopicsGrid');
+  if (!grid) return;
+
+  const filtered = topics.filter(t => {
+    if (hubFilterMode !== 'free') return true;
+    return (t.lessons || []).some(l => !isLessonPro(l));
+  });
+
+  grid.innerHTML = filtered.map((t, idx) => {
+    const origIdx = topics.indexOf(t);
+    const lessons = t.lessons || [];
+    const freeCount = lessons.filter(l => !isLessonPro(l)).length;
+    const topicDone = lessons.filter(l => doneSet.has(l.id)).length;
+    const topicOpen = hasTopicAccess(t.id);
+    const price = Number(t.price || 0);
+    const priceLabel = topicOpen
+      ? '✅ ĐÃ MỞ'
+      : (price > 0 ? Math.round(price / 1000) + 'K' : (freeCount === lessons.length && lessons.length > 0 ? 'FREE' : 'FULL PRO'));
+    const cleanName = t.title.replace(/^Chuyên đề \d+:\s*/i, '');
+    const icon = NF_ICONS[origIdx % NF_ICONS.length];
+    const grad = NF_GRADS[origIdx % NF_GRADS.length];
+
+    return `<div class="nf-card" onclick="openTopicFromHub('${t.id}')">
+      <div class="nf-card-top">
+        <div class="nf-icon" style="background:${grad}">${icon}</div>
+        <div class="nf-badges">
+          ${freeCount > 0 ? `<span class="nf-tag-free">✨ ${freeCount} FREE</span>` : ''}
+          <span class="nf-tag-price">${priceLabel}</span>
+        </div>
+      </div>
+      <div>
+        <div class="nf-card-no">CHUYÊN ĐỀ ${String(origIdx + 1).padStart(2, '0')}</div>
+        <div class="nf-card-title">${cleanName}</div>
+      </div>
+      <div class="nf-card-foot">
+        <span>${lessons.length} bài${topicDone > 0 ? ` · ${topicDone} xong` : ''}</span>
+        <span>Vào học →</span>
+      </div>
+    </div>`;
+  }).join('') || '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px;">Chưa có chuyên đề phù hợp.</div>';
+}
+
+function showNetflixHub() {
+  if (uiTheme !== 'glass3d') return;
+  if (typeof resetPlayers === 'function') resetPlayers();
+  renderNetflixHub();
+  document.getElementById('netflixHub')?.classList.remove('hidden');
+  document.getElementById('playerWorkspace')?.classList.add('hidden');
+  document.getElementById('backToHubBar')?.classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showPlayerWorkspace() {
+  document.getElementById('netflixHub')?.classList.add('hidden');
+  document.getElementById('playerWorkspace')?.classList.remove('hidden');
+  const backBar = document.getElementById('backToHubBar');
+  if (backBar) backBar.classList.toggle('hidden', uiTheme !== 'glass3d');
+  const cur = getCurrentObjects();
+  const lbl = document.getElementById('nfRoomTopicLabel');
+  if (lbl && cur.topic) lbl.textContent = cur.topic.title;
+}
+
+function openTopicFromHub(topicId) {
+  const t = (appData.topics || []).find(x => x.id === topicId);
+  if (!t || !t.lessons || !t.lessons.length) return;
+  // Auto-pick first accessible (FREE or unlocked) lesson if user is not PRO
+  const firstOpen = t.lessons.find(l => canAccess(l, t.id)) || t.lessons[0];
+  curTopicId = t.id;
+  curLessonId = firstOpen.id;
+  curPartIdx = 0;
+  showPlayerWorkspace();
+  renderLesson();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function continueLearningFromHub() {
+  showPlayerWorkspace();
+  renderLesson();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}

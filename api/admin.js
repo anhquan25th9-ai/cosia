@@ -12,10 +12,22 @@ module.exports = async (req, res) => {
 
   if (req.method === 'GET' && action === 'status') {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    let uiTheme = 'classic';
+    let holidayMode = false;
+    if (isFirebaseConfigured()) {
+      try {
+        const { db } = getFirebase();
+        const appData = await getAppDoc(db);
+        uiTheme = (appData.config && appData.config.uiTheme) || 'classic';
+        holidayMode = Boolean(appData.config && appData.config.holidayMode);
+      } catch (_) {}
+    }
     return res.status(200).json({
       ok: true,
       cloudMode: isFirebaseConfigured(),
-      hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET)
+      hasStorage: Boolean(process.env.FIREBASE_STORAGE_BUCKET),
+      uiTheme,
+      holidayMode
     });
   }
 

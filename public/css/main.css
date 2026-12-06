@@ -526,3 +526,229 @@ button { cursor: pointer; border: none; background: transparent; transition: all
 }
 .hero-stat strong { display: block; font-size: 20px; font-weight: 800; color: #fff; }
 .hero-stat span { font-size: 11.5px; color: rgba(255, 255, 255, 0.82); }
+
+
+/* ================= GLASSMORPHISM 3D + NETFLIX HUB THEME ([data-ui="glass3d"]) ================= */
+.glass-orbs { display: none; }
+html[data-ui="glass3d"] {
+  --bg: #060814;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.14);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-soft: rgba(99, 102, 241, 0.22);
+  --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.72);
+}
+html[data-ui="glass3d"] body {
+  background: #060814 !important;
+  color: #f8fafc !important;
+}
+html[data-ui="glass3d"] .glass-orbs {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.g-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(95px);
+  opacity: 0.42;
+  animation: gOrbDrift 15s ease-in-out infinite alternate;
+}
+.g-orb-1 { width: 420px; height: 420px; background: #6366f1; top: -120px; left: -90px; }
+.g-orb-2 { width: 360px; height: 360px; background: #ec4899; top: 20%; right: -110px; animation-delay: -5s; }
+.g-orb-3 { width: 380px; height: 380px; background: #06b6d4; bottom: -130px; left: 30%; animation-delay: -10s; }
+@keyframes gOrbDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(35px, -28px) scale(1.08); }
+  100% { transform: translate(-24px, 30px) scale(0.95); }
+}
+
+html[data-ui="glass3d"] #authScreen,
+html[data-ui="glass3d"] #mainApp { position: relative; z-index: 2; }
+
+/* Auth Screen Glass 3D */
+html[data-ui="glass3d"] .auth-hero {
+  background: transparent !important;
+}
+html[data-ui="glass3d"] .auth-card,
+html[data-ui="glass3d"] .card,
+html[data-ui="glass3d"] .modal,
+html[data-ui="glass3d"] .topbar {
+  background: rgba(15, 23, 42, 0.56) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 22px 54px -20px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+html[data-ui="glass3d"] .topbar {
+  margin: 12px auto 0;
+  max-width: 1400px;
+  border-radius: 20px;
+}
+html[data-ui="glass3d"] .form-control {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
+html[data-ui="glass3d"] .btn-primary,
+html[data-ui="glass3d"] .btn-pro,
+.nf-glow-btn {
+  background: linear-gradient(135deg, #6366f1, #ec4899) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 10px 26px -6px rgba(236, 72, 153, 0.5);
+}
+html[data-ui="glass3d"] .welcome-promo-box,
+html[data-ui="glass3d"] .pkg-card {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+html[data-ui="glass3d"] .pkg-card.active {
+  border-color: #ec4899 !important;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(236, 72, 153, 0.2)) !important;
+}
+
+/* Netflix 13-Topic Hub */
+.nf-hub {
+  max-width: 1400px;
+  margin: 18px auto 36px;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.nf-hero {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 26px;
+  padding: 26px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.nf-hero-copy { flex: 1; min-width: 260px; }
+.nf-pill-live {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  margin-bottom: 10px;
+}
+.nf-hero-copy h2 { font-size: 26px; font-weight: 900; line-height: 1.2; color: #fff; margin-bottom: 8px; }
+.nf-hero-copy p { font-size: 13.5px; color: #cbd5e1; max-width: 560px; line-height: 1.5; margin-bottom: 16px; }
+.nf-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.nf-ghost-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 999px !important;
+}
+.nf-ghost-btn:hover { background: rgba(255, 255, 255, 0.15) !important; }
+.nf-hero-stats {
+  width: 260px;
+  background: rgba(6, 8, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 16px;
+}
+.nf-stat-head { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 8px; }
+.nf-stat-head strong { color: #67e8f9; }
+.nf-prog-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 14px; }
+.nf-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #a855f7); transition: width .35s ease; }
+.nf-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.nf-stat-grid > div { background: rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 8px 4px; }
+.nf-stat-grid strong { display: block; font-size: 16px; font-weight: 900; color: #fff; }
+.nf-stat-grid span { font-size: 10.5px; color: #94a3b8; }
+
+.nf-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.nf-section-head h3 { font-size: 18px; font-weight: 800; color: #fff; }
+.nf-section-head p { font-size: 12.5px; color: #94a3b8; margin-top: 2px; }
+.nf-filter-pills {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.nf-filter-pills button {
+  padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #cbd5e1;
+}
+.nf-filter-pills button.active { background: #fff; color: #0f172a; }
+
+.nf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.nf-card {
+  position: relative;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform .26s cubic-bezier(.2,.8,.2,1), border-color .26s ease, box-shadow .26s ease;
+}
+.nf-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 24px 50px -16px rgba(99, 102, 241, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.nf-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.nf-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: grid; place-items: center; font-weight: 900; font-size: 16px; color: #fff;
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.45);
+}
+.nf-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.nf-tag-free {
+  padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+  background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3);
+}
+.nf-tag-price {
+  padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  background: rgba(255, 255, 255, 0.1); color: #e2e8f0;
+}
+.nf-card-no { font-size: 10.5px; font-family: var(--mono); color: #94a3b8; }
+.nf-card-title { font-size: 15px; font-weight: 800; color: #fff; margin-top: 3px; line-height: 1.35; }
+.nf-card-foot {
+  padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex; align-items: center; justify-content: space-between; font-size: 12px;
+}
+.nf-card-foot span:first-child { color: #cbd5e1; font-weight: 600; }
+.nf-card-foot span:last-child { color: #67e8f9; font-weight: 800; }
+
+.nf-back-bar {
+  max-width: 1400px;
+  margin: 14px auto -6px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .nf-hero { padding: 18px; }
+  .nf-hero-copy h2 { font-size: 20px; }
+  .nf-hero-stats { width: 100%; }
+}

@@ -663,6 +663,8 @@ function loadConfigForm() {
   const c = appData.config || {};
   const holEl = document.getElementById('cfgHolidayMode');
   if (holEl) holEl.checked = Boolean(c.holidayMode);
+  const uiEl = document.getElementById('cfgUiTheme');
+  if (uiEl) uiEl.value = c.uiTheme || 'classic';
 
   document.getElementById('cfgSiteName').value = c.siteName || 'COSIA PRO';
   document.getElementById('cfgProPrice').value = c.proPrice || 75000;
@@ -680,6 +682,7 @@ function saveConfig() {
   appData.config = {
     ...appData.config,
     holidayMode: Boolean(document.getElementById('cfgHolidayMode')?.checked),
+    uiTheme: document.getElementById('cfgUiTheme')?.value || 'classic',
     siteName: document.getElementById('cfgSiteName').value.trim() || 'COSIA PRO',
     proPrice: Number(document.getElementById('cfgProPrice').value || 75000),
     originalProPrice: Number(document.getElementById('cfgOriginalProPrice').value || 0),
@@ -692,6 +695,15 @@ function saveConfig() {
     fb: document.getElementById('cfgFb').value.trim()
   };
   saveCoursesToCloud();
+}
+
+function removeCustomTheme() {
+  if (!confirm('Gỡ giao diện Glassmorphism 3D và đưa toàn bộ web học viên về giao diện Classic gốc?')) return;
+  const uiEl = document.getElementById('cfgUiTheme');
+  if (uiEl) uiEl.value = 'classic';
+  appData.config = { ...appData.config, uiTheme: 'classic' };
+  saveCoursesToCloud();
+  toast('🗑️ Đã gỡ giao diện mới — web đã quay về bản Classic gốc!');
 }
 
 // Auto-restore admin session

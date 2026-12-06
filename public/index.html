@@ -12,11 +12,19 @@
   if (localStorage.getItem('cosia_holiday_cached') === '1') {
     document.documentElement.setAttribute('data-holiday', 'on');
   }
+  if (localStorage.getItem('cosia_ui_theme') === 'glass3d') {
+    document.documentElement.setAttribute('data-ui', 'glass3d');
+  }
 </script>
-<link rel="stylesheet" href="/css/main.css?v=20261206b">
+<link rel="stylesheet" href="/css/main.css?v=20261206d">
 </head>
 <body>
 
+<div class="glass-orbs" aria-hidden="true">
+  <span class="g-orb g-orb-1"></span>
+  <span class="g-orb g-orb-2"></span>
+  <span class="g-orb g-orb-3"></span>
+</div>
 <div class="holiday-aurora hidden" id="holidayAurora"></div>
 <canvas id="holidaySnowCanvas"></canvas>
 
@@ -118,7 +126,7 @@
 <!-- ================= 2. MAIN LEARNING WORKSPACE ================= -->
 <div id="mainApp" class="hidden">
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" onclick="if(uiTheme==='glass3d')showNetflixHub();" style="cursor:pointer;">
       <div class="brand-icon">Q</div>
       <div>
         <span id="navSiteName">COSIA PRO</span>
@@ -139,7 +147,49 @@
     </div>
   </header>
 
-  <main class="workspace">
+  <!-- NETFLIX-STYLE 13-TOPIC 3D GLASS HUB (ACTIVE ONLY IN glass3d THEME) -->
+  <section id="netflixHub" class="nf-hub hidden">
+    <div class="nf-hero">
+      <div class="nf-hero-copy">
+        <div class="nf-pill-live" id="nfContinueTag">● SẴN SÀNG VÀO HỌC</div>
+        <h2 id="nfContinueTitle">Khám phá 13 Chuyên đề bấm máy CASIO</h2>
+        <p id="nfContinueSub">Chọn bất kỳ thẻ chuyên đề nào bên dưới để mở phòng học video HD kèm đầy đủ đề luyện & đáp án PDF.</p>
+        <div class="nf-hero-actions">
+          <button class="btn btn-primary nf-glow-btn" onclick="continueLearningFromHub()">▶ Tiếp tục học ngay</button>
+          <button class="btn nf-ghost-btn" onclick="setHubFilter('free')">✨ Xem các chuyên đề có bài FREE</button>
+        </div>
+      </div>
+      <div class="nf-hero-stats">
+        <div class="nf-stat-head"><span>Tiến độ khóa học</span><strong id="nfProgressPct">0%</strong></div>
+        <div class="nf-prog-track"><div class="nf-prog-fill" id="nfProgressBar" style="width:0%"></div></div>
+        <div class="nf-stat-grid">
+          <div><strong id="nfStatTopics">13</strong><span>Chuyên đề</span></div>
+          <div><strong id="nfStatLessons">68</strong><span>Bài giảng</span></div>
+          <div><strong id="nfStatFree">6</strong><span>Bài FREE</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nf-section-head">
+      <div>
+        <h3>📚 Danh mục Chuyên đề</h3>
+        <p>Bấm vào thẻ chuyên đề để mở phòng xem video & tải tài liệu</p>
+      </div>
+      <div class="nf-filter-pills">
+        <button class="active" id="nfChipAll" onclick="setHubFilter('all')">Tất cả</button>
+        <button id="nfChipFree" onclick="setHubFilter('free')">Có bài FREE</button>
+      </div>
+    </div>
+
+    <div id="netflixTopicsGrid" class="nf-grid"></div>
+  </section>
+
+  <div id="backToHubBar" class="nf-back-bar hidden">
+    <button class="btn btn-sm nf-ghost-btn" onclick="showNetflixHub()">← Quay lại danh sách Chuyên đề</button>
+    <span id="nfRoomTopicLabel" style="font-size:12.5px;font-weight:700;color:#67e8f9;"></span>
+  </div>
+
+  <main class="workspace" id="playerWorkspace">
     <!-- LEFT: VIDEO / DOCUMENT STAGE & PARTS -->
     <section>
       <div class="card">
@@ -410,6 +460,6 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=20261206c"></script>
+<script src="/js/app.js?v=20261206d"></script>
 </body>
 </html>
