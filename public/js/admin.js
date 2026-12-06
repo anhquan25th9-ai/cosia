@@ -438,7 +438,7 @@ function renderCms() {
             <strong style="font-size:13.5px;">${l.title}</strong>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn btn-sm" onclick="addVideo(${ti},${li})">+ Thêm phần Video/Đề</button>
-              <button class="btn btn-sm ${isPro ? 'btn-pro' : 'btn-soft'}" onclick="appData.topics[${ti}].lessons[${li}].tier='${isPro ? 'free' : 'pro'}';renderCms();saveCoursesToCloud();">${isPro ? '⭐ Hạng PRO' : '✅ Miễn phí'}</button>
+              <button class="btn btn-sm ${isPro ? 'btn-pro' : 'btn-soft'}" onclick="toggleLessonTier(${ti},${li})">${isPro ? '⭐ Hạng PRO' : '✅ Miễn phí'}</button>
               <button class="btn btn-sm btn-danger" onclick="appData.topics[${ti}].lessons.splice(${li},1);renderCms();saveCoursesToCloud();">Xóa bài</button>
             </div>
           </div>
@@ -452,7 +452,7 @@ function renderCms() {
                   <span class="badge ${vb.cls}" style="margin-left:6px;">${vb.text}</span>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button class="btn btn-sm ${isVidFree ? 'btn-soft' : ''}" onclick="appData.topics[${ti}].lessons[${li}].videos[${vi}].tier='${isVidFree ? 'pro' : 'free'}';renderCms();saveCoursesToCloud();">${isVidFree ? '✅ Học thử FREE' : '🔒 Theo bài (PRO)'}</button>
+                  <button class="btn btn-sm ${isVidFree ? 'btn-soft' : ''}" onclick="toggleVideoTier(${ti},${li},${vi})">${isVidFree ? '✅ Học thử FREE' : '🔒 Theo bài (PRO)'}</button>
                   <button class="btn btn-sm btn-primary" onclick="editVideoUrl(${ti},${li},${vi})">🔗 Dán link YT / Drive / PDF</button>
                   <label class="btn btn-sm btn-soft" style="cursor:pointer;">📎 Up Tài liệu<input type="file" multiple hidden onchange="attachCloudFileToVideo(${ti},${li},${vi},this.files);this.value='';"></label>
                   <button class="btn btn-sm" onclick="attachLinkFileToVideo(${ti},${li},${vi})">🔗 Link Tài liệu</button>
@@ -750,4 +750,32 @@ if (adminToken) {
     cloudMode = Boolean(j.cloudMode); hasStorage = Boolean(j.hasStorage);
     enterDashboard();
   }).catch(() => {});
+}
+
+
+function toggleLessonTier(ti, li) {
+  const l = appData.topics[ti]?.lessons?.[li];
+  if (!l) return;
+  const next = (l.tier === 'pro' || l.isFree === false) ? 'free' : 'pro';
+  l.tier = next;
+  delete l.isFree;
+  if (Array.isArray(l.videos)) {
+    l.videos.forEach(v => { v.tier = next; });
+  }
+  renderCms();
+  saveCoursesToCloud('topics');
+}
+
+function toggleVideoTier(ti, li, vi) {
+  const l = appData.topics[ti]?.lessons?.[li];
+  const v = l?.videos?.[vi];
+  if (!v) return;
+  const next = v.tier === 'free' ? 'pro' : 'free';
+  v.tier = next;
+  if (l.videos.length === 1) {
+    l.tier = next;
+    delete l.isFree;
+  }
+  renderCms();
+  saveCoursesToCloud('topics');
 }

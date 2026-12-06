@@ -827,6 +827,12 @@ function isLessonPro(lesson) {
   return lesson && (lesson.tier === 'pro' || lesson.isFree === false);
 }
 
+function isLessonHasFree(lesson) {
+  if (!lesson) return false;
+  if (!isLessonPro(lesson)) return true;
+  return Array.isArray(lesson.videos) && lesson.videos.some(v => v.tier === 'free');
+}
+
 function hasTopicAccess(topicId) {
   if (currentUser?.tier === 'pro') return true;
   const unlocked = Array.isArray(currentUser?.unlockedTopics) ? currentUser.unlockedTopics : [];
@@ -1651,7 +1657,7 @@ function renderNetflixHub() {
   const doneSet = new Set(getCompletedLessons());
   const doneCount = all.filter(x => doneSet.has(x.lId)).length;
   const pct = all.length ? Math.round((doneCount / all.length) * 100) : 0;
-  const freeTotal = topics.reduce((acc, t) => acc + (t.lessons || []).filter(l => !isLessonPro(l)).length, 0);
+  const freeTotal = topics.reduce((acc, t) => acc + (t.lessons || []).filter(l => isLessonHasFree(l)).length, 0);
 
   const elPct = document.getElementById('nfProgressPct');
   const elBar = document.getElementById('nfProgressBar');
@@ -1677,13 +1683,13 @@ function renderNetflixHub() {
 
   const filtered = topics.filter(t => {
     if (hubFilterMode !== 'free') return true;
-    return (t.lessons || []).some(l => !isLessonPro(l));
+    return (t.lessons || []).some(l => isLessonHasFree(l));
   });
 
   grid.innerHTML = filtered.map((t, idx) => {
     const origIdx = topics.indexOf(t);
     const lessons = t.lessons || [];
-    const freeCount = lessons.filter(l => !isLessonPro(l)).length;
+    const freeCount = lessons.filter(l => isLessonHasFree(l)).length;
     const topicDone = lessons.filter(l => doneSet.has(l.id)).length;
     const topicOpen = hasTopicAccess(t.id);
     const price = Number(t.price || 0);
@@ -1757,10 +1763,14 @@ function openTopicFromHub(topicId) {
   const t = (appData.topics || []).find(x => x.id === topicId);
   if (!t || !t.lessons || !t.lessons.length) return;
   // Auto-pick first accessible (FREE or unlocked) lesson if user is not PRO
-  const firstOpen = t.lessons.find(l => canAccess(l, t.id)) || t.lessons[0];
+  const firstOpen = t.lessons.find(l => canAccess(l, t.id) || isLessonHasFree(l)) || t.lessons[0];
   curTopicId = t.id;
   curLessonId = firstOpen.id;
   curPartIdx = 0;
+  if (!canAccess(firstOpen, t.id) && Array.isArray(firstOpen.videos)) {
+    const fi = firstOpen.videos.findIndex(v => v.tier === 'free');
+    if (fi >= 0) curPartIdx = fi;
+  }
   showPlayerWorkspace();
   renderLesson();
   window.scrollTo({ top: 0, behavior: 'smooth' });
